@@ -321,6 +321,12 @@ html.elastic {overscroll-behavior-y:none}
 }
 
 /* Native dialog and the existing section links share one navigation tree. */
+/* A response can pause halfway through the header. Reserve its final height
+   until the adjacent script has moved the links into the drawer. */
+@media screen and (max-width:760px) and (scripting:enabled) {
+  html:not(.has-nav) .header-inner {min-height:56px;padding:0;visibility:hidden}
+  html:not(.has-nav) .header .navigation {display:none}
+}
 .drawer:not([open]),.short-label,.profile-icon {display:none}
 .edge-content.navigating {pointer-events:none;overflow-anchor:none}
 :where(main,article,section,.experience)[tabindex="-1"]:focus {outline:none}
@@ -359,12 +365,26 @@ html.elastic {overscroll-behavior-y:none}
   }
   html[lang="zh-CN"] .drawer .navigation a {font:500 18px/1.45 var(--zh-serif)}
   .drawer .navigation a::before {content:counter(chapter,decimal-leading-zero);font:500 12px var(--sans);color:var(--gold)}
-  .drawer .navigation a[aria-current] {color:var(--accent);font-weight:700}
-  .drawer .navigation a[aria-current]::after {content:"";width:19px;height:2px;background:var(--accent);margin-left:auto}
+  .drawer .navigation a>span {transform-origin:left center}
+  html[lang] .drawer .navigation a[aria-current] {
+    position:relative;color:#123f31;font-weight:700;
+    background:linear-gradient(90deg,transparent,#315e500a 38%,transparent);
+  }
+  .drawer .navigation a[aria-current]>span {transform:scale(1.07)}
+  .drawer .navigation a[aria-current]::before {color:#8e6b39;font-weight:700}
+  .drawer .navigation a[aria-current]::after {
+    content:"";position:absolute;right:1px;top:calc(50% - 3.5px);
+    width:7px;height:7px;border-radius:1px;background:var(--accent);
+  }
   .drawer-resources {margin-top:auto;padding-top:28px}
   .drawer-resources a {display:flex;min-height:48px;align-items:center;margin:0;font-size:14px;overflow-wrap:anywhere}
   .drawer :is(button,a):focus-visible {outline-offset:1px}
   @media(prefers-reduced-motion:no-preference){
+    .drawer:not(.tracking) .navigation a>span {transition:transform .36s var(--spring)}
+    .drawer.tracking .navigation a[aria-current]>span {transform:scale(calc(1 + .07 * var(--reveal,1)))}
+    @starting-style {
+      .drawer[open].by-button .navigation a[aria-current]>span {transform:scale(.98)}
+    }
     .drawer .navigation a,.research-item h3 button,.footer a,.brand {
       transform-origin:left center;
       transition:transform .36s var(--spring),color .18s ease;
@@ -406,7 +426,7 @@ html.elastic {overscroll-behavior-y:none}
   .hero .hero-links a:focus-visible .short-label {border-color:currentColor}
   .section-heading .heading-link {text-decoration:underline #bbcbbd;text-underline-offset:4px}
   .section {padding:31px 0}
-  .section-heading {gap:10px;margin:0 0 18px;align-items:baseline;flex-wrap:wrap}
+  .section-heading {gap:10px;margin:0 0 18px;align-items:baseline;flex-wrap:nowrap}
   html[lang] .section-heading h2 {font-size:clamp(24px,6.9vw,29px);line-height:1.22;text-wrap:balance;letter-spacing:-.014em}
   .section-heading .heading-link {max-width:none;margin:0 0 0 auto;min-height:44px;font-size:13px}
   .section-lead,html[lang] .section-lead {margin-bottom:22px;line-height:1.7;font-size:15px}
@@ -482,6 +502,19 @@ html.elastic {overscroll-behavior-y:none}
   .paper .paper-actions {column-gap:9px}
   .paper {column-gap:10px}
   .drawer {padding-inline:20px}
+}
+/* Keep the chapter marker beside its title even when Scholar needs a new row. */
+@media screen and (max-width:580px) {
+  html[lang="en"] #publications .section-heading {display:grid;grid-template-columns:auto minmax(0,1fr)}
+  html[lang="en"] #publications .heading-link {grid-column:2}
+  html[lang="en"] #publications h2 {font-size:clamp(21px,6.1vw,29px)}
+}
+@media screen and (max-width:379px) {
+  html[lang="zh-CN"] #publications .section-heading {display:grid;grid-template-columns:auto minmax(0,1fr)}
+  html[lang="zh-CN"] #publications .heading-link {grid-column:2}
+}
+@media screen and (max-width:411px) {
+  html[lang="en"] .section-heading h2 {font-size:clamp(21px,6.45vw,26px)}
 }
 @media print {
   .drawer,.menu-open,.topic-panel button,.has-nav .language {display:none!important}
@@ -591,7 +624,7 @@ html.arriving {overflow-anchor:none}
   .has-nav .header .navigation a[aria-current="location"] {text-decoration:none;background-image:none}
 }
 @media screen and (prefers-reduced-motion:no-preference) {
-  .arriving .header-pulse {
+  .has-nav .header-pulse {
     display:block;position:absolute;pointer-events:none;color:var(--accent);
     bottom:-12px;left:0;width:128px;height:24px;opacity:0;
     animation:send-wave .88s cubic-bezier(.26,.64,.38,1) both;
@@ -606,7 +639,7 @@ html.arriving {overflow-anchor:none}
   /* Cover the entire page while the first viewport is being laid out. */
   .edge-frame {animation:page-in .57s ease-out backwards}
   @keyframes page-in {0%,11%{opacity:0}to{opacity:1}}
-  .arriving .header-inner {animation:unfold .56s var(--ease-out) backwards;--rise:-6px}
+  .has-nav .header-inner {animation:unfold .56s var(--ease-out) backwards;--rise:-6px}
   .arriving .eyebrow::before {transform-origin:left;animation:draw-dash .68s var(--spring) 65ms backwards}
   @keyframes unfold {
     from {opacity:0;translate:0 var(--rise,15px)}
@@ -703,6 +736,49 @@ html[lang="zh-CN"] .research-item h3 button {font-weight:inherit}
   html[lang="zh-CN"] .section-heading h2 {font-size:clamp(24px,6.8vw,30px);line-height:1.34}
   html[lang="zh-CN"] .drawer .navigation a {font-weight:580}
   html[lang="zh-CN"] .drawer .navigation a[aria-current] {font-weight:760}
+}
+/* A paper edge for the portrait and a short trace for the section numbers. */
+@media screen {
+  .hero .portrait {
+    border:3px solid #fffefa;border-radius:11px;
+    box-shadow:0 0 0 1px #315e5045,0 3px 8px #183a2e10;
+    transition:box-shadow .26s ease;
+  }
+  .hero .portrait.tap-highlight {box-shadow:0 0 0 2px #527a67a6,0 3px 9px #183a2e18}
+  .profile-card,.figure-dialog {border-radius:10px}
+  .figure-button,.bib pre,.lecture-player,.lecture-player iframe {border-radius:7px}
+  .figure-art img {border-radius:4px}
+  :is(.research-item,.paper,.experience-item,.education-item,.award,.activity,.featured)::after {border-radius:8px}
+  .eyebrow::before {
+    width:49px;height:16px;flex:none;
+    background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 49 16'%3E%3Cpath d='M1 8h10c3 0 4-4 6-4s3 9 6 9 3-11 6-11 3 8 6 8 3-2 5-2h6' fill='none' stroke='%23486e5c' stroke-width='1.4' stroke-linecap='round'/%3E%3Ccircle cx='46' cy='8' r='2.4' fill='%23a18158'/%3E%3C/svg%3E") center/contain no-repeat;
+  }
+  .section-number {
+    display:inline-flex;align-items:center;gap:9px;font-variant-numeric:tabular-nums;
+  }
+  .section-number::after {
+    content:"";width:27px;height:7px;border-radius:0 1px 1px 0;
+    background:linear-gradient(#4c7362,#4c7362) right center / 7px 7px no-repeat,
+               linear-gradient(#a7bcad,#a7bcad) left center / 100% 1px no-repeat;
+  }
+  .project-label>span:first-child {display:inline-flex;align-items:center;gap:8px}
+  .project-label>span:first-child::before {
+    content:"";width:6px;height:6px;border-radius:1px;background:var(--gold);
+  }
+}
+@media screen and (min-width:761px) {
+  .featured {border-radius:9px}
+  .section-lead {margin-left:66px}
+}
+@media screen and (max-width:760px) {
+  .hero .portrait {border-width:2px;border-radius:9px}
+  .eyebrow::before {width:38px;height:13px}
+  .section-number {gap:6px}
+  .section-number::after {width:17px}
+  .drawer {border-radius:12px 0 0 12px}
+}
+@media screen and (max-width:379px) {
+  .section-number::after {width:11px}
 }
 /* Chinese headings use a local subset of Noto Serif SC (variable).
 © 2017-2023 Adobe (http://www.adobe.com/).
@@ -824,6 +900,122 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   </div>
   <div class="drawer-resources"></div>
 </dialog>
+<script data-header>
+// Initialize navigation before the inline figures arrive. The same six links
+// stay in the header as an ordinary fallback if scripts are unavailable.
+const siteHeader = (() => {
+const toggle = document.getElementById('language-toggle');
+let language = 'en';
+const metadata={en:{title:'Yang-Yang Li | Condensed Matter Theory',description:'Yang-Yang Li is a Ph.D. student in physics at Stony Brook University, with research interests in tensor networks, fermionic symmetries, topological phases, and quantum many-body physics.'},zh:{title:'李洋阳 | 凝聚态理论',description:'李洋阳，纽约石溪大学物理学博士生，研究兴趣包括张量网络、费米子对称性、拓扑相和量子多体物理。'}};
+function translateContent(root = document) {
+  for (const el of root.querySelectorAll('[data-en-label][data-zh-label]')) {
+    el.setAttribute('aria-label',el.dataset[language+'Label']);
+  }
+  for (const el of root.querySelectorAll('[data-en-alt][data-zh-alt]')) el.alt = el.dataset[language+'Alt'];
+  for (const el of root.querySelectorAll('[data-en][data-zh]')) {
+    if (el.textContent !== el.dataset[language]) el.textContent = el.dataset[language];
+  }
+  const secondary = root.querySelector('.name-secondary');
+  if (secondary) secondary.lang = language === 'zh' ? 'en' : 'zh-CN';
+}
+function setLanguage(value) {
+  language = value === 'zh' ? 'zh' : 'en';
+  document.documentElement.lang = language === 'zh' ? 'zh-CN' : 'en';
+  document.title = metadata[language].title;
+  document.getElementById('meta-description').content = metadata[language].description;
+  translateContent();
+  toggle.textContent = language === 'en' ? '中文' : 'English';
+  toggle.setAttribute('aria-label',language === 'en' ? 'Switch to Chinese' : 'Switch to English');
+  toggle.lang = language === 'en' ? 'zh-CN' : 'en';
+}
+try {setLanguage(localStorage.getItem('yyli-language'))} catch {setLanguage('en')}
+toggle.hidden = false;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+// On small screens the same navigation moves into a modal table of contents.
+const compact = matchMedia('(max-width: 760px)');
+const header = document.querySelector('.header');
+const nav = header.querySelector('nav');
+const menu = header.querySelector('.menu-open');
+const drawer = document.getElementById('contents');
+const closeMenu = drawer.querySelector('.menu-close');
+const resources = drawer.querySelector('.drawer-resources');
+const hooks = {};
+function layout() {
+  if (drawer.open) drawer.close();
+  drawer.classList.remove('leaving');
+  menu.setAttribute('aria-expanded','false');
+  menu.hidden = !compact.matches;
+  if (compact.matches) {
+    menu.before(toggle);
+    resources.before(nav);
+  } else {
+    menu.before(nav);
+    nav.append(toggle);
+  }
+  document.documentElement.classList.add('has-nav');
+}
+compact.addEventListener('change', layout);
+layout();
+const chapterLinks = [...nav.querySelectorAll('a[href^="#"]')];
+chapterLinks.forEach((link, i) => link.style.setProperty('--item', i));
+// Continue the same feedback on the button that remains after the panel moves.
+function answerMenu(button) {
+  if (reducedMotion.matches) return;
+  button.querySelector('svg').animate([
+    {transform:'scale(.86)',backgroundColor:'#1567492b',borderColor:'#315e50a8'},
+    {transform:'scale(1.08)',backgroundColor:'#1567491c',offset:.46},
+    {transform:'scale(.985)',offset:.76},
+    {transform:'scale(1)'}
+  ],{duration:420,easing:'ease-out'});
+}
+function showContents(byButton, keyboard = false) {
+  hooks.stopMotion?.();
+  drawer.classList.toggle('by-button', byButton);
+  // A swipe opens the navigation as a whole. A keyboard activation
+  // should highlight the first operable control instead.
+  drawer.toggleAttribute('autofocus', !keyboard);
+  menu.setAttribute('aria-expanded','true');
+  drawer.showModal();
+  hooks.raiseInk?.();
+  if (byButton && !keyboard) answerMenu(closeMenu);
+  if (!keyboard && document.activeElement !== drawer) drawer.focus({preventScroll:true});
+  drawer.scrollTop = 0;
+}
+menu.addEventListener('click', event => showContents(true, event.detail === 0));
+function hideContents(after) {
+  if (drawer.classList.contains('leaving')) return;
+  const finish = () => {
+    if (!drawer.open) return;
+    drawer.close();
+    drawer.classList.remove('leaving','by-button');
+    menu.setAttribute('aria-expanded','false');
+    if (after) after();
+  };
+  drawer.classList.add('leaving');
+  const exit = drawer.getAnimations().find(a=>a.transitionProperty==='transform');
+  if (exit) exit.finished.then(finish,finish);
+  else finish();
+}
+closeMenu.addEventListener('click', e => hideContents(e.detail ? () => answerMenu(menu) : null));
+drawer.addEventListener('cancel', e => {e.preventDefault();hideContents()});
+drawer.addEventListener('click', e => {
+  if (e.target === drawer && e.clientX < drawer.getBoundingClientRect().left) hideContents();
+});
+function switchLanguage() {
+  setLanguage(language === 'en' ? 'zh' : 'en');
+  try {localStorage.setItem('yyli-language',language)} catch {}
+}
+toggle.addEventListener('click', () => hooks.translate ? hooks.translate() : switchLanguage());
+// Leave early anchor clicks to the browser while the rest of the page streams in.
+nav.addEventListener('click', e => {
+  if (!hooks.stopMotion && drawer.open && e.target.closest('a')) hideContents();
+});
+return {compact,header,nav,menu,drawer,resources,chapterLinks,reducedMotion,
+  showContents,hideContents,hooks,switchLanguage,started:performance.now(),
+  translateContent};
+})();
+</script>
 <div class="edge-frame">
 <div class="pull-cue" aria-hidden="true">
 <svg viewBox="-84 -19 168 38" aria-hidden="true" focusable="false">
@@ -860,6 +1052,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   </a>
 </div></div>
 <aside class="profile-card"><div class="portrait-row"><img class="portrait" src="data:image/jpeg;base64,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" width="86" height="86" alt="Yang-Yang Li"><div class="profile-wordmark"><strong class="university-name" data-en="Stony Brook" data-zh="纽约石溪大学">Stony Brook</strong><span class="university-kind" data-en="University" data-zh="">University</span></div></div><div><p class="institution"><span  data-en="Department of Physics and Astronomy" data-zh="物理与天文学系">Department of Physics and Astronomy</span></p><p><span  data-en="Stony Brook, New York" data-zh="美国纽约州石溪">Stony Brook, New York</span></p><a class="profile-contact" href="mailto:yang-yang.li@stonybrook.edu">yang-yang.li@stonybrook.edu</a><div class="profile-note"><img class="profile-seal sbu" src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyBpZD0iTGF5ZXJfMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2ZXJzaW9uPSIxLjEiIHZpZXdCb3g9IjAgMCAyOCAzMyI+CiAgPCEtLSBHZW5lcmF0b3I6IEFkb2JlIElsbHVzdHJhdG9yIDMwLjAuMCwgU1ZHIEV4cG9ydCBQbHVnLUluIC4gU1ZHIFZlcnNpb246IDIuMS4xIEJ1aWxkIDEyMykgIC0tPgogIDxwYXRoIGQ9Ik0yNy43MiwzLjYxQzIwLjA3LTEuMDcsOC4wMi0uNzguMjgsMy42MXYxMi4yNGMtLjA5LDYuNTksNC4xNSwxMi43Myw5Ljg5LDE1LjU3LDEuMjcuNjIsMi40MywxLjA2LDMuODIsMS4zOCwxLjM5LS4zMywyLjU2LS43NiwzLjgyLTEuMzgsNS43NC0yLjg0LDkuOTktOC45Nyw5Ljg5LTE1LjU3VjMuNjFoMFoiIGZpbGw9IiNmZmYiLz4KICA8cGF0aCBkPSJNMjMuMjgsMjcuMjJMMTcuNTEuMzhjLS4yNC0uMDMtLjQ5LS4wNC0uNzMtLjA2bDQuODUsMjguNTRjLjU4LS41MSwxLjE0LTEuMDYsMS42NS0xLjY0aDBaIiBmaWxsPSIjOTAwIi8+CiAgPHBhdGggZD0iTTI3LjY5LDE2LjgyTDIxLjAyLjk2Yy0uMjYtLjA2LS41MS0uMTEtLjc3LS4xNmw3LjA2LDE4LjcyYy4yLS44OS4zMy0xLjc5LjM3LTIuNzFoMFoiIGZpbGw9IiM5MDAiLz4KICA8cGF0aCBkPSJNMTcuODIsMzEuNDFjLjQzLS4yMi44Ni0uNDUsMS4yOC0uNzFMMTUuNzkuMjRjLS4yNi0uMDEtLjUyLS4wMS0uNzktLjAybDIsMzEuNTZjLjI3LS4xMi41My0uMjQuODEtLjM3aDBaIiBmaWxsPSIjOTAwIi8+CiAgPHBhdGggZD0iTTI2LjI1LDIyLjY0TDE5LjIzLjYxYy0uMjQtLjA0LS40OS0uMDctLjc0LS4xMWw2LjY2LDI0LjIxYy40MS0uNjYuNzktMS4zNSwxLjEtMi4wN2gwWiIgZmlsbD0iIzkwMCIvPgogIDxwYXRoIGQ9Ik0yNy43MiwzLjZjLTEuNjktMS4wMy0zLjYtMS44LTUuNjEtMi4zNmw1LjYxLDExLjc2VjMuNloiIGZpbGw9IiM5MDAiLz4KICA8cGF0aCBkPSJNLjI4LDMuNnYxMi4yNGMtLjA5LDYuNTksNC4xNSwxMi43Myw5Ljg5LDE1LjU3LDEuMjcuNjIsMi40NCwxLjA2LDMuODIsMS4zOFYuMjFDOS4wNy4yNSw0LjE0LDEuNDEuMjgsMy42Wk04Ljc2LDE0Ljc5bC43NywyLjM2LTItMS40Ni0yLDEuNDYuNzctMi4zNi0xLjk5LTEuNDVoMi40NmwuNzctMi4zNC43NywyLjM0aDIuNDZsLTEuOTksMS40NWgwWiIgZmlsbD0iIzkwMCIvPgo8L3N2Zz4=" alt="Stony Brook University" loading="lazy"><p><span  data-en="Research interests" data-zh="研究兴趣">Research interests</span></p><p><span  data-en="Tensor networks &amp; quantum many-body physics" data-zh="张量网络与量子多体物理">Tensor networks &amp; quantum many-body physics</span></p></div></div></aside></section>
+<script data-intro>if (document.documentElement.lang === "zh-CN") siteHeader.translateContent(document.getElementById("home"));</script>
 <section class="section" id="research"><div class="section-heading"><span class="section-number">01</span><h2  data-en="Research" data-zh="研究方向">Research</h2></div>
 <p class="section-lead" data-en="My research concerns how local structure, symmetry, and geometry constrain the spectra and phases of quantum many-body systems. I approach these questions through analytical models and numerical calculations." data-zh="我关注量子多体体系的局域结构、对称性与几何如何约束能谱和物相，并结合解析方法与数值计算研究这些问题。">My research concerns how local structure, symmetry, and geometry constrain the spectra and phases of quantum many-body systems. I approach these questions through analytical models and numerical calculations.</p>
 <article class="featured" id="aklt"><div><div class="project-label"><span  data-en="Current research" data-zh="当前研究">Current research</span><span  data-en="Manuscript in preparation" data-zh="论文撰写中">Manuscript in preparation</span></div><h3  data-en="Spectral gaps in two-dimensional AKLT models" data-zh="二维 AKLT 模型的谱隙">Spectral gaps in two-dimensional AKLT models</h3>
@@ -1062,26 +1255,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <h3 id="dialog-title"></h3><img id="dialog-image" alt=""><div class="dialog-description" id="dialog-caption"></div>
 </dialog>
 <script>(()=>{
-const toggle=document.getElementById('language-toggle'); let language='en';
-const metadata={en:{title:'Yang-Yang Li | Condensed Matter Theory',description:'Yang-Yang Li is a Ph.D. student in physics at Stony Brook University, with research interests in tensor networks, fermionic symmetries, topological phases, and quantum many-body physics.'},zh:{title:'李洋阳 | 凝聚态理论',description:'李洋阳，纽约石溪大学物理学博士生，研究兴趣包括张量网络、费米子对称性、拓扑相和量子多体物理。'}};
-function setLanguage(value){language=value==='zh'?'zh':'en';document.documentElement.lang=language==='zh'?'zh-CN':'en';document.title=metadata[language].title;document.querySelectorAll('[data-en-label][data-zh-label]').forEach(el=>el.setAttribute('aria-label',el.dataset[language+'Label']));document.querySelectorAll('[data-en-alt][data-zh-alt]').forEach(el=>el.alt=el.dataset[language+'Alt']);document.getElementById('meta-description').content=metadata[language].description;document.querySelectorAll('[data-en][data-zh]').forEach(el=>{el.textContent=el.dataset[language]});toggle.textContent=language==='en'?'中文':'English';toggle.setAttribute('aria-label',language==='en'?'Switch to Chinese':'Switch to English');toggle.lang=language==='en'?'zh-CN':'en';document.querySelector('.name-secondary').lang=language==='zh'?'en':'zh-CN';}
-try{setLanguage(localStorage.getItem('yyli-language'))}catch{setLanguage('en')}toggle.hidden=false;
+const {compact,header,nav,menu,drawer,resources,chapterLinks,reducedMotion,
+  showContents,hideContents,hooks,switchLanguage} = siteHeader;
+siteHeader.translateContent();
 const figureDialog = document.getElementById('figure-dialog');
 const dialogImage = document.getElementById('dialog-image');
 const dialogTitle = document.getElementById('dialog-title');
 const dialogCaption = document.getElementById('dialog-caption');
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-
-// On small screens the same navigation moves into a modal table of contents.
-const compact = matchMedia('(max-width: 760px)');
-const header = document.querySelector('.header');
-const nav = header.querySelector('nav');
-const menu = header.querySelector('.menu-open');
-const drawer = document.getElementById('contents');
-const closeMenu = drawer.querySelector('.menu-close');
-const resources = drawer.querySelector('.drawer-resources');
 const surface = document.querySelector('.edge-content');
 let stopEdgeMotion = () => {};
+hooks.stopMotion = () => stopEdgeMotion();
+hooks.raiseInk = raiseInk;
 resources.append(document.querySelector('.hero-links a').cloneNode(true), document.querySelector('.profile-contact').cloneNode(true));
 resources.querySelector('.profile-icon').remove();
 resources.querySelector('.short-label').remove();
@@ -1123,68 +1307,9 @@ const topics = Array.from(document.querySelectorAll('.research-item'), (item, i)
     }
   };
 });
-function layout() {
-  if (drawer.open) drawer.close();
-  drawer.classList.remove('leaving');
-  menu.setAttribute('aria-expanded','false');
-  menu.hidden = !compact.matches;
-  if (compact.matches) {
-    menu.before(toggle);
-    resources.before(nav);
-  } else {
-    menu.before(nav);
-    nav.append(toggle);
-  }
-  topics.forEach(reflow => reflow(compact.matches));
-  document.documentElement.classList.add('has-nav');
-}
-compact.addEventListener('change', layout);
-layout();
-const chapterLinks = [...nav.querySelectorAll('a[href^="#"]')];
-chapterLinks.forEach((link, i) => link.style.setProperty('--item', i));
-// Continue the same feedback on the button that remains after the panel moves.
-function answerMenu(button) {
-  if (reducedMotion.matches) return;
-  button.querySelector('svg').animate([
-    {transform:'scale(.86)',backgroundColor:'#1567492b',borderColor:'#315e50a8'},
-    {transform:'scale(1.08)',backgroundColor:'#1567491c',offset:.46},
-    {transform:'scale(.985)',offset:.76},
-    {transform:'scale(1)'}
-  ],{duration:420,easing:'ease-out'});
-}
-function showContents(byButton, keyboard = false) {
-  stopEdgeMotion();
-  drawer.classList.toggle('by-button', byButton);
-  // A swipe opens the navigation as a whole. A keyboard activation
-  // should highlight the first operable control instead.
-  drawer.toggleAttribute('autofocus', !keyboard);
-  menu.setAttribute('aria-expanded','true');
-  drawer.showModal();
-  raiseInk();
-  if (byButton && !keyboard) answerMenu(closeMenu);
-  if (!keyboard && document.activeElement !== drawer) drawer.focus({preventScroll:true});
-  drawer.scrollTop = 0;
-}
-menu.addEventListener('click', event => showContents(true, event.detail === 0));
-function hideContents(after) {
-  if (drawer.classList.contains('leaving')) return;
-  const finish = () => {
-    if (!drawer.open) return;
-    drawer.close();
-    drawer.classList.remove('leaving','by-button');
-    menu.setAttribute('aria-expanded','false');
-    if (after) after();
-  };
-  drawer.classList.add('leaving');
-  const exit = drawer.getAnimations().find(a=>a.transitionProperty==='transform');
-  if (exit) exit.finished.then(finish,finish);
-  else finish();
-}
-closeMenu.addEventListener('click', e => hideContents(e.detail ? () => answerMenu(menu) : null));
-drawer.addEventListener('cancel', e => {e.preventDefault();hideContents()});
-drawer.addEventListener('click', e => {
-  if (e.target === drawer && e.clientX < drawer.getBoundingClientRect().left) hideContents();
-});
+const layoutTopics = () => topics.forEach(reflow => reflow(compact.matches));
+compact.addEventListener('change', layoutTopics);
+layoutTopics();
 
 // Lock to a direction only after the user has clearly committed to a swipe.
 // Keep native vertical panning, zoom, selection and the OS back gesture.
@@ -1316,7 +1441,8 @@ function finishIntro() {
   endArrival();
   clearPassage();
 }
-if (!reducedMotion.matches && surface.animate) {
+// On slow connections the reader may already be looking at the first rows.
+if (!reducedMotion.matches && surface.animate && performance.now()-siteHeader.started < 180) {
   page.classList.add('arriving');
   arrivalFrame = requestAnimationFrame(() => {
     const rows = viewportRows(scrollY);
@@ -1601,17 +1727,16 @@ function translatePage() {
   const before = reference && layoutTop(reference);
   // Don't let native scroll anchoring compensate for the same reflow twice.
   surface.style.overflowAnchor = 'none';
-  setLanguage(language === 'en' ? 'zh' : 'en');
-  try {localStorage.setItem('yyli-language',language)} catch {}
+  switchLanguage();
   const top = reference && y > 1 ? y + layoutTop(reference) - before : y;
   window.scrollTo({top,behavior:'instant'});
   requestAnimationFrame(() => surface.style.removeProperty('overflow-anchor'));
   scheduleNavigation();
 }
-toggle.addEventListener('click', () => {
+hooks.translate = () => {
   translatePage();
   if (!reducedMotion.matches && surface.animate) revealRows(viewportRows(scrollY),0,310);
-});
+};
 
 // A small marker glides between the desktop section labels. Read geometry
 // only on a change of label, font size or layout, never for each scroll pixel.
@@ -2025,7 +2150,7 @@ if (CSS.supports('overflow: clip') && CSS.supports('overscroll-behavior-y: none'
   const atEdge = (side, tolerance = side > 0 ? 1 : 2) => side > 0 ? scrollY <= tolerance : scrollY >= limit() - tolerance;
   const blocked = () => refreshing || reducedMotion.matches || figureDialog.open || drawer.open ||
     document.fullscreenElement || (window.visualViewport && visualViewport.scale > 1.01);
-  const prompt = (en, zh) => language === 'zh' ? zh : en;
+  const prompt = (en, zh) => root.lang === 'zh-CN' ? zh : en;
 
   // Suppress saved scroll offsets for this reload only. Leave normal reloads
   // and back/forward navigation at the reader's chosen position.

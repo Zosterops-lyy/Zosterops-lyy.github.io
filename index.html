@@ -1146,7 +1146,7 @@ if (CSS.supports('overflow: clip') && CSS.supports('overscroll-behavior-y: none'
           e.target.closest('a,button,p,h1,h2,h3,h4,span,pre,figcaption,li')) return;
       e.preventDefault();
     }
-    if (!mouse) sampleStart(performance.now());
+    if (!mouse) sampleStart(performance.now(), true);
     drag = {x:point.clientX, y:point.clientY, side, mouse, canRefresh:side === 1, armed:false, active:false,
       startsAtEdge:!!side, tap:!mouse && !!e.target.closest?.('a,button')};
   }
@@ -1214,10 +1214,16 @@ if (CSS.supports('overflow: clip') && CSS.supports('overscroll-behavior-y: none'
   }, passive);
   addEventListener('touchmove', touchMove, {passive:false});
   addEventListener('touchend', e => {
-    if (drag && !drag.mouse && !e.touches.length) finishDrag();
+    if (drag && !drag.mouse && !e.touches.length) {
+      finishDrag();
+      watchFling();
+    }
   }, passive);
   addEventListener('touchcancel', () => {
-    if (drag && !drag.mouse) release();
+    if (drag && !drag.mouse) {
+      release();
+      watchFling();
+    }
   }, passive);
   addEventListener('mousedown', e => startDrag(e, e, true));
   addEventListener('mousemove', e => {
@@ -1229,9 +1235,29 @@ if (CSS.supports('overflow: clip') && CSS.supports('overscroll-behavior-y: none'
 
   // Measure the document, not the finger. Native momentum can run for many
   // frames after touchend. A single impact consumes the current sample.
-  let flight = null;
-  function sampleStart(now) {
-    flight = {y:scrollY, time:now, speed:0};
+  let flight = null, flightFrame = 0;
+  function sampleStart(now, touch = false) {
+    flight = {y:scrollY, time:now, speed:0, touch};
+  }
+  // The compositor can finish a fling between scroll events. Keep checking
+  // through the last viewport resize and stop after a short idle period.
+  function watchFling() {
+    if (!flight?.touch || drag || flightFrame) return;
+    flightFrame = requestAnimationFrame(() => {
+      flightFrame = 0;
+      if (!flight?.touch || drag) return;
+      sampleScroll();
+      if (flight && performance.now() - flight.time < 260) watchFling();
+      else flight = null;
+    });
+  }
+  function reachedEdge(side) {
+    if (!flight.touch) return atEdge(side, .5);
+    if (side === 1) return scrollY <= 1.5;
+    // On phones the address bar can retract before clientHeight updates.
+    const view = window.visualViewport;
+    const bottom = Math.max(root.clientHeight, (view?.height || 0) + (view?.offsetTop || 0));
+    return scrollY + bottom >= root.scrollHeight - 2;
   }
   function impact(side, speed, lead = 0) {
     flight = null;
@@ -1246,20 +1272,29 @@ if (CSS.supports('overflow: clip') && CSS.supports('overscroll-behavior-y: none'
     if (!flight) return;
     const now = performance.now();
     const dt = now - flight.time;
-    if (jumpFrame || blocked() || drag?.active || wheelPull || (dt > 180 && !drag)) {
+    if (jumpFrame || blocked() || drag?.active || wheelPull || (dt > (flight.touch ? 300 : 180) && !drag)) {
       flight = null;
       return;
     }
     const dy = scrollY - flight.y;
-    if (!dy) return;
+    if (!dy) {
+      if (flight.touch && !drag && dt < 120 && flight.speed && reachedEdge(-Math.sign(flight.speed))) {
+        impact(-Math.sign(flight.speed), Math.abs(flight.speed) * Math.exp(-dt / 145), 5);
+      }
+      return;
+    }
     const side = dy < 0 ? 1 : -1;
     const speed = dy * 1000 / Math.max(6, dt);
-    const incoming = dt < 85 && flight.speed * dy > 0 ? flight.speed : 0;
-    if (atEdge(side, .5)) {
+    const incoming = flight.speed * dy > 0 && dt < (flight.touch ? 180 : 85)
+      ? flight.speed * Math.exp(-Math.max(0, dt - 85) / 100) : 0;
+    if (reachedEdge(side)) {
       const v = Math.max(Math.abs(speed), Math.abs(incoming));
-      impact(side, v, Math.min(16, dt) * (1 - Math.abs(speed) / v));
+      const lead = Math.min(16, dt) * (1 - Math.abs(speed) / v);
+      impact(side, v, flight.touch ? Math.max(4, lead) : lead);
     } else {
-      flight = {y:scrollY, time:now, speed:incoming ? speed + (incoming - speed) * Math.exp(-dt / 24) : speed};
+      flight.speed = incoming ? speed + (incoming - speed) * Math.exp(-dt / (flight.touch ? 48 : 24)) : speed;
+      flight.y = scrollY;
+      flight.time = now;
     }
   }
 
@@ -1293,17 +1328,17 @@ if (CSS.supports('overflow: clip') && CSS.supports('overscroll-behavior-y: none'
   let lastStep = 0;
   // Pixel wheels (trackpads) report deltas without a finger-up event. A
   // gesture must *begin* at the top to refresh. Inertial tails never arm it.
-  let padReady = false, padArmed = false, spacing = 0, quiet = 0;
-  let wheelSide = 0, padOrigin = 0, ignoreTail = false, peakDelta = 0, faded = 0;
+  let padReady = false, padArmed = false, spacing = 0;
+  let wheelSide = 0, padOrigin = 0, ignoreTail = false, paintedPull = 0;
   let padCandidate = false;
   function endWheelPull(commit = false) {
     const refresh = commit && padArmed && atEdge(1) && !blocked();
-    wheelPull = 0;
+    wheelPull = paintedPull = 0;
     wheelSide = 0;
     padReady = padArmed = padCandidate = false;
     if (refresh) refreshing = true;
     status.textContent = refresh ? prompt('Refreshing…','正在刷新…') : '';
-    bounce(-5 * offset, commit ? Math.min(12, quiet / 2) : 0);
+    bounce(-5 * offset);
   }
   function followWheel(now) {
     edgeFrame = 0;
@@ -1314,30 +1349,49 @@ if (CSS.supports('overflow: clip') && CSS.supports('overscroll-behavior-y: none'
     const goal = wheelSide * stretch(distance + padOrigin);
     // Interpolate sparse packets while following high-rate pads directly.
     const tau = stepped ? 22 : spacing > 22 ? spacing * .38 : 0;
-    const y = tau ? goal + (offset - goal) * Math.exp(-dt / tau) : goal;
-    showWave(y, distance, padReady, padArmed);
-    quiet = Math.max(0, performance.now() - lastWheel);
-    const delay = stepped ? 40 : !spacing ? 62 : Math.min(80, Math.max(21, spacing * 1.75));
-    if (quiet >= delay || faded >= 3) {
-      ignoreTail = faded >= 3;
-      endWheelPull(true);
-    } else edgeFrame = requestAnimationFrame(followWheel);
+    if (wheelPull !== paintedPull || Math.abs(goal - offset) > .05) {
+      const y = tau ? goal + (offset - goal) * Math.exp(-dt / tau) : goal;
+      showWave(y, distance, padReady, padArmed);
+      paintedPull = wheelPull;
+    }
+    // A pause or small deltas during a deliberate pull are not finger-up.
+    // With no OS momentum packet, allow time to hold, resume or reverse.
+    const delay = stepped ? 40 : padReady ? 1100 : 240;
+    if (performance.now() - lastWheel >= delay) endWheelPull(true);
+    else edgeFrame = requestAnimationFrame(followWheel);
   }
   function wheel(e) {
     if (blocked() || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey ||
-        Math.abs(e.deltaX) >= Math.abs(e.deltaY) || e.target.closest?.('iframe,dialog,select,textarea,[contenteditable]')) return stopWheel();
+        e.target.closest?.('iframe,dialog,select,textarea,[contenteditable]')) {
+      if (wheelSide) endWheelPull();
+      return stopWheel();
+    }
     const now = performance.now();
     const dy = e.deltaY * (e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? root.clientHeight : 1);
     const side = dy > 0 ? -1 : 1;
     const gap = now - lastWheel;
-    const fresh = gap > 105 || (!wheelSide && !stepped && gap > 68);
+    // A momentum packet is delivered after lift. Never count its distance
+    // towards refresh, even when it arrives after a long pause.
+    if (e.momentum && wheelSide && !stepped) {
+      if (e.cancelable) e.preventDefault();
+      endWheelPull(true);
+      return;
+    }
+    if (Math.abs(e.deltaX) >= Math.abs(e.deltaY)) {
+      if (wheelSide && !stepped && !e.momentum) lastWheel = now;
+      return stopWheel();
+    }
+    if (e.momentum && atEdge(side)) {
+      sampleScroll();
+      return;
+    }
+    const fresh = !wheelSide && (gap > 105 || (!stepped && gap > 68));
     lastWheel = now;
     if (fresh) {
-      stepped = e.deltaMode !== 0 || (Math.abs(dy) >= 48 && Number.isInteger(dy) && !e.deltaX);
-      padCandidate = !e.deltaMode && side === 1 && atEdge(1, 5);
+      stepped = !e.momentum && (e.deltaMode !== 0 || (Math.abs(dy) >= 48 && Number.isInteger(dy) && !e.deltaX));
+      padCandidate = !e.momentum && !e.deltaMode && side === 1 && atEdge(1, 5);
       padReady = !stepped && padCandidate;
       spacing = 0;
-      peakDelta = faded = 0;
       ignoreTail = false;
     } else if (gap > 0 && gap < 85) {
       spacing = spacing ? spacing + (gap - spacing) * .35 : gap;
@@ -1359,8 +1413,6 @@ if (CSS.supports('overflow: clip') && CSS.supports('overscroll-behavior-y: none'
       if (!stepped && e.cancelable && Math.abs(wheelPull) > Math.abs(dy) * .6) {
         e.preventDefault();
         wheelPull -= dy * .6;
-        faded = 0;
-        peakDelta = 0;
         syncPad();
         return;
       }
@@ -1381,9 +1433,6 @@ if (CSS.supports('overflow: clip') && CSS.supports('overscroll-behavior-y: none'
         edgeFrame = requestAnimationFrame(followWheel);
       }
       if (padReady && e.cancelable) e.preventDefault();
-      const magnitude = Math.abs(dy);
-      peakDelta = Math.max(peakDelta, magnitude);
-      faded = !stepped && magnitude < peakDelta * .18 ? faded + 1 : 0;
       wheelPull -= dy * (stepped ? .23 : .6);
       syncPad();
       return;
@@ -1412,7 +1461,12 @@ if (CSS.supports('overflow: clip') && CSS.supports('overscroll-behavior-y: none'
     }
   }
   addEventListener('wheel', wheel, {passive:false});
-  addEventListener('scrollend', () => { if (!drag) flight = null; }, passive);
+  addEventListener('scrollend', () => {
+    if (!flight || drag) return;
+    sampleScroll();
+    if (flight?.touch) watchFling();
+    else flight = null;
+  }, passive);
   addEventListener('scroll', () => {
     sampleScroll();
     if (drag?.active && !atEdge(drag.side)) release();

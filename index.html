@@ -463,12 +463,25 @@ html.elastic {overscroll-behavior-y:none}
 html.arriving {overflow-anchor:none}
 .drawer[autofocus]:focus {outline:none}
 .tap-ink {
-  position:fixed;z-index:12;pointer-events:none;border-radius:50%;width:68px;height:68px;
-  margin:-34px 0 0 -34px;contain:strict;
-  background:radial-gradient(circle,#116a504a 0%,#0c614760 38%,#12644931 57%,#13593e06 70%);
-  box-shadow:inset 0 0 0 1.6px #0e6146bc;
+  position:fixed;inset:auto;z-index:12;pointer-events:none;border-radius:50%;
+  width:196px;height:196px;margin:-98px 0 0 -98px;padding:0;border:0;contain:strict;
+  background:radial-gradient(circle closest-side,
+    #135d461a 0%,#12694d35 30%,#0a664958 50%,#0d654b35 63%,#206a4f12 80%,transparent 100%);
 }
-dialog .tap-ink {position:absolute}
+.tap-ink::backdrop {pointer-events:none;background:none}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .tap-ink::after {
+    content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+    box-shadow:inset 0 0 0 1.6px #16634d,inset 0 0 8px #216b554a;
+    animation:water-ring .68s cubic-bezier(.16,.48,.32,1) both;
+  }
+  @keyframes water-ring {
+    0% {transform:scale(.32);opacity:0}
+    18% {opacity:.64}
+    52% {opacity:.33}
+    100% {transform:scale(1);opacity:0;box-shadow:inset 0 0 0 .4px #16634d,inset 0 0 12px #216b5500}
+  }
+}
 @media print {
   .tap-ink {display:none}
   .reading-fallback {opacity:1!important}
@@ -520,7 +533,8 @@ dialog .tap-ink {position:absolute}
   .reading-band {
     animation:read-in auto cubic-bezier(.333,0,.667,1), read-out auto cubic-bezier(.333,0,.667,1);
     animation-timeline:view(block var(--bar-height) 0px);
-    animation-range:cover 0px cover var(--enter), cover calc(100% - var(--leave)) cover 100%;
+    animation-fill-mode:backwards,forwards;
+    animation-range:cover var(--lag) cover var(--enter), cover calc(100% - var(--leave)) cover 100%;
   }
   @keyframes read-in {from {opacity:.055} to {opacity:1}}
   @keyframes read-out {from {opacity:1} to {opacity:.055}}
@@ -550,11 +564,6 @@ dialog .tap-ink {position:absolute}
     animation:unfold .43s var(--ease-out) .14s backwards;--rise:12px;
   }
   .figure-dialog[open]:not(.exiting) .dialog-description {animation-delay:.22s}
-  ::view-transition {pointer-events:none}
-  ::view-transition-old(root) {animation:language-out .16s ease-in both}
-  ::view-transition-new(root) {animation:language-in .32s var(--ease-out) both}
-  @keyframes language-out {to{opacity:0;translate:0 -4px}}
-  @keyframes language-in {from{opacity:0;translate:0 5px}}
 }
 @media screen and (max-width:760px) {
   html.has-nav {-webkit-tap-highlight-color:transparent}
@@ -1131,26 +1140,42 @@ addEventListener('click', e => {
 // The first paint stays useful with JS disabled or reduced motion. Treat
 // the visible rows as one composition, even across section boundaries.
 const page = document.documentElement;
+// Keep frames and separators still. A title, its byline and its illustration
+// each have their own timeline, never an opacity animation on their parent.
 const bands = surface.querySelectorAll(
   '.hero .eyebrow,.hero h1,.hero-role,.hero .bio,.hero-links,.profile-card,.hero .portrait,.hero .profile-contact,'+
-  '.section-heading,.section-lead,.featured,.featured :is(.project-label,h3,p,.research-links,.research-figure),'+
-  '.research-item,.paper,.activity,.subhead,.education-item,.experience-item,.award,.contact>div,.footer'
+  '.section-heading,.section-lead,.featured :is(.project-label,h3,p,.research-figure),'+
+  '.research-item :is(h3,p),.research-links,.paper-year,.paper-type,.paper h3,.authors,.venue,.paper-actions,'+
+  '.paper-figure,.paper-panel>div,.lecture-tools,.lecture-player,.activity :is(.date,h3,p),'+
+  '.subhead,.education-item,.experience-item :is(.date,h4,p),.award,.contact>div>*,.footer'
 );
 function isReadingRow(node) {
-  return compact.matches ? !node.matches('.featured,.profile-card') :
-    !node.matches('.hero .portrait,.hero .profile-contact,.featured *');
+  return compact.matches ? !node.matches('.profile-card') :
+    !node.matches('.hero .portrait,.hero .profile-contact');
+}
+// Side-by-side elements would otherwise arrive at the exact same instant.
+function layerDelay(node) {
+  if (node.matches('.paper-figure,.research-figure')) return compact.matches ? 66 : 152;
+  if (node.matches('.paper-actions,.research-links,.contact-links')) return 78;
+  if (node.matches('.venue,.collaborators,.contact-right>*')) return 56;
+  if (node.matches('.authors,.activity p:not(.date),.experience-item p:not(.date)')) return 32;
+  if (!compact.matches) {
+    if (node.matches('.research-item:nth-child(3) *')) return 114;
+    if (node.matches('.research-item:nth-child(2) *,.background-grid>div+div *')) return 57;
+  }
+  return 0;
 }
 function viewportRows(y) {
   const height = page.clientHeight, bar = header.offsetHeight;
   const rows = [];
   for (const node of bands) {
-    // On mobile the portrait and each piece of the tall featured project
-    // enter separately. Desktop animates the two cards as single units.
     if (!isReadingRow(node)) continue;
     const top = layoutTop(node) - y;
     if (top >= height) continue;
     const size = node.offsetHeight, bottom = top + size;
-    if (size && bottom > bar) rows.push({node,top,bottom});
+    if (size && bottom > bar && !node.closest('[inert],[hidden]')) {
+      rows.push({node,top,bottom,lag:layerDelay(node)});
+    }
   }
   return rows;
 }
@@ -1164,26 +1189,18 @@ function endArrival() {
   cancelAnimationFrame(arrivalFrame);
   page.classList.remove('arriving');
 }
-function revealRows(rows, direction, base, stagger, entering) {
+function revealRows(rows, base = 48, stagger = 420) {
   const bar = header.offsetHeight, room = Math.max(1,page.clientHeight - bar);
-  for (const {node,top} of rows) {
-    const fraction = limitUnit((top-bar)/room);
-    const delay = base + stagger*fraction;
-    const lift = direction * (compact.matches ? 22 : 29);
-    // During a jump the old view remains visible until it has faded out.
-    const duration = entering ? 645 : delay+515;
-    const start = entering ? 0 : delay/duration;
-    const frames = entering ? [] : [
-      {opacity:1,translate:'0 0',easing:'ease-in-out'},
-      {opacity:.31,translate:'0 '+lift+'px',offset:base/duration}
-    ];
-    frames.push(
-      {opacity:entering ? 0 : .31,translate:'0 '+lift+'px',offset:start,easing:'cubic-bezier(.23,.42,.27,1)'},
-      {translate:'0 '+(-direction*2.4)+'px',offset:start+.68*(1-start),easing:'ease-out'},
+  for (const {node,top,lag} of rows) {
+    const delay = base + stagger*limitUnit((top-bar)/room) + lag;
+    const lift = compact.matches ? 22 : 29;
+    // End at the scroll-linked opacity. A partially visible line should
+    // never flash to full contrast at the end of the entrance.
+    passage.push(node.animate([
+      {opacity:0,translate:'0 '+lift+'px',easing:'cubic-bezier(.23,.42,.27,1)'},
+      {translate:'0 -2.4px',offset:.68,easing:'ease-out'},
       {translate:'0 0',offset:1}
-    );
-    const animation = node.animate(frames,{duration,delay:entering ? delay : 0,fill:'backwards'});
-    passage.push(animation);
+    ],{duration:645,delay,fill:'backwards'}));
   }
 }
 function finishIntro() {
@@ -1194,15 +1211,15 @@ if (!reducedMotion.matches && surface.animate) {
   page.classList.add('arriving');
   arrivalFrame = requestAnimationFrame(() => {
     const rows = viewportRows(scrollY);
-    revealRows(rows,1,48,420,true);
+    revealRows(rows);
     setTimeout(endArrival,1160);
   });
 }
 reducedMotion.addEventListener('change',finishIntro);
 addEventListener('pagehide',finishIntro);
 
-// Keep a short tap visible through release. The ink is independent of
-// the control's own hover transform and lives inside any open modal.
+// The ink follows the finger on any part of the page. Only an actual
+// control gets a press animation. No click is intercepted or delayed.
 let touchMark = null;
 function clearInk() {
   const tap = touchMark;
@@ -1215,29 +1232,31 @@ function clearInk() {
 function touchFeedback(e) {
   clearInk();
   if (!e.isPrimary || e.button !== 0 || (!compact.matches && e.pointerType === 'mouse')) return;
-  const control = e.target.closest('a,button,summary,[role="button"]');
-  if (!control || control.matches(':disabled') || !control.animate) return;
-  const modal = control.closest('dialog');
+  const control = e.target.closest?.('a,button:not(:disabled),summary,[role="button"]');
+  const modal = e.target.closest?.('dialog[open]');
   const dot = document.createElement('span');
+  if (!dot.animate) return;
   dot.className = 'tap-ink';
   dot.setAttribute('aria-hidden','true');
   const x = e.clientX, y = e.clientY;
-  if (modal) {
-    const r = modal.getBoundingClientRect();
-    dot.style.left = Math.min(modal.clientWidth-35,x-r.left)+'px';
-    dot.style.top = Math.min(modal.scrollHeight-35,y-r.top+modal.scrollTop)+'px';
+  dot.style.left = x+'px';
+  dot.style.top = y+'px';
+  if (modal && dot.showPopover) {
+    // Paint above the dialog and its backdrop, outside the scrollable box.
+    dot.setAttribute('popover','manual');
+    document.body.append(dot);
+    dot.showPopover();
   } else {
-    dot.style.left = x+'px';
-    dot.style.top = y+'px';
+    (modal || document.body).append(dot);
   }
-  (modal || document.body).append(dot);
   const tap = touchMark = {id:e.pointerId,x,y,control,dot,down:true};
   const minimal = reducedMotion.matches;
   const tint = {color:'#073f30',scale:minimal ? '1' : '.935'};
-  tap.press = control.animate([{},tint],{duration:minimal ? 0 : 82,fill:'forwards',easing:'ease-out'});
+  tap.press = control?.animate([{},tint],{duration:minimal ? 0 : 82,fill:'forwards',easing:'ease-out'});
   tap.wave = dot.animate(minimal ? [{opacity:.62},{opacity:.62}] : [
-    {opacity:.94,transform:'scale(.31)'},{opacity:.81,transform:'scale(.72)'}
-  ],{duration:160,fill:'forwards',easing:'ease-out'});
+    {opacity:0,transform:'scale(.58)'},{opacity:1,transform:'scale(.84)',offset:.48},
+    {opacity:.9,transform:'scale(.91)'}
+  ],{duration:240,fill:'forwards',easing:'ease-out'});
 }
 function liftInk(e) {
   const tap = touchMark;
@@ -1246,17 +1265,17 @@ function liftInk(e) {
   tap.down = false;
   const minimal = reducedMotion.matches;
   const size = getComputedStyle(tap.dot).transform;
-  tap.press.cancel();
+  tap.press?.cancel();
   tap.wave.cancel();
-  tap.press = tap.control.animate(minimal ? [{color:'#073f30'},{}] : [
+  tap.press = tap.control?.animate(minimal ? [{color:'#073f30'},{}] : [
     {scale:'.935',color:'#073f30'},{scale:'1.034',color:'#073f30',offset:.48},{scale:'1'}
   ],{duration:minimal ? 180 : 370,easing:'ease-out'});
   tap.wave = tap.dot.animate(minimal ? [{opacity:.62},{opacity:0}] : [
     {transform:size,opacity:.98,easing:'cubic-bezier(.2,.65,.3,1)'},
-    {transform:'scale(.86)',opacity:.89,offset:.36,easing:'ease-in-out'},
-    {transform:'scale(.94)',opacity:.48,offset:.63,easing:'ease-out'},
+    {transform:'scale(.94)',opacity:.91,offset:.28,easing:'ease-in-out'},
+    {transform:'scale(.985)',opacity:.56,offset:.58,easing:'ease-out'},
     {transform:'scale(1)',opacity:0}
-  ],{duration:minimal ? 190 : 535});
+  ],{duration:minimal ? 190 : 690});
   tap.wave.onfinish = () => { if (touchMark === tap) clearInk(); };
 }
 addEventListener('pointerdown',touchFeedback,{capture:true,passive:true});
@@ -1291,12 +1310,8 @@ function translatePage() {
   scheduleNavigation();
 }
 toggle.addEventListener('click', () => {
-  if (reducedMotion.matches) translatePage();
-  else if (document.startViewTransition) document.startViewTransition(translatePage);
-  else {
-    translatePage();
-    surface.animate?.([{opacity:.5},{opacity:1}],{duration:230,easing:'ease-out'});
-  }
+  translatePage();
+  if (!reducedMotion.matches && surface.animate) revealRows(viewportRows(scrollY),0,310);
 });
 
 // A small marker glides between the desktop section labels. Read geometry
@@ -1338,9 +1353,11 @@ function measureReading() {
     // Cap both fades at the document edges. A chapter title at its anchor,
     // the first line of the page and the footer must be fully readable.
     const enter = Math.max(1,Math.min(.32*room,.16*room+size,length-top-1));
+    // Convert the order of the entrance into distances, never a timer.
+    const lag = Math.min(enter*.37,layerDelay(node)*room/1800);
     const leave = Math.max(1,Math.min(.235*room,.09*room+size*.75,bottom-bar-1,
       node.matches('.section-heading') ? size+24 : Infinity));
-    rows.push({node,enter,leave,start:top-height,end:bottom-bar});
+    rows.push({node,enter,lag,leave,start:top-height,end:bottom-bar});
   }
   surface.style.setProperty('--bar-height',bar+'px');
   const active = new Set(rows.map(r=>r.node));
@@ -1348,12 +1365,14 @@ function measureReading() {
     node.classList.remove('reading-band','reading-fallback');
     node.style.removeProperty('opacity');
     node.style.removeProperty('--enter');
+    node.style.removeProperty('--lag');
     node.style.removeProperty('--leave');
   }
   fallbackRows = nativeFades ? [] : rows;
-  for (const {node,enter,leave} of rows) {
+  for (const {node,enter,lag,leave} of rows) {
     if (nativeFades) {
       node.style.setProperty('--enter',enter+'px');
+      node.style.setProperty('--lag',lag+'px');
       node.style.setProperty('--leave',leave+'px');
       node.classList.add('reading-band');
     } else node.classList.add('reading-fallback');
@@ -1362,7 +1381,7 @@ function measureReading() {
 }
 function paintFallback(y) {
   for (const row of fallbackRows) {
-    const u = limitUnit(Math.min((y-row.start)/row.enter,(row.end-y)/row.leave));
+    const u = limitUnit(Math.min((y-row.start-row.lag)/(row.enter-row.lag),(row.end-y)/row.leave));
     const alpha = .055 + .945*u*u*(3-2*u);
     if (alpha === row.alpha) continue;
     row.alpha = alpha;
@@ -1373,18 +1392,23 @@ function fadeAcross(delta, glide) {
   endArrival();
   clearPassage();
   if (!surface.animate) return;
-  const direction = Math.sign(delta) || 1;
-  const rows = viewportRows(scrollY + delta);
-  const fade = Math.round(glide*.48);
-  const total = glide + 195;
-  const low = Math.abs(delta) > innerHeight*.55 ? .145 : .24;
-  passage.push(surface.animate([
-    {opacity:1,easing:'ease-in-out'},
-    {opacity:low,offset:fade/total},
-    {opacity:low,offset:(fade+46)/total,easing:'ease-out'},
-    {opacity:1}
-  ],{duration:total}));
-  revealRows(rows,direction,fade,195,false);
+  const before = viewportRows(scrollY), after = viewportRows(scrollY+delta);
+  const oldNodes = new Set(before.map(r=>r.node));
+  const newNodes = new Set(after.map(r=>r.node));
+  const bar = header.offsetHeight, room = Math.max(1,page.clientHeight-bar);
+  // Keep lines common to both views in place. The other lines leave in
+  // scroll order, while incoming content follows the page-load sequence.
+  for (const {node,top,bottom,lag} of before) {
+    if (newNodes.has(node)) continue;
+    const edge = delta>0 ? top-bar : page.clientHeight-bottom;
+    const delay = glide*.25*limitUnit(edge/room) + lag*.18;
+    passage.push(node.animate([
+      {translate:'0 0',easing:'ease-in'},
+      {opacity:0,translate:'0 '+(-Math.sign(delta)*13)+'px',offset:.52},
+      {opacity:0}
+    ],{duration:glide-delay,delay}));
+  }
+  revealRows(after.filter(r=>!oldNodes.has(r.node)),glide*.34,420);
 }
 
 // Scroll the document itself. At either boundary only the excess distance
@@ -1431,9 +1455,10 @@ function jumpTo(destination, {center=false, animate=true} = {}) {
   if (reducedMotion.matches || !animate) return finish();
   if (distance < 4) {
     finish();
-    if (destination.animate) {
-      const subject = destination.id === 'top' ? surface : destination;
-      passage.push(subject.animate([{opacity:1},{opacity:.24,offset:.3},{opacity:1}],{duration:520,easing:'ease-in-out'}));
+    const title = destination.querySelector('h1,h2,h3,.lecture-tools');
+    if (title?.animate) {
+      passage.push(title.animate([{translate:'0 0'},{translate:'0 -4px',offset:.4},{translate:'0 0'}],
+        {duration:360,easing:'ease-in-out'}));
     }
     return;
   }

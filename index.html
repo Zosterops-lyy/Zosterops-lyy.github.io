@@ -23,7 +23,11 @@
 .paper-toggle{display:inline-flex;align-items:center;gap:5px;padding:0;border:0;background:transparent;color:var(--accent);font-weight:500;cursor:pointer}
 .paper-toggle::before{content:"";width:9px;height:9px;background:linear-gradient(currentColor,currentColor) center/100% 1px no-repeat,linear-gradient(currentColor,currentColor) center/1px 100% no-repeat;transition:transform .32s var(--spring),background-size .17s ease}
 .paper-toggle[aria-expanded="true"]::before{transform:rotate(180deg);background-size:100% 1px,1px 0}
-.paper-panel{display:grid;grid-template-rows:1fr;transition:grid-template-rows .3s var(--ease-out),opacity .22s ease}
+.paper-panel{display:grid;grid-template-rows:1fr}
+@media(scripting:enabled){
+  html:not(.ready) .paper-panel{display:none}
+}
+.ready .paper-panel{transition:grid-template-rows .3s var(--ease-out),opacity .22s ease}
 .paper-panel>div{min-width:0;overflow:hidden}
 .paper-panel[inert]{grid-template-rows:0fr;opacity:0}
 .paper-panel .paper-summary{padding-top:12px}
@@ -186,7 +190,7 @@ a{transition:color .17s ease,text-decoration-color .17s ease,border-color .17s e
 :is(.figure-button,.figure-button:hover):active{transform:scale(.982);transition:transform 90ms ease-out}
 :is(.lecture-toggle,.dialog-close,.language,.paper-toggle,.lecture-close):active{transform:scale(.95);transition:transform 85ms ease-out}
 @media(prefers-reduced-motion:no-preference){
-  html{scroll-behavior:smooth}
+  html.ready{scroll-behavior:smooth}
   .figure-dialog[open]{animation:pop-in .34s var(--spring)}
   .figure-dialog[open]::backdrop{animation:fade-in .21s ease-out}
   .figure-dialog.exiting{animation:pop-out .15s ease-in forwards}
@@ -477,6 +481,9 @@ const dialogImage = document.getElementById('dialog-image');
 const dialogTitle = document.getElementById('dialog-title');
 const dialogCaption = document.getElementById('dialog-caption');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+// Keep the initial fragment jump independent of the disclosure animations.
+addEventListener('pageshow', () => document.documentElement.classList.add('ready'), {once:true});
 
 document.querySelectorAll('.paper-toggle').forEach(button => {
   const panel = document.getElementById(button.getAttribute('aria-controls'));

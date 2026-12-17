@@ -512,9 +512,14 @@ html.arriving {overflow-anchor:none}
 }
 .tap-ink:is(.charging,.released) .ink-wash {opacity:1}
 .tap-ink::backdrop {pointer-events:none;background:none}
+.tap-ink.on-page {position:absolute}
 .tap-ink[hidden] {display:none!important}
 @media screen and (prefers-reduced-motion:no-preference) {
-  .tap-ink::before,.tap-ink::after {
+  /* Fade just the starting ripple into the moving wash, without restarting
+     its expansion or dimming the long-press release. */
+  .ink-rim {position:absolute;inset:0;border-radius:inherit;transition:opacity .16s ease-out}
+  .gliding .ink-rim {opacity:0}
+  .tap-ink::before,.ink-rim::after {
     content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
     box-shadow:inset 0 0 0 1.6px #16634d,inset 0 0 8px #216b554a;
     opacity:0;
@@ -530,7 +535,7 @@ html.arriving {overflow-anchor:none}
     to {transform:scale(1);opacity:0}
   }
   /* A tap finishes the same wave that began at first contact. */
-  .tap-ink:not(.tap-only)::after {
+  .tap-ink:not(.tap-only) .ink-rim::after {
     box-shadow:inset 0 0 0 2.25px #116649,inset 0 0 9px #216b5540;
     animation:contact-ring .48s cubic-bezier(.21,.56,.34,1) both;
   }
@@ -558,7 +563,7 @@ html.arriving {overflow-anchor:none}
     to {scale:1}
   }
   .tap-ink.released,.tap-ink.released::before {transition:none}
-  .tap-ink.released:is(.charging,.tap-only)::after {animation:water-ring .63s cubic-bezier(.13,.56,.29,1) both}
+  .tap-ink.released:is(.charging,.tap-only) .ink-rim::after {animation:water-ring .63s cubic-bezier(.13,.56,.29,1) both}
   .tap-ink.released.charging::before {animation:echo-ring .52s ease-out .1s both}
   @keyframes water-ring {
     0% {transform:var(--crest);opacity:.48}
@@ -1324,11 +1329,11 @@ addEventListener('pagehide',finishIntro);
 
 // A single faint spot follows contact. Once a gesture starts moving,
 // it stays a pan even if the finger pauses or returns to its origin.
-const holdDelay = 280, chargeTime = 400;
+const holdDelay = 280, chargeTime = 400, initialTravel = 18;
 const tapOnly = new URLSearchParams(location.search).get('ink') === 'tap';
 let touchMark = null;
-// Keep the entire wave in viewport space. Native scroll and toolbar changes
-// can move the document independently of the finger between touch samples.
+// During a native pan the compositor can move the page for several frames
+// without a touchmove. Keep the wave on that same layer, outside the cards.
 function placeInk(tap,x,y) {
   tap.left = x;
   tap.top = y;
@@ -1344,7 +1349,7 @@ function drawInk(now) {
   tap.lastPaint = now;
   // Approach the newest sample along a straight line, never extrapolate.
   const dx = tap.left - tap.cx, dy = tap.top - tap.cy;
-  const rest = Math.exp(-dt / 8);
+  const rest = Math.exp(-dt / (tap.anchor != null ? 16 : 8));
   if (Math.hypot(dx,dy) * rest < .45) return placeInk(tap,tap.cx,tap.cy);
   placeInk(tap,tap.cx + dx*rest,tap.cy + dy*rest);
   tap.inkFrame = requestAnimationFrame(drawInk);
@@ -1352,15 +1357,40 @@ function drawInk(now) {
 function positionInk(tap,point) {
   tap.cx = point.clientX;
   tap.cy = point.clientY;
+  if (tap.frameTop != null) {
+    const dy = point.clientY - tap.y;
+    // Follow the initial movement inside the browser's drag threshold.
+    // Once scrolling, a delayed sample must not shift the wave a second time.
+    const vertical = Math.abs(dy) >= Math.abs(point.clientX - tap.x);
+    const canScroll = dy < 0 ? tap.startScroll < scrollRange-1 : tap.startScroll > 1;
+    if (surface.classList.contains('pulling')) tap.anchor = null;
+    else if (tap.anchor == null && vertical && canScroll && Math.abs(dy)>initialTravel) {
+      tap.anchor = tap.top;
+    }
+    tap.cy = tap.anchor ?? point.clientY + scrollY - tap.frameTop;
+  }
   if (!tap.moved) return placeInk(tap,tap.cx,tap.cy);
   if (tap.inkFrame || (tap.cx === tap.left && tap.cy === tap.top)) return;
   tap.inkFrame = requestAnimationFrame(drawInk);
+}
+// Keep the last visible center when the finger lifts or a dialog opens.
+// The page can now coast independently of the fading wave.
+function pinInk(tap) {
+  if (tap.inkFrame) cancelAnimationFrame(tap.inkFrame);
+  tap.inkFrame = 0;
+  if (tap.frameTop == null) return;
+  const y = tap.top + tap.frameTop - scrollY;
+  tap.frameTop = null;
+  tap.anchor = null;
+  tap.dot.classList.remove('on-page');
+  placeInk(tap,tap.left,y);
 }
 // A newly opened dialog sits above everything in the document. Promote
 // the existing spot on a swipe too, without restarting the gesture.
 function raiseInk() {
   const dot = touchMark?.dot;
   if (!dot?.showPopover || dot.hasAttribute('popover')) return;
+  pinInk(touchMark);
   dot.setAttribute('popover','manual');
   dot.showPopover();
 }
@@ -1393,7 +1423,9 @@ function inkSpot() {
   dot.setAttribute('aria-hidden','true');
   const wash = document.createElement('span');
   wash.className = 'ink-wash';
-  dot.append(wash);
+  const rim = document.createElement('span');
+  rim.className = 'ink-rim';
+  dot.append(wash,rim);
   return dot;
 }
 // Only confirmed taps accent the type or icon. Panning never moves the text.
@@ -1436,22 +1468,32 @@ function touchFeedback(e,point) {
   const dot = inkSpot();
   if (!dot.animate) return;
   const x = point.clientX, y = point.clientY;
+  const frame = !tapOnly && !modal && e.pointerId == null && e.target.closest?.('.edge-frame');
+  const frameTop = frame ? frame.offsetTop : null;
+  if (frame) dot.classList.add('on-page');
   if (tapOnly) dot.classList.add('tap-only');
   dot.hidden = tapOnly;
-  (modal && !dot.showPopover ? modal : document.body).append(dot);
+  (frame || (modal && !dot.showPopover ? modal : document.body)).append(dot);
   let card = e.target.closest?.('.paper,.research-item,.featured,.experience-item,.education-item,.award,.activity,'+
     (compact.matches ? '.portrait' : '.profile-card'));
   if (card?.querySelector('.lecture:not([hidden])')) card = null;
-  const tap = touchMark = {id:e.pointerId,x,y,origin:e.target,control,card,dot,down:true,start:e.timeStamp};
+  const tap = touchMark = {id:e.pointerId,x,y,origin:e.target,control,card,dot,frameTop,
+    startScroll:frame ? scrollY : 0,down:true,start:e.timeStamp};
   positionInk(tap,point);
   if (modal) raiseInk();
   tap.timer = setTimeout(() => chargeInk(tap),holdDelay);
 }
-function panInk() {
+function panInk(event) {
   const tap = touchMark;
-  if (!tap?.down || tap.moved) return;
+  if (!tap?.down) return;
+  if (event && tap.anchor == null && tap.frameTop != null && !surface.classList.contains('pulling')) {
+    tap.anchor = Math.abs(tap.cy-tap.top) <= initialTravel ? tap.cy : tap.top;
+    tap.cy = tap.anchor;
+  }
+  if (tap.moved) return;
   if (tapOnly) return clearInk();
   tap.moved = true;
+  tap.dot.classList.add('gliding');
   clearTimeout(tap.timer);
   if (tap.dot.classList.contains('charging')) {
     tap.dot.classList.remove('charging');
@@ -1474,8 +1516,7 @@ function liftInk(e,point,cancelled=false) {
   // let the wave fade exactly where it was last drawn.
   if (point && Math.hypot(point.clientX-tap.x,point.clientY-tap.y)>8) panInk();
   if (touchMark !== tap) return;
-  if (tap.inkFrame) cancelAnimationFrame(tap.inkFrame);
-  tap.inkFrame = 0;
+  pinInk(tap);
   clearTimeout(tap.timer);
   if (cancelled || tap.moved || skipClick) {
     if (tapOnly) return clearInk();

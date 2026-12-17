@@ -1258,7 +1258,7 @@ function layerDelay(node) {
   return 0;
 }
 function viewportRows(y) {
-  const height = page.clientHeight, bar = header.offsetHeight;
+  const height = visibleHeight(), bar = header.offsetHeight;
   const rows = [];
   for (const node of bands) {
     if (!isReadingRow(node)) continue;
@@ -1282,7 +1282,7 @@ function endArrival() {
   page.classList.remove('arriving');
 }
 function revealRows(rows, base = 48, stagger = 420, direction = 1) {
-  const bar = header.offsetHeight, room = Math.max(1,page.clientHeight - bar);
+  const bar = header.offsetHeight, room = Math.max(1,visibleHeight() - bar);
   for (const {node,top,lag} of rows) {
     const delay = base + stagger*limitUnit((top-bar)/room) + lag;
     const lift = direction * (compact.matches ? 22 : 29);
@@ -1572,6 +1572,15 @@ navSize.observe(header);
 // Cache layout independently of scrolling. The address bar can change the
 // viewport height during a swipe without changing any of the rows.
 const nativeProgress = CSS.supports('animation-timeline:scroll(root block)');
+// On Android the toolbar can retract before the layout viewport catches up.
+// Reading, inertia and the next drag must agree on the visible bottom.
+function visibleHeight() {
+  const view = window.visualViewport;
+  const layout = page.clientHeight;
+  if (view?.scale > 1.01) return layout;
+  return Math.max(layout, (view?.height || 0) + (view?.offsetTop || 0),
+    compact.matches ? window.innerHeight || 0 : 0);
+}
 let readingRows = [], readingHeight = 0, readingBar = 0, readingLength = 0;
 function clearRow(node) {
   node.style.opacity = node.style.translate = node.style.scale = '';
@@ -1602,22 +1611,22 @@ function measureReading() {
     clearRow(row.node);
   }
   for (const row of readingRows) row.node.classList.add('reading-band');
-  sizeReading(page.clientHeight);
+  sizeReading(visibleHeight());
+  renderReading(scrollY);
 }
 function sizeReading(height) {
   readingHeight = height;
-  scrollRange = readingLength - height;
+  scrollRange = Math.max(0,readingLength - height);
   const room = Math.max(1,height-readingBar);
   for (const row of readingRows) {
     const {top,size,delay,heading} = row;
-    const enter = Math.max(1,Math.min(.32*room,.16*room+size,readingLength-top-1));
+    const enter = Math.max(1,Math.min(.32*room,.16*room+size,readingLength-top-2));
     const lag = Math.min(enter*.37,delay*room/1800);
     row.start = top-height+lag;
     row.bottomSpan = enter-lag;
     row.end = top+size-readingBar;
     row.topSpan = Math.max(1,Math.min(.235*room,.09*room+size*.75,row.end-1,heading ? size+24 : Infinity));
   }
-  renderReading(scrollY);
 }
 const smoothUnit = u => u*u*(3-2*u);
 let previousReadingY;
@@ -1659,12 +1668,12 @@ function fadeAcross(delta, glide) {
   const before = viewportRows(scrollY), after = viewportRows(scrollY+delta);
   const oldNodes = new Set(before.map(r=>r.node));
   const newNodes = new Set(after.map(r=>r.node));
-  const bar = header.offsetHeight, room = Math.max(1,page.clientHeight-bar);
+  const bar = header.offsetHeight, height = visibleHeight(), room = Math.max(1,height-bar);
   // Keep lines common to both views in place. The other lines leave in
   // scroll order, while incoming content follows the page-load sequence.
   for (const {node,top,bottom,lag} of before) {
     if (newNodes.has(node)) continue;
-    const edge = delta>0 ? top-bar : page.clientHeight-bottom;
+    const edge = delta>0 ? top-bar : height-bottom;
     const delay = glide*.25*limitUnit(edge/room) + lag*.18;
     passage.push(node.animate([
       {easing:'ease-in'},
@@ -1700,7 +1709,7 @@ function jumpTo(destination, {center=false, animate=true} = {}) {
   interruptJump();
   stopEdgeMotion();
   const start = scrollY;
-  const height = document.documentElement.clientHeight;
+  const height = visibleHeight();
   const bar = header.getBoundingClientRect().height;
   const rect = destination.getBoundingClientRect();
   const gap = center ? Math.max(12, (height - bar - rect.height) / 2) : (compact.matches ? 6 : 13);
@@ -1883,9 +1892,14 @@ followLectureLink();
 
 
 const sections = [...document.querySelectorAll('main>section[id]')];
-let pending = false, sectionPositions = [], scrollRange = 0;
+let pending = false, viewportDirty = false, sectionPositions = [], scrollRange = 0;
 function updateNavigation() {
   pending = false;
+  if (viewportDirty) {
+    viewportDirty = false;
+    const height = visibleHeight();
+    if (height !== readingHeight) sizeReading(height);
+  }
   const y = scrollY;
   const threshold = compact.matches ? 109 : Math.min(180,innerHeight*.3);
   let active = jumpSection;
@@ -1913,17 +1927,21 @@ function scheduleNavigation() {
     requestAnimationFrame(updateNavigation);
   }
 }
+// The final compositor offset can arrive without another window scroll.
+// Coalesce toolbar updates and the last reading pass into the next paint.
+function checkViewport() {
+  viewportDirty = true;
+  scheduleNavigation();
+}
 addEventListener('scroll',scheduleNavigation,{passive:true});
-addEventListener('resize',scheduleNavigation);
+for (const event of ['resize','scrollend','pageshow']) addEventListener(event,checkViewport);
+window.visualViewport?.addEventListener('resize',checkViewport);
+window.visualViewport?.addEventListener('scroll',checkViewport,{passive:true});
 compact.addEventListener('change',finishIntro);
 const readingSize = new ResizeObserver(() => {measureReading();scheduleNavigation()});
 readingSize.observe(surface);
 readingSize.observe(header);
 for (const section of sections) readingSize.observe(section);
-addEventListener('resize',() => {
-  const height = page.clientHeight;
-  if (height !== readingHeight) sizeReading(height);
-});
 reducedMotion.addEventListener('change',measureReading);
 measureReading();
 addEventListener('hashchange',scheduleNavigation);
@@ -1940,8 +1958,8 @@ if (CSS.supports('overflow: clip') && CSS.supports('overscroll-behavior-y: none'
   const passive = {passive:true};
   let drag = null, wheelPull = 0, refreshing = false;
   let wheelFrame = 0, position, target, lastFrame, lastWheel = -Infinity, stepped = false;
-  const limit = () => Math.max(0, root.scrollHeight - root.clientHeight);
-  const atEdge = (side, tolerance = 1) => side > 0 ? scrollY <= tolerance : scrollY >= limit() - tolerance;
+  const limit = () => Math.max(0, root.scrollHeight - visibleHeight());
+  const atEdge = (side, tolerance = side > 0 ? 1 : 2) => side > 0 ? scrollY <= tolerance : scrollY >= limit() - tolerance;
   const blocked = () => refreshing || reducedMotion.matches || figureDialog.open || drawer.open ||
     document.fullscreenElement || (window.visualViewport && visualViewport.scale > 1.01);
   const prompt = (en, zh) => language === 'zh' ? zh : en;
@@ -2087,13 +2105,14 @@ if (CSS.supports('overflow: clip') && CSS.supports('overscroll-behavior-y: none'
     if (!point || blocked() || e.defaultPrevented || e.target.closest?.('input,textarea,select,iframe,dialog,[contenteditable]')) return;
     // Reload and fractional browser zoom can leave the viewport a few pixels short.
     const side = atEdge(1, 5) ? 1 : atEdge(-1, 5) ? -1 : 0;
+    if (side === -1 && !mouse) checkViewport();
     if (mouse) {
       if (!side || e.button !== 0 || point.clientX >= root.clientWidth ||
           e.target.closest('a,button,p,h1,h2,h3,h4,span,pre,figcaption,li')) return;
       e.preventDefault();
     }
     if (!mouse) sampleStart(performance.now(), true);
-    drag = {x:point.clientX, y:point.clientY, side, mouse, canRefresh:side === 1, armed:false, active:false,
+    drag = {x:point.clientX, y:point.clientY, startScroll:scrollY, side, mouse, canRefresh:side === 1, armed:false, active:false,
       tap:!mouse && !!e.target.closest?.('a,button')};
   }
   function pull(point) {
@@ -2152,7 +2171,13 @@ if (CSS.supports('overflow: clip') && CSS.supports('overscroll-behavior-y: none'
     if (!drag || drag.mouse) return;
     // The root already suppresses browser overscroll. Mid-page gestures
     // need neither cancellation nor a synchronous viewport/layout read.
-    if (!drag.side && !drag.nearEdge && e.touches.length === 1) return;
+    if (!drag.side && e.touches.length === 1) {
+      // A toolbar resize may bring the bottom to a stationary finger
+      // without a scroll event. Keep that finger's original drag distance.
+      const startedAtBottom = drag.startScroll >= scrollRange - 5;
+      if (!startedAtBottom && !drag.nearEdge) return;
+      if (startedAtBottom && atEdge(-1)) drag.side = -1;
+    }
     pull(e.touches.length === 1 && e.touches[0]);
   }
   // Register before the first gesture. A new finger can take over a return
@@ -2196,19 +2221,18 @@ if (CSS.supports('overflow: clip') && CSS.supports('overscroll-behavior-y: none'
       if (!flight?.touch || drag) return;
       sampleScroll();
       if (flight && performance.now() - flight.time < 260) watchFling();
-      else flight = null;
+      else if (flight) {
+        flight = null;
+        checkViewport();
+      }
     });
   }
   function reachedEdge(side) {
-    if (!flight.touch) return atEdge(side, .5);
-    if (side === 1) return scrollY <= 1.5;
-    // On phones the address bar can retract before clientHeight updates.
-    const view = window.visualViewport;
-    const bottom = Math.max(root.clientHeight, (view?.height || 0) + (view?.offsetTop || 0));
-    return scrollY + bottom >= root.scrollHeight - 2;
+    return atEdge(side, flight.touch ? (side === 1 ? 1.5 : 2) : .5);
   }
   function impact(side, speed, lead = 0) {
     flight = null;
+    checkViewport();
     if (blocked() || jumpFrame || drag?.active || wheelPull || !limit() || speed < 20) return;
     // The last scroll interval is often truncated at the boundary. Carry its
     // unused time and velocity straight into the same spring as a manual pull.

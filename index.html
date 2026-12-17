@@ -469,15 +469,18 @@ html.arriving {overflow-anchor:none}
   box-shadow:inset 0 0 0 1.6px #0e6146bc;
 }
 dialog .tap-ink {position:absolute}
-@media print { .tap-ink {display:none} }
+@media print {
+  .tap-ink {display:none}
+  .reading-fallback {opacity:1!important}
+}
 @media screen and (min-width:761px) {
   .has-nav .header::after {
-    content:"";position:absolute;left:0;bottom:-1px;height:2px;width:48px;
-    pointer-events:none;background:linear-gradient(90deg,var(--accent) 0 90%,var(--gold) 90%);
-    transform-origin:0 center;transform:translateX(var(--mark-x,0px)) scaleX(var(--mark-width,0));
+    content:"";position:absolute;left:0;top:0;height:2px;width:48px;
+    pointer-events:none;background:var(--accent);border-radius:1px;
+    transform-origin:0 center;transform:translate(var(--mark-x,0px),var(--mark-y,0px)) scaleX(var(--mark-width,0));
     opacity:var(--mark-on,0);transition:transform .43s cubic-bezier(.21,.85,.2,1.12),opacity .16s ease;
   }
-  .has-nav .navigation a[aria-current="location"]:not(:focus-visible,:hover) {text-decoration-color:transparent}
+  .has-nav .header .navigation a[aria-current="location"] {text-decoration:none;background-image:none}
 }
 @media screen and (prefers-reduced-motion:no-preference) {
   .arriving .header-pulse {
@@ -508,6 +511,20 @@ dialog .tap-ink {position:absolute}
     transform:scaleX(var(--read,0));transform-origin:left;
     background:linear-gradient(90deg,#315e5070,#43816e 85%,#a18158);
   }
+  @supports (animation-timeline:scroll(root block)) {
+    .has-nav .header::before {animation:read-progress linear both;animation-timeline:scroll(root block)}
+    @keyframes read-progress {from {transform:scaleX(0)} to {transform:scaleX(1)}}
+  }
+  /* Separate entry and exit distances leave the reading area at full contrast.
+     The browser samples these directly from scroll position, including during a hold. */
+  .reading-band {
+    animation:read-in auto cubic-bezier(.333,0,.667,1), read-out auto cubic-bezier(.333,0,.667,1);
+    animation-timeline:view(block var(--bar-height) 0px);
+    animation-range:cover 0px cover var(--enter), cover calc(100% - var(--leave)) cover 100%;
+  }
+  @keyframes read-in {from {opacity:.055} to {opacity:1}}
+  @keyframes read-out {from {opacity:1} to {opacity:.055}}
+  .edge-content :is(.reading-band,.reading-fallback):has(:focus-visible) {opacity:1!important}
   .ready .paper-panel,.has-nav .topic-panel {
     transition:grid-template-rows .42s var(--ease-out),opacity .33s ease .04s;
   }
@@ -1119,14 +1136,17 @@ const bands = surface.querySelectorAll(
   '.section-heading,.section-lead,.featured,.featured :is(.project-label,h3,p,.research-links,.research-figure),'+
   '.research-item,.paper,.activity,.subhead,.education-item,.experience-item,.award,.contact>div,.footer'
 );
+function isReadingRow(node) {
+  return compact.matches ? !node.matches('.featured,.profile-card') :
+    !node.matches('.hero .portrait,.hero .profile-contact,.featured *');
+}
 function viewportRows(y) {
   const height = page.clientHeight, bar = header.offsetHeight;
   const rows = [];
   for (const node of bands) {
     // On mobile the portrait and each piece of the tall featured project
     // enter separately. Desktop animates the two cards as single units.
-    if (!compact.matches && node.matches('.hero .portrait,.hero .profile-contact,.featured *')) continue;
-    if (compact.matches && node.matches('.featured,.profile-card')) continue;
+    if (!isReadingRow(node)) continue;
     const top = layoutTop(node) - y;
     if (top >= height) continue;
     const size = node.offsetHeight, bottom = top + size;
@@ -1159,8 +1179,8 @@ function revealRows(rows, direction, base, stagger, entering) {
     ];
     frames.push(
       {opacity:entering ? 0 : .31,translate:'0 '+lift+'px',offset:start,easing:'cubic-bezier(.23,.42,.27,1)'},
-      {opacity:.98,translate:'0 '+(-direction*2.4)+'px',offset:start+.68*(1-start),easing:'ease-out'},
-      {opacity:1,translate:'0 0'}
+      {translate:'0 '+(-direction*2.4)+'px',offset:start+.68*(1-start),easing:'ease-out'},
+      {translate:'0 0',offset:1}
     );
     const animation = node.animate(frames,{duration,delay:entering ? delay : 0,fill:'backwards'});
     passage.push(animation);
@@ -1169,13 +1189,11 @@ function revealRows(rows, direction, base, stagger, entering) {
 function finishIntro() {
   endArrival();
   clearPassage();
-  resetReading();
 }
 if (!reducedMotion.matches && surface.animate) {
   page.classList.add('arriving');
   arrivalFrame = requestAnimationFrame(() => {
     const rows = viewportRows(scrollY);
-    visibleRows = new Set(rows.map(row=>row.node));
     revealRows(rows,1,48,420,true);
     setTimeout(endArrival,1160);
   });
@@ -1288,7 +1306,10 @@ function markChapter(link) {
   const visible = link && !compact.matches;
   if (visible) {
     const rect = link.getBoundingClientRect();
-    header.style.setProperty('--mark-x',rect.left+'px');
+    const box = header.getBoundingClientRect();
+    header.style.setProperty('--mark-x',rect.left-box.left+'px');
+    // Anchor to the centered label's resting position, even during header entry.
+    header.style.setProperty('--mark-y',Math.round((box.height+rect.height)/2+3)+'px');
     header.style.setProperty('--mark-width',rect.width/48);
   }
   header.style.setProperty('--mark-on',visible ? 1 : 0);
@@ -1297,86 +1318,60 @@ const navSize = new ResizeObserver(() => markChapter(marker));
 navSize.observe(nav);
 navSize.observe(header);
 
-// Ordinary scrolling and chapter jumps use the same rows. Only rows
-// traversing an edge animate. Every row returns to full contrast at rest.
-let lastPosition = scrollY, lastMove = 0, lastPaint = 0, readFrame = 0;
-let visibleRows = new Set();
-const fading = new Map();
-function restoreRow(node) {
-  node.style.removeProperty('opacity');
-  node.style.removeProperty('translate');
-  fading.delete(node);
-}
-function resetReading() {
-  cancelAnimationFrame(readFrame);
-  readFrame = 0;
-  for (const node of fading.keys()) restoreRow(node);
-  visibleRows.clear();
-  lastPosition = scrollY;
-}
-function paintReading(now) {
-  readFrame = 0;
-  const dt = Math.max(4,Math.min(50,now-lastPaint));
-  lastPaint = now;
-  const idle = now-lastMove > 105;
-  for (const [node,s] of fading) {
-    const target = idle ? 1 : s.target;
-    const speed = target < s.alpha ? 38 : 93;
-    s.alpha += (target-s.alpha)*(1-Math.exp(-dt/speed));
-    if (s.alpha > .996 && target === 1) {
-      restoreRow(node);
-      continue;
-    }
-    node.style.opacity = s.alpha.toFixed(3);
-    node.style.translate = '0 '+(s.side*(1-s.alpha)*24).toFixed(2)+'px';
+// Only remeasure on layout changes. The same physical position must look
+// identical when reversing, pausing, lifting a finger or scrolling very slowly.
+const nativeFades = CSS.supports('animation-timeline:view(block 57px 0px)') &&
+  CSS.supports('animation-range:cover 0px cover 100px, cover calc(100% - 80px) cover 100%');
+const nativeProgress = CSS.supports('animation-timeline:scroll(root block)');
+let fallbackRows = [];
+function measureReading() {
+  const height = page.clientHeight, bar = header.offsetHeight;
+  const room = Math.max(1,height-bar), length = page.scrollHeight;
+  sectionPositions = sections.map(section=>({id:section.id,top:layoutTop(section)}));
+  scrollRange = length - height;
+  const rows = [];
+  for (const node of bands) {
+    if (!isReadingRow(node) || reducedMotion.matches) continue;
+    const size = node.offsetHeight;
+    if (!size) continue;
+    const top = layoutTop(node), bottom = top + size;
+    // Cap both fades at the document edges. A chapter title at its anchor,
+    // the first line of the page and the footer must be fully readable.
+    const enter = Math.max(1,Math.min(.32*room,.16*room+size,length-top-1));
+    const leave = Math.max(1,Math.min(.235*room,.09*room+size*.75,bottom-bar-1,
+      node.matches('.section-heading') ? size+24 : Infinity));
+    rows.push({node,enter,leave,start:top-height,end:bottom-bar});
   }
-  if (fading.size) readFrame = requestAnimationFrame(paintReading);
-}
-function trackReading() {
-  const y = scrollY, height = page.clientHeight, bar = header.offsetHeight;
-  const direction = Math.sign(y-lastPosition);
-  lastPosition = y;
-  if (reducedMotion.matches || jumpFrame || page.classList.contains('arriving')) return;
-  if (!direction && visibleRows.size) return;
-  const rows = viewportRows(y);
-  const next = new Set(rows.map(row=>row.node));
-  const room = Math.max(1,height-bar);
-  const active = document.activeElement;
-  for (const {node,top,bottom} of rows) {
-    const above = bottom-bar, below = height-top;
-    const side = above < below ? -1 : 1;
-    const entering = side === direction;
-    const depth = Math.min(above,below);
-    const width = room*(entering ? .34 : .255);
-    const u = limitUnit((depth/width-.055)/.945);
-    const alpha = .035+.965*u*u*(3-2*u);
-    const fresh = visibleRows.size && !visibleRows.has(node);
-    let state = fading.get(node);
-    if (node.contains(active) && active.matches(':focus-visible')) {
-      if (state) restoreRow(node);
-      continue;
-    }
-    if (!state && !fresh && (entering || alpha===1 || !direction)) continue;
-    if (!state) {
-      state = {alpha:fresh ? .035 : 1,side};
-      fading.set(node,state);
-    }
-    // Reversing a gesture should brighten an item already on its way in.
-    state.target = entering ? Math.max(state.alpha,alpha) : alpha;
-    if (state.alpha > .97) state.side = side;
+  surface.style.setProperty('--bar-height',bar+'px');
+  const active = new Set(rows.map(r=>r.node));
+  for (const node of bands) if (!active.has(node)) {
+    node.classList.remove('reading-band','reading-fallback');
+    node.style.removeProperty('opacity');
+    node.style.removeProperty('--enter');
+    node.style.removeProperty('--leave');
   }
-  for (const node of fading.keys()) if (!next.has(node)) restoreRow(node);
-  visibleRows = next;
-  lastMove = performance.now();
-  if (!readFrame && fading.size) {
-    lastPaint = lastMove-16;
-    paintReading(lastMove);
+  fallbackRows = nativeFades ? [] : rows;
+  for (const {node,enter,leave} of rows) {
+    if (nativeFades) {
+      node.style.setProperty('--enter',enter+'px');
+      node.style.setProperty('--leave',leave+'px');
+      node.classList.add('reading-band');
+    } else node.classList.add('reading-fallback');
+  }
+  if (!nativeFades) paintFallback(scrollY);
+}
+function paintFallback(y) {
+  for (const row of fallbackRows) {
+    const u = limitUnit(Math.min((y-row.start)/row.enter,(row.end-y)/row.leave));
+    const alpha = .055 + .945*u*u*(3-2*u);
+    if (alpha === row.alpha) continue;
+    row.alpha = alpha;
+    row.node.style.opacity = alpha === 1 ? '' : alpha.toFixed(4);
   }
 }
 function fadeAcross(delta, glide) {
   endArrival();
   clearPassage();
-  resetReading();
   if (!surface.animate) return;
   const direction = Math.sign(delta) || 1;
   const rows = viewportRows(scrollY + delta);
@@ -1598,24 +1593,24 @@ followLectureLink();
 
 
 const sections = [...document.querySelectorAll('main>section[id]')];
-let pending = false;
+let pending = false, sectionPositions = [], scrollRange = 0;
 function updateNavigation() {
   pending = false;
-  trackReading();
-  const range = page.scrollHeight - page.clientHeight;
-  header.style.setProperty('--read',range > 0 ? limitUnit(scrollY/range) : 0);
+  const y = scrollY;
   const threshold = compact.matches ? 109 : Math.min(180,innerHeight*.3);
   let active = jumpSection;
   if (!jumpFrame) {
     active = '';
-    for (const section of sections) {
-      if (section.getBoundingClientRect().top <= threshold) active = section.id;
+    for (const section of sectionPositions) {
+      if (section.top <= y + threshold) active = section.id;
     }
-    if (Math.ceil(scrollY+innerHeight) >= document.documentElement.scrollHeight-1) {
+    if (Math.ceil(y) >= scrollRange-1) {
       active = location.hash === '#activities' ? 'activities' : 'contact';
     }
   }
   const next = chapterLinks.find(link => link.hash === '#'+active) || null;
+  if (!nativeFades) paintFallback(y);
+  if (!nativeProgress) header.style.setProperty('--read',scrollRange > 0 ? limitUnit(y/scrollRange) : 0);
   if (next === marker) return;
   marker?.removeAttribute('aria-current');
   next?.setAttribute('aria-current','location');
@@ -1631,7 +1626,13 @@ function scheduleNavigation() {
 addEventListener('scroll',scheduleNavigation,{passive:true});
 addEventListener('resize',scheduleNavigation);
 compact.addEventListener('change',finishIntro);
-new ResizeObserver(scheduleNavigation).observe(surface);
+const readingSize = new ResizeObserver(() => {measureReading();scheduleNavigation()});
+readingSize.observe(surface);
+readingSize.observe(header);
+for (const section of sections) readingSize.observe(section);
+addEventListener('resize',measureReading);
+reducedMotion.addEventListener('change',measureReading);
+measureReading();
 addEventListener('hashchange',scheduleNavigation);
 updateNavigation();
 

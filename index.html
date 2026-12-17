@@ -153,8 +153,8 @@ a{transition:color .17s ease,text-decoration-color .17s ease,border-color .17s e
 :is(.navigation a,.heading-link,.contact-links a,.profile-contact,.footer a,.paper-actions a):focus-visible,.navigation a[aria-current="location"]{text-decoration-color:currentColor}
 .brand,.paper h3 a{text-decoration:none}
 :is(.profile-card,.featured,.research-item,.paper,.experience-item,.education-item,.award,.activity){transition:transform .32s var(--ease-out),background-color .22s ease,border-color .22s ease,box-shadow .22s ease}
-:is(.research-item,.paper,.experience-item,.education-item,.award,.activity){position:relative;isolation:isolate}
-:is(.research-item,.paper,.experience-item,.education-item,.award,.activity)::after{
+:is(.research-item,.paper,.experience-item,.education-item,.award,.activity,.featured){position:relative;isolation:isolate}
+:is(.research-item,.paper,.experience-item,.education-item,.award,.activity,.featured)::after{
   content:"";position:absolute;inset:-9px -12px;pointer-events:none;z-index:-1;
   border:1px solid rgb(55 97 78 / .17);border-radius:5px;background:rgb(49 94 80 / .043);
   opacity:0;transform:scale(.992);transition:opacity .2s ease,transform .32s var(--ease-out)
@@ -187,8 +187,15 @@ a{transition:color .17s ease,text-decoration-color .17s ease,border-color .17s e
   :is(.hero-links a,.lecture-toggle,.research-links a,.lecture-tools a,.paper-toggle):hover{transform:translateY(-1.5px)}
 }
 :is(h3,h4,.paper-year){transition:color .22s ease}
-:is(.figure-button,.figure-button:hover):active{transform:scale(.982);transition:transform 90ms ease-out}
-:is(.lecture-toggle,.dialog-close,.language,.paper-toggle,.lecture-close):active{transform:scale(.95);transition:transform 85ms ease-out}
+/* Reuse the hover frame on a confirmed tap. It never owns the hit target. */
+.tap-highlight::after{opacity:1;transform:scale(1);transition:opacity .14s ease,transform .33s var(--spring)}
+:is(.research-item,.featured).tap-highlight::after{inset:0 -10px}
+.tap-highlight :is(h3,h4,h3 a,.paper-year){color:#143d30}
+:is(.profile-card,.portrait).tap-highlight{box-shadow:0 0 0 2px #628a7566}
+@media (hover:hover) and (pointer:fine) and (min-width:761px){
+  :is(.figure-button,.figure-button:hover):active{transform:scale(.982);transition:transform 90ms ease-out}
+  :is(.lecture-toggle,.dialog-close,.language,.paper-toggle,.lecture-close):active{transform:scale(.95);transition:transform 85ms ease-out}
+}
 @media(prefers-reduced-motion:no-preference){
   html.ready{scroll-behavior:auto}
   .figure-dialog[open]{animation:pop-in .47s cubic-bezier(.2,.79,.26,1) both}
@@ -312,7 +319,6 @@ html.elastic {overscroll-behavior-y:none}
   .has-nav .brand {margin-right:auto;display:flex;align-items:center;min-height:48px;font-size:20px}
   .has-nav .language {position:static;display:block;min-height:48px;min-width:48px;font-size:14px;margin:0;padding:0 4px;border:none}
   .menu-open,.menu-close {width:48px;height:48px;display:grid;place-items:center;cursor:pointer;background:transparent;border:0;color:var(--accent);padding:0;margin-right:-10px;transition:transform .22s var(--spring)}
-  .menu-open:active,.menu-close:active {transform:scale(.86)}
   html:has(.drawer[open]) {overflow:hidden}
   .drawer {
     position:fixed;inset:0 0 0 auto;margin:0;height:100%;height:100dvh;max-height:100dvh;
@@ -340,16 +346,9 @@ html.elastic {overscroll-behavior-y:none}
       transform-origin:left center;
       transition:transform .36s var(--spring),color .18s ease;
     }
-    :is(.drawer .navigation a,.research-item h3 button,.footer a,.brand):active {
-      transform:translateX(3px) scale(.97);transition-duration:.07s;
-    }
     .lecture:not([hidden]) {animation:none}
     .lecture:not([hidden])>* {animation:lecture-reveal .4s var(--spring)}
     @keyframes lecture-reveal {from{opacity:0;transform:translateY(-10px)}}
-    .menu-open:active,.menu-close:active {transition-duration:.07s}
-  }
-  @media(prefers-reduced-motion:reduce) {
-    .menu-open:active,.menu-close:active {transform:none}
   }
 
   /* The headshot and contact information sit alongside the introduction. */
@@ -463,28 +462,39 @@ html.elastic {overscroll-behavior-y:none}
 html.arriving {overflow-anchor:none}
 .drawer[autofocus]:focus {outline:none}
 .tap-ink {
-  position:fixed;inset:auto;z-index:12;pointer-events:none;border-radius:50%;
+  position:fixed;inset:0 auto auto 0;z-index:12;pointer-events:none;border-radius:50%;
+  opacity:.28;transform:scale(.84);will-change:translate;
   width:196px;height:196px;margin:-98px 0 0 -98px;padding:0;border:0;contain:strict;
   background:radial-gradient(circle closest-side,
-    #135d461a 0%,#12694d35 30%,#0a664958 50%,#0d654b35 63%,#206a4f12 80%,transparent 100%);
+    #135d460e 0%,#12694d20 30%,#0a664936 50%,#0d654b20 63%,#206a4f0b 80%,transparent 100%);
 }
 .tap-ink::backdrop {pointer-events:none;background:none}
 @media screen and (prefers-reduced-motion:no-preference) {
-  .tap-ink::after {
+  .tap-ink::before,.tap-ink::after {
     content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
     box-shadow:inset 0 0 0 1.6px #16634d,inset 0 0 8px #216b554a;
-    animation:water-ring .68s cubic-bezier(.16,.48,.32,1) both;
+    opacity:0;
   }
+  .tap-ink,.tap-ink::before {transition:opacity .18s ease,transform .22s ease}
+  .tap-ink.charging {opacity:1;transform:scale(.76);transition-duration:.4s}
+  .tap-ink.charging::before {transform:scale(.56);opacity:.48;transition-duration:.4s}
+  .tap-ink.released,.tap-ink.released::before {transition:none}
+  .tap-ink.released::after {animation:water-ring .63s cubic-bezier(.13,.56,.29,1) both}
+  .tap-ink.released::before {animation:echo-ring .52s ease-out .1s both}
   @keyframes water-ring {
-    0% {transform:scale(.32);opacity:0}
-    18% {opacity:.64}
-    52% {opacity:.33}
+    0% {transform:var(--crest);opacity:.48}
+    13% {opacity:.62}
+    48% {opacity:.31}
     100% {transform:scale(1);opacity:0;box-shadow:inset 0 0 0 .4px #16634d,inset 0 0 12px #216b5500}
+  }
+  @keyframes echo-ring {
+    from {transform:scale(.34);opacity:0}
+    20% {opacity:var(--echo)}
+    to {transform:scale(.82);opacity:0}
   }
 }
 @media print {
   .tap-ink {display:none}
-  .reading-fallback {opacity:1!important}
 }
 @media screen and (min-width:761px) {
   .has-nav .header::after {
@@ -528,17 +538,41 @@ html.arriving {overflow-anchor:none}
     .has-nav .header::before {animation:read-progress linear both;animation-timeline:scroll(root block)}
     @keyframes read-progress {from {transform:scaleX(0)} to {transform:scaleX(1)}}
   }
-  /* Separate entry and exit distances leave the reading area at full contrast.
-     The browser samples these directly from scroll position, including during a hold. */
-  .reading-band {
-    animation:read-in auto cubic-bezier(.333,0,.667,1), read-out auto cubic-bezier(.333,0,.667,1);
-    animation-timeline:view(block var(--bar-height) 0px);
+  /* Scroll distance drives the entire movement, including the small settle.
+     Keep hover transforms independent and leave text at its natural size. */
+  .paper-year {align-self:start}
+  .reading-band,.reading-fallback {
+    --travel:22px;
+    animation-name:read-in,read-out;
+    animation-timing-function:cubic-bezier(.333,0,.667,1);
     animation-fill-mode:backwards,forwards;
+  }
+  :is(.reading-band,.reading-fallback):is(h1,.section-heading,.subhead,.contact h2) {
+    --travel:36px;--side:-8px;
+  }
+  :is(.reading-band,.reading-fallback):is(h3,h4) {--travel:28px}
+  :is(.reading-band,.reading-fallback):is(.paper-type,.paper-year,.date,.eyebrow,.project-label,.footer) {--travel:16px}
+  :is(.reading-band,.reading-fallback):is(.research-figure,.paper-figure,.portrait,.profile-card) {
+    --travel:42px;--side:8px;--small:.92;--peak:1.008;--far:.96;
+  }
+  .reading-band {
+    animation-duration:auto;
+    animation-timeline:view(block var(--bar-height) 0px);
     animation-range:cover var(--lag) cover var(--enter), cover calc(100% - var(--leave)) cover 100%;
   }
-  @keyframes read-in {from {opacity:.055} to {opacity:1}}
-  @keyframes read-out {from {opacity:1} to {opacity:.055}}
-  .edge-content :is(.reading-band,.reading-fallback):has(:focus-visible) {opacity:1!important}
+  .reading-fallback {animation-duration:1s;animation-play-state:paused}
+  @keyframes read-in {
+    from {opacity:.055;translate:var(--side,0px) var(--travel);scale:var(--small,none)}
+    82% {translate:0 calc(-.05 * var(--travel));scale:var(--peak,none)}
+    to {opacity:1;translate:none;scale:none}
+  }
+  @keyframes read-out {
+    from {opacity:1;translate:none;scale:none}
+    to {opacity:.055;translate:0 calc(-.56 * var(--travel));scale:var(--far,none)}
+  }
+  .edge-content :is(.reading-band,.reading-fallback):is(:focus-visible,:has(:focus-visible)) {
+    opacity:1!important;translate:none!important;scale:none!important;
+  }
   .ready .paper-panel,.has-nav .topic-panel {
     transition:grid-template-rows .42s var(--ease-out),opacity .33s ease .04s;
   }
@@ -584,7 +618,6 @@ html.arriving {overflow-anchor:none}
   .has-nav :is(button,.hero-links a,.research-links a,.paper-actions a,.lecture-tools a,.contact-links a,.navigation a,.profile-contact,.brand,.footer a) {
     -webkit-tap-highlight-color:transparent;
   }
-  .has-nav :is(button,a):active {color:#174834}
   @media(prefers-reduced-motion:no-preference){
     .drawer[open] {transition:transform .36s cubic-bezier(.18,.88,.32,1.14)}
     .drawer[open]::backdrop {transition:opacity .31s var(--ease-out)}
@@ -1053,6 +1086,7 @@ function showContents(byButton, keyboard = false) {
   drawer.toggleAttribute('autofocus', !keyboard);
   menu.setAttribute('aria-expanded','true');
   drawer.showModal();
+  raiseInk();
   if (!keyboard && document.activeElement !== drawer) drawer.focus({preventScroll:true});
   drawer.scrollTop = 0;
 }
@@ -1218,73 +1252,139 @@ if (!reducedMotion.matches && surface.animate) {
 reducedMotion.addEventListener('change',finishIntro);
 addEventListener('pagehide',finishIntro);
 
-// The ink follows the finger on any part of the page. Only an actual
-// control gets a press animation. No click is intercepted or delayed.
+// A single faint spot follows contact. Once a gesture starts moving,
+// it stays a pan even if the finger pauses or returns to its origin.
+const holdDelay = 280, chargeTime = 400;
 let touchMark = null;
+// A newly opened dialog sits above everything in the document. Promote
+// the existing spot on a swipe too, without restarting the gesture.
+function raiseInk() {
+  const dot = touchMark?.dot;
+  if (!dot?.showPopover || dot.hasAttribute('popover')) return;
+  dot.setAttribute('popover','manual');
+  dot.showPopover();
+}
 function clearInk() {
   const tap = touchMark;
   if (!tap) return;
   touchMark = null;
+  clearTimeout(tap.timer);
   tap.press?.cancel();
+  tap.bounce?.cancel();
+  tap.card?.classList.remove('tap-highlight');
   tap.wave?.cancel();
   tap.dot.remove();
 }
-function touchFeedback(e) {
+function chargeInk(tap) {
+  if (tap !== touchMark || !tap.down || tap.moved || reducedMotion.matches) return;
+  tap.dot.classList.add('charging');
+  const timing = {duration:chargeTime,fill:'forwards',easing:'ease'};
+  tap.press = tap.control?.animate([{}, {color:'#073f30',scale:'.925'}],timing);
+  tap.bounce = tap.card?.animate([{scale:'1'},{scale:'.978'}],timing);
+}
+function touchFeedback(e,point) {
   clearInk();
-  if (!e.isPrimary || e.button !== 0 || (!compact.matches && e.pointerType === 'mouse')) return;
+  if (!point || (e.pointerId != null && (!e.isPrimary || e.button !== 0 ||
+      (!compact.matches && e.pointerType === 'mouse')))) return;
   const control = e.target.closest?.('a,button:not(:disabled),summary,[role="button"]');
   const modal = e.target.closest?.('dialog[open]');
   const dot = document.createElement('span');
   if (!dot.animate) return;
   dot.className = 'tap-ink';
   dot.setAttribute('aria-hidden','true');
-  const x = e.clientX, y = e.clientY;
-  dot.style.left = x+'px';
-  dot.style.top = y+'px';
-  if (modal && dot.showPopover) {
-    // Paint above the dialog and its backdrop, outside the scrollable box.
-    dot.setAttribute('popover','manual');
-    document.body.append(dot);
-    dot.showPopover();
-  } else {
-    (modal || document.body).append(dot);
-  }
-  const tap = touchMark = {id:e.pointerId,x,y,control,dot,down:true};
-  const minimal = reducedMotion.matches;
-  const tint = {color:'#073f30',scale:minimal ? '1' : '.935'};
-  tap.press = control?.animate([{},tint],{duration:minimal ? 0 : 82,fill:'forwards',easing:'ease-out'});
-  tap.wave = dot.animate(minimal ? [{opacity:.62},{opacity:.62}] : [
-    {opacity:0,transform:'scale(.58)'},{opacity:1,transform:'scale(.84)',offset:.48},
-    {opacity:.9,transform:'scale(.91)'}
-  ],{duration:240,fill:'forwards',easing:'ease-out'});
+  const x = point.clientX, y = point.clientY;
+  dot.style.translate = x+'px '+y+'px';
+  (modal && !dot.showPopover ? modal : document.body).append(dot);
+  let card = e.target.closest?.('.paper,.research-item,.featured,.experience-item,.education-item,.award,.activity,'+
+    (compact.matches ? '.portrait' : '.profile-card'));
+  if (card?.querySelector('.lecture:not([hidden])')) card = null;
+  const tap = touchMark = {id:e.pointerId,x,y,control,card,dot,down:true,start:e.timeStamp};
+  if (modal) raiseInk();
+  tap.timer = setTimeout(() => chargeInk(tap),holdDelay);
 }
-function liftInk(e) {
+function panInk() {
+  const tap = touchMark;
+  if (!tap?.down || tap.moved) return;
+  tap.moved = true;
+  clearTimeout(tap.timer);
+  tap.dot.classList.remove('charging');
+  tap.bounce?.reverse();
+  tap.press?.reverse();
+}
+function followInk(e,point) {
+  const tap = touchMark;
+  if (!tap?.down || tap.id !== e.pointerId || !point) return;
+  const {clientX:x,clientY:y} = point;
+  if (skipClick || Math.hypot(x-tap.x,y-tap.y)>8) panInk();
+  tap.dot.style.translate = x+'px '+y+'px';
+}
+function liftInk(e,point,cancelled=false) {
   const tap = touchMark;
   if (!tap?.down || tap.id !== e.pointerId) return;
-  if (skipClick || Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>11) return clearInk();
+  followInk(e,point);
+  clearTimeout(tap.timer);
+  if (cancelled || tap.moved || skipClick) {
+    panInk();
+    tap.down = false;
+    tap.wave = tap.dot.animate([{}, {opacity:0}],{duration:290,easing:'ease-out',fill:'forwards'});
+    tap.wave.onfinish = () => { if (touchMark === tap) clearInk(); };
+    return;
+  }
   tap.down = false;
   const minimal = reducedMotion.matches;
-  const size = getComputedStyle(tap.dot).transform;
+  const charge = limitUnit((e.timeStamp-tap.start-holdDelay)/chargeTime);
+  const {transform:size,opacity} = getComputedStyle(tap.dot);
+  const crest = charge && tap.dot.classList.contains('charging') ?
+    getComputedStyle(tap.dot,'::before').transform : 'scale(.36)';
+  const pressed = tap.control && getComputedStyle(tap.control).scale;
+  const compressed = tap.card && getComputedStyle(tap.card).scale;
   tap.press?.cancel();
-  tap.wave.cancel();
+  tap.bounce?.cancel();
+  if (tap.card) {
+    tap.card.classList.add('tap-highlight');
+    if (!minimal) {
+      tap.bounce = tap.card.animate([
+        {scale:compressed,easing:'ease-out'},
+        {scale:String(.989-.011*charge),offset:.10,easing:'cubic-bezier(.18,.74,.29,1)'},
+        {scale:String(1.016+.012*charge),offset:.45,easing:'ease-in-out'},
+        {scale:'.997',offset:.78,easing:'ease-out'},{scale:'1'}
+      ],{duration:460+80*charge});
+      tap.bounce.onfinish = () => {
+        if (touchMark === tap) tap.card.classList.remove('tap-highlight');
+      };
+    }
+  }
   tap.press = tap.control?.animate(minimal ? [{color:'#073f30'},{}] : [
-    {scale:'.935',color:'#073f30'},{scale:'1.034',color:'#073f30',offset:.48},{scale:'1'}
+    {scale:pressed,color:'#073f30'},{scale:String(.95-.025*charge),offset:.1},
+    {scale:String(1.034+.02*charge),color:'#073f30',offset:.48},{scale:'1'}
   ],{duration:minimal ? 180 : 370,easing:'ease-out'});
+  tap.dot.style.setProperty('--crest',crest);
+  tap.dot.style.setProperty('--echo',.4*charge);
+  tap.dot.classList.add('released');
   tap.wave = tap.dot.animate(minimal ? [{opacity:.62},{opacity:0}] : [
-    {transform:size,opacity:.98,easing:'cubic-bezier(.2,.65,.3,1)'},
-    {transform:'scale(.94)',opacity:.91,offset:.28,easing:'ease-in-out'},
-    {transform:'scale(.985)',opacity:.56,offset:.58,easing:'ease-out'},
-    {transform:'scale(1)',opacity:0}
+    {transform:size,opacity,easing:'cubic-bezier(.12,.78,.24,1)'},
+    {opacity:.96,offset:.10},
+    {transform:'scale('+(1+.14*charge)+')',opacity:.91,offset:.31,easing:'ease-in-out'},
+    {transform:'scale('+(1.03+.18*charge)+')',opacity:.52,offset:.60,easing:'ease-out'},
+    {transform:'scale('+(1.05+.2*charge)+')',opacity:0}
   ],{duration:minimal ? 190 : 690});
   tap.wave.onfinish = () => { if (touchMark === tap) clearInk(); };
 }
-addEventListener('pointerdown',touchFeedback,{capture:true,passive:true});
-addEventListener('pointermove',e => {
-  const t = touchMark;
-  if (t?.down && (skipClick || Math.hypot(e.clientX-t.x,e.clientY-t.y)>11)) clearInk();
-},{capture:true,passive:true});
-addEventListener('pointerup',liftInk,true);
-for (const type of ['pointercancel','pagehide','blur','scroll']) addEventListener(type,clearInk,{passive:true});
+// Native panning cancels Pointer Events. Track the original touch stream
+// through touchend instead, without taking any scrolling away from the browser.
+const inkEvents = {capture:true,passive:true};
+addEventListener('touchstart',e=>touchFeedback(e,e.touches.length===1 && e.touches[0]),inkEvents);
+addEventListener('touchmove',e=>followInk(e,e.touches[0]),inkEvents);
+addEventListener('touchend',e=>liftInk(e,e.changedTouches[0]),inkEvents);
+addEventListener('touchcancel',e=>liftInk(e,null,true),inkEvents);
+addEventListener('pointerdown',e=>{
+  if (e.pointerType !== 'touch' || !('ontouchstart' in window)) touchFeedback(e,e);
+},inkEvents);
+addEventListener('pointermove',e=>followInk(e,e),inkEvents);
+addEventListener('pointerup',e=>liftInk(e,e),inkEvents);
+addEventListener('pointercancel',e=>liftInk(e,null,true),inkEvents);
+addEventListener('scroll',panInk,inkEvents);
+for (const type of ['pagehide','blur']) addEventListener(type,clearInk);
 
 // Use layout coordinates so the reading animation can't move the anchor.
 function layoutTop(item) {
@@ -1363,7 +1463,7 @@ function measureReading() {
   const active = new Set(rows.map(r=>r.node));
   for (const node of bands) if (!active.has(node)) {
     node.classList.remove('reading-band','reading-fallback');
-    node.style.removeProperty('opacity');
+    node.style.removeProperty('animation-delay');
     node.style.removeProperty('--enter');
     node.style.removeProperty('--lag');
     node.style.removeProperty('--leave');
@@ -1380,12 +1480,15 @@ function measureReading() {
   if (!nativeFades) paintFallback(scrollY);
 }
 function paintFallback(y) {
+  // Sample the same two keyframes on browsers without view timelines.
+  // One second of paused animation represents one full edge crossing.
   for (const row of fallbackRows) {
-    const u = limitUnit(Math.min((y-row.start-row.lag)/(row.enter-row.lag),(row.end-y)/row.leave));
-    const alpha = .055 + .945*u*u*(3-2*u);
-    if (alpha === row.alpha) continue;
-    row.alpha = alpha;
-    row.node.style.opacity = alpha === 1 ? '' : alpha.toFixed(4);
+    const position = row.destination ?? y;
+    const phase = limitUnit((position-row.start-row.lag)/(row.enter-row.lag)) +
+      limitUnit(1-(row.end-position)/row.leave);
+    if (phase === row.phase) continue;
+    row.phase = phase;
+    row.node.style.setProperty('animation-delay',(-phase).toFixed(5)+'s,'+(1-phase).toFixed(5)+'s');
   }
 }
 function fadeAcross(delta, glide) {
@@ -1395,6 +1498,14 @@ function fadeAcross(delta, glide) {
   const before = viewportRows(scrollY), after = viewportRows(scrollY+delta);
   const oldNodes = new Set(before.map(r=>r.node));
   const newNodes = new Set(after.map(r=>r.node));
+  // Don't retime paused CSS animations under a pending entrance. Use
+  // the destination pose until the jump settles or is interrupted.
+  if (!nativeFades) {
+    for (const row of fallbackRows) {
+      if (newNodes.has(row.node) && !oldNodes.has(row.node)) row.destination = scrollY+delta;
+    }
+    paintFallback(scrollY);
+  }
   const bar = header.offsetHeight, room = Math.max(1,page.clientHeight-bar);
   // Keep lines common to both views in place. The other lines leave in
   // scroll order, while incoming content follows the page-load sequence.
@@ -1422,6 +1533,7 @@ function interruptJump(completed = false) {
   if (!jumpFrame) return;
   cancelAnimationFrame(jumpFrame);
   jumpFrame = 0;
+  for (const row of fallbackRows) row.destination = undefined;
   surface.style.transform = '';
   surface.classList.remove('navigating');
   scheduleNavigation();
@@ -1537,6 +1649,7 @@ document.querySelectorAll('.figure-button').forEach(button => {
     const caption = document.getElementById('figure-caption-' + button.dataset.figure);
     dialogCaption.replaceChildren(...Array.from(caption.childNodes, node => node.cloneNode(true)));
     figureDialog.showModal();
+    raiseInk();
     figureDialog.scrollTop = 0;
     setFigureOrigin();
   });

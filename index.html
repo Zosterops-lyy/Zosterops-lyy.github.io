@@ -512,7 +512,6 @@ html.arriving {overflow-anchor:none}
 }
 .tap-ink:is(.charging,.released) .ink-wash {opacity:1}
 .tap-ink::backdrop {pointer-events:none;background:none}
-.tap-ink.on-page {position:absolute}
 .tap-ink[hidden] {display:none!important}
 @media screen and (prefers-reduced-motion:no-preference) {
   .tap-ink::before,.tap-ink::after {
@@ -1328,8 +1327,8 @@ addEventListener('pagehide',finishIntro);
 const holdDelay = 280, chargeTime = 400;
 const tapOnly = new URLSearchParams(location.search).get('ink') === 'tap';
 let touchMark = null;
-// Put the spot on the same scrolling layer as the text. During a vertical
-// pan, Chrome can move both between touch samples without waiting for JS.
+// Keep the entire wave in viewport space. Native scroll and toolbar changes
+// can move the document independently of the finger between touch samples.
 function placeInk(tap,x,y) {
   tap.left = x;
   tap.top = y;
@@ -1340,48 +1339,28 @@ function drawInk(now) {
   if (!tap?.down || !tap.inkFrame) return;
   tap.inkFrame = 0;
   const elapsed = now - tap.lastPaint;
+  // A pause before a new sample isn't time spent moving toward it.
   const dt = elapsed > 0 && elapsed < 24 ? elapsed : 10;
   tap.lastPaint = now;
-  // Fill gaps between touch samples without delaying native scroll. The
-  // page already carries the vertical motion, leaving only sampling error.
-  const approach = (from,to,ms) => {
-    const rest = (from-to)*Math.exp(-dt/ms);
-    return Math.abs(rest) < .45 ? to : to+rest;
-  };
-  const x = approach(tap.left,tap.cx,9);
-  const y = approach(tap.top,tap.aim,tap.nativePan ? 28 : 9);
-  placeInk(tap,x,y);
-  if (x !== tap.cx || y !== tap.aim) tap.inkFrame = requestAnimationFrame(drawInk);
+  // Approach the newest sample along a straight line, never extrapolate.
+  const dx = tap.left - tap.cx, dy = tap.top - tap.cy;
+  const rest = Math.exp(-dt / 8);
+  if (Math.hypot(dx,dy) * rest < .45) return placeInk(tap,tap.cx,tap.cy);
+  placeInk(tap,tap.cx + dx*rest,tap.cy + dy*rest);
+  tap.inkFrame = requestAnimationFrame(drawInk);
 }
 function positionInk(tap,point) {
   tap.cx = point.clientX;
   tap.cy = point.clientY;
-  const scroll = tap.frameTop == null ? 0 : point.pageY - tap.cy;
-  tap.nativePan = Math.abs(scroll-tap.scroll) > .5;
-  tap.scroll = scroll;
-  tap.aim = tap.frameTop == null ? tap.cy : point.pageY - tap.frameTop;
-  if (!tap.moved) return placeInk(tap,tap.cx,tap.aim);
-  if (tap.inkFrame || (Math.abs(tap.cx-tap.left)<.35 && Math.abs(tap.aim-tap.top)<.5)) return;
+  if (!tap.moved) return placeInk(tap,tap.cx,tap.cy);
+  if (tap.inkFrame || (tap.cx === tap.left && tap.cy === tap.top)) return;
   tap.inkFrame = requestAnimationFrame(drawInk);
-}
-// After lift, only the page should carry on moving with inertia.
-function pinInk(tap) {
-  if (tap.inkFrame) cancelAnimationFrame(tap.inkFrame);
-  tap.inkFrame = 0;
-  if (tap.frameTop == null) return;
-  // Fade at the last painted position, even if the last touch sample is stale.
-  const y = tap.moved ? tap.top + tap.frameTop - scrollY : tap.cy;
-  tap.frameTop = null;
-  tap.dot.classList.remove('on-page');
-  tap.dot.style.translate = tap.left+'px '+y+'px';
-  tap.top = y;
 }
 // A newly opened dialog sits above everything in the document. Promote
 // the existing spot on a swipe too, without restarting the gesture.
 function raiseInk() {
   const dot = touchMark?.dot;
   if (!dot?.showPopover || dot.hasAttribute('popover')) return;
-  pinInk(touchMark);
   dot.setAttribute('popover','manual');
   dot.showPopover();
 }
@@ -1457,18 +1436,13 @@ function touchFeedback(e,point) {
   const dot = inkSpot();
   if (!dot.animate) return;
   const x = point.clientX, y = point.clientY;
-  // The frame clips the halo at document edges without extending the page.
-  // Fixed controls and dialogs already live in viewport coordinates.
-  const frame = !tapOnly && !modal && Number.isFinite(point.pageY) && e.target.closest?.('.edge-frame');
-  const frameTop = frame ? frame.offsetTop : null;
-  if (frame) dot.classList.add('on-page');
   if (tapOnly) dot.classList.add('tap-only');
   dot.hidden = tapOnly;
-  (frame || (modal && !dot.showPopover ? modal : document.body)).append(dot);
+  (modal && !dot.showPopover ? modal : document.body).append(dot);
   let card = e.target.closest?.('.paper,.research-item,.featured,.experience-item,.education-item,.award,.activity,'+
     (compact.matches ? '.portrait' : '.profile-card'));
   if (card?.querySelector('.lecture:not([hidden])')) card = null;
-  const tap = touchMark = {id:e.pointerId,x,y,origin:e.target,control,card,dot,frameTop,down:true,start:e.timeStamp};
+  const tap = touchMark = {id:e.pointerId,x,y,origin:e.target,control,card,dot,down:true,start:e.timeStamp};
   positionInk(tap,point);
   if (modal) raiseInk();
   tap.timer = setTimeout(() => chargeInk(tap),holdDelay);
@@ -1496,9 +1470,12 @@ function followInk(e,point) {
 function liftInk(e,point,cancelled=false) {
   const tap = touchMark;
   if (!tap?.down || tap.id !== e.pointerId) return;
-  followInk(e,point);
+  // A late end sample can be stale. Use it for tap detection only and
+  // let the wave fade exactly where it was last drawn.
+  if (point && Math.hypot(point.clientX-tap.x,point.clientY-tap.y)>8) panInk();
   if (touchMark !== tap) return;
-  pinInk(tap);
+  if (tap.inkFrame) cancelAnimationFrame(tap.inkFrame);
+  tap.inkFrame = 0;
   clearTimeout(tap.timer);
   if (cancelled || tap.moved || skipClick) {
     if (tapOnly) return clearInk();

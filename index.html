@@ -495,6 +495,7 @@ html.arriving {overflow-anchor:none}
 }
 @media print {
   .tap-ink {display:none}
+  .reading-band {opacity:1!important;translate:none!important;scale:none!important}
 }
 @media screen and (min-width:761px) {
   .has-nav .header::after {
@@ -538,39 +539,8 @@ html.arriving {overflow-anchor:none}
     .has-nav .header::before {animation:read-progress linear both;animation-timeline:scroll(root block)}
     @keyframes read-progress {from {transform:scaleX(0)} to {transform:scaleX(1)}}
   }
-  /* Scroll distance drives the entire movement, including the small settle.
-     Keep hover transforms independent and leave text at its natural size. */
   .paper-year {align-self:start}
-  .reading-band,.reading-fallback {
-    --travel:22px;
-    animation-name:read-in,read-out;
-    animation-timing-function:cubic-bezier(.333,0,.667,1);
-    animation-fill-mode:backwards,forwards;
-  }
-  :is(.reading-band,.reading-fallback):is(h1,.section-heading,.subhead,.contact h2) {
-    --travel:36px;--side:-8px;
-  }
-  :is(.reading-band,.reading-fallback):is(h3,h4) {--travel:28px}
-  :is(.reading-band,.reading-fallback):is(.paper-type,.paper-year,.date,.eyebrow,.project-label,.footer) {--travel:16px}
-  :is(.reading-band,.reading-fallback):is(.research-figure,.paper-figure,.portrait,.profile-card) {
-    --travel:42px;--side:8px;--small:.92;--peak:1.008;--far:.96;
-  }
-  .reading-band {
-    animation-duration:auto;
-    animation-timeline:view(block var(--bar-height) 0px);
-    animation-range:cover var(--lag) cover var(--enter), cover calc(100% - var(--leave)) cover 100%;
-  }
-  .reading-fallback {animation-duration:1s;animation-play-state:paused}
-  @keyframes read-in {
-    from {opacity:.055;translate:var(--side,0px) var(--travel);scale:var(--small,none)}
-    82% {translate:0 calc(-.05 * var(--travel));scale:var(--peak,none)}
-    to {opacity:1;translate:none;scale:none}
-  }
-  @keyframes read-out {
-    from {opacity:1;translate:none;scale:none}
-    to {opacity:.055;translate:0 calc(-.56 * var(--travel));scale:var(--far,none)}
-  }
-  .edge-content :is(.reading-band,.reading-fallback):is(:focus-visible,:has(:focus-visible)) {
+  .edge-content .reading-band:is(:focus-visible,:has(:focus-visible)) {
     opacity:1!important;translate:none!important;scale:none!important;
   }
   .ready .paper-panel,.has-nav .topic-panel {
@@ -1223,16 +1193,16 @@ function endArrival() {
   cancelAnimationFrame(arrivalFrame);
   page.classList.remove('arriving');
 }
-function revealRows(rows, base = 48, stagger = 420) {
+function revealRows(rows, base = 48, stagger = 420, direction = 1) {
   const bar = header.offsetHeight, room = Math.max(1,page.clientHeight - bar);
   for (const {node,top,lag} of rows) {
     const delay = base + stagger*limitUnit((top-bar)/room) + lag;
-    const lift = compact.matches ? 22 : 29;
+    const lift = direction * (compact.matches ? 22 : 29);
     // End at the scroll-linked opacity. A partially visible line should
     // never flash to full contrast at the end of the entrance.
     passage.push(node.animate([
       {opacity:0,translate:'0 '+lift+'px',easing:'cubic-bezier(.23,.42,.27,1)'},
-      {translate:'0 -2.4px',offset:.68,easing:'ease-out'},
+      {translate:'0 '+(-2.4*direction)+'px',offset:.68,easing:'ease-out'},
       {translate:'0 0',offset:1}
     ],{duration:645,delay,fill:'backwards'}));
   }
@@ -1269,6 +1239,7 @@ function clearInk() {
   if (!tap) return;
   touchMark = null;
   clearTimeout(tap.timer);
+  if (tap.frame) cancelAnimationFrame(tap.frame);
   tap.press?.cancel();
   tap.bounce?.cancel();
   tap.card?.classList.remove('tap-highlight');
@@ -1316,7 +1287,12 @@ function followInk(e,point) {
   if (!tap?.down || tap.id !== e.pointerId || !point) return;
   const {clientX:x,clientY:y} = point;
   if (skipClick || Math.hypot(x-tap.x,y-tap.y)>8) panInk();
-  tap.dot.style.translate = x+'px '+y+'px';
+  tap.left = x;
+  tap.top = y;
+  if (!tap.frame) tap.frame = requestAnimationFrame(() => {
+    tap.frame = 0;
+    tap.dot.style.translate = tap.left+'px '+tap.top+'px';
+  });
 }
 function liftInk(e,point,cancelled=false) {
   const tap = touchMark;
@@ -1433,62 +1409,87 @@ const navSize = new ResizeObserver(() => markChapter(marker));
 navSize.observe(nav);
 navSize.observe(header);
 
-// Only remeasure on layout changes. The same physical position must look
-// identical when reversing, pausing, lifting a finger or scrolling very slowly.
-const nativeFades = CSS.supports('animation-timeline:view(block 57px 0px)') &&
-  CSS.supports('animation-range:cover 0px cover 100px, cover calc(100% - 80px) cover 100%');
+// Cache layout independently of scrolling. The address bar can change the
+// viewport height during a swipe without changing any of the rows.
 const nativeProgress = CSS.supports('animation-timeline:scroll(root block)');
-let fallbackRows = [];
+let readingRows = [], readingHeight = 0, readingBar = 0, readingLength = 0;
+function clearRow(node) {
+  node.style.opacity = node.style.translate = node.style.scale = '';
+}
 function measureReading() {
-  const height = page.clientHeight, bar = header.offsetHeight;
-  const room = Math.max(1,height-bar), length = page.scrollHeight;
+  readingBar = header.offsetHeight;
+  readingLength = page.scrollHeight;
   sectionPositions = sections.map(section=>({id:section.id,top:layoutTop(section)}));
-  scrollRange = length - height;
-  const rows = [];
+  const old = new Map(readingRows.map(row=>[row.node,row]));
+  readingRows = [];
   for (const node of bands) {
-    if (!isReadingRow(node) || reducedMotion.matches) continue;
+    if (reducedMotion.matches || !isReadingRow(node)) continue;
     const size = node.offsetHeight;
     if (!size) continue;
-    const top = layoutTop(node), bottom = top + size;
-    // Cap both fades at the document edges. A chapter title at its anchor,
-    // the first line of the page and the footer must be fully readable.
-    const enter = Math.max(1,Math.min(.32*room,.16*room+size,length-top-1));
-    // Convert the order of the entrance into distances, never a timer.
-    const lag = Math.min(enter*.37,layerDelay(node)*room/1800);
-    const leave = Math.max(1,Math.min(.235*room,.09*room+size*.75,bottom-bar-1,
-      node.matches('.section-heading') ? size+24 : Infinity));
-    rows.push({node,enter,lag,leave,start:top-height,end:bottom-bar});
+    const row = old.get(node) || {node,peak:0};
+    old.delete(node);
+    row.top = layoutTop(node);
+    row.size = size;
+    row.delay = layerDelay(node);
+    row.heading = node.matches('.section-heading');
+    row.art = node.matches('.paper-figure,.research-figure,.portrait,.profile-card');
+    row.lift = row.art ? 32 : row.heading ? 28 : node.matches('h1,h2,h3,h4') ? 22 : 16;
+    row.side = row.art ? 5 : row.heading ? -5 : 0;
+    readingRows.push(row);
   }
-  surface.style.setProperty('--bar-height',bar+'px');
-  const active = new Set(rows.map(r=>r.node));
-  for (const node of bands) if (!active.has(node)) {
-    node.classList.remove('reading-band','reading-fallback');
-    node.style.removeProperty('animation-delay');
-    node.style.removeProperty('--enter');
-    node.style.removeProperty('--lag');
-    node.style.removeProperty('--leave');
+  for (const row of old.values()) {
+    row.node.classList.remove('reading-band');
+    clearRow(row.node);
   }
-  fallbackRows = nativeFades ? [] : rows;
-  for (const {node,enter,lag,leave} of rows) {
-    if (nativeFades) {
-      node.style.setProperty('--enter',enter+'px');
-      node.style.setProperty('--lag',lag+'px');
-      node.style.setProperty('--leave',leave+'px');
-      node.classList.add('reading-band');
-    } else node.classList.add('reading-fallback');
-  }
-  if (!nativeFades) paintFallback(scrollY);
+  for (const row of readingRows) row.node.classList.add('reading-band');
+  sizeReading(page.clientHeight);
 }
-function paintFallback(y) {
-  // Sample the same two keyframes on browsers without view timelines.
-  // One second of paused animation represents one full edge crossing.
-  for (const row of fallbackRows) {
-    const position = row.destination ?? y;
-    const phase = limitUnit((position-row.start-row.lag)/(row.enter-row.lag)) +
-      limitUnit(1-(row.end-position)/row.leave);
-    if (phase === row.phase) continue;
-    row.phase = phase;
-    row.node.style.setProperty('animation-delay',(-phase).toFixed(5)+'s,'+(1-phase).toFixed(5)+'s');
+function sizeReading(height) {
+  readingHeight = height;
+  scrollRange = readingLength - height;
+  const room = Math.max(1,height-readingBar);
+  for (const row of readingRows) {
+    const {top,size,delay,heading} = row;
+    const enter = Math.max(1,Math.min(.32*room,.16*room+size,readingLength-top-1));
+    const lag = Math.min(enter*.37,delay*room/1800);
+    row.start = top-height+lag;
+    row.bottomSpan = enter-lag;
+    row.end = top+size-readingBar;
+    row.topSpan = Math.max(1,Math.min(.235*room,.09*room+size*.75,row.end-1,heading ? size+24 : Infinity));
+  }
+  renderReading(scrollY);
+}
+const smoothUnit = u => u*u*(3-2*u);
+let previousReadingY;
+function renderReading(y) {
+  const direction = Math.sign(y-previousReadingY) || 0;
+  previousReadingY = y;
+  for (const row of readingRows) {
+    const bottom = y-row.start, top = row.end-y;
+    const edge = bottom < row.bottomSpan ? 1 : top < row.topSpan ? -1 : 0;
+    const span = edge === 1 ? row.bottomSpan : row.topSpan;
+    const u = edge ? limitUnit((edge === 1 ? bottom : top)/span) : 1;
+    if (row.u === u && row.edge === edge) continue;
+    const {node} = row;
+    const wasOutside = row.u === 0 || row.u == null;
+    row.edge = edge;
+    row.u = u;
+    if (u === 0 || u === 1) {
+      row.peak = u;
+      clearRow(node);
+      if (!u) node.style.opacity = '0';
+      continue;
+    }
+    node.style.opacity = smoothUnit(u).toFixed(4);
+    // Advance the lift only while entering. On a partial reversal keep
+    // the current offset fixed until the line returns or fully disappears.
+    if (wasOutside) row.peak = jumpFrame || (direction && direction !== edge) ? 1 : 0;
+    if (row.peak >= u || jumpFrame || (direction && direction !== edge)) continue;
+    row.peak = u;
+    const shift = u < .82 ? 1-1.04*smoothUnit(u/.82) : -.04*(1-smoothUnit((u-.82)/.18));
+    const dy = edge*Math.min(row.lift,span*.18)*shift;
+    node.style.translate = (row.side*shift).toFixed(2)+'px '+dy.toFixed(2)+'px';
+    if (row.art) node.style.scale = (1-.065*shift).toFixed(4);
   }
 }
 function fadeAcross(delta, glide) {
@@ -1498,14 +1499,6 @@ function fadeAcross(delta, glide) {
   const before = viewportRows(scrollY), after = viewportRows(scrollY+delta);
   const oldNodes = new Set(before.map(r=>r.node));
   const newNodes = new Set(after.map(r=>r.node));
-  // Don't retime paused CSS animations under a pending entrance. Use
-  // the destination pose until the jump settles or is interrupted.
-  if (!nativeFades) {
-    for (const row of fallbackRows) {
-      if (newNodes.has(row.node) && !oldNodes.has(row.node)) row.destination = scrollY+delta;
-    }
-    paintFallback(scrollY);
-  }
   const bar = header.offsetHeight, room = Math.max(1,page.clientHeight-bar);
   // Keep lines common to both views in place. The other lines leave in
   // scroll order, while incoming content follows the page-load sequence.
@@ -1514,12 +1507,12 @@ function fadeAcross(delta, glide) {
     const edge = delta>0 ? top-bar : page.clientHeight-bottom;
     const delay = glide*.25*limitUnit(edge/room) + lag*.18;
     passage.push(node.animate([
-      {translate:'0 0',easing:'ease-in'},
-      {opacity:0,translate:'0 '+(-Math.sign(delta)*13)+'px',offset:.52},
+      {easing:'ease-in'},
+      {opacity:0,offset:.52},
       {opacity:0}
     ],{duration:glide-delay,delay}));
   }
-  revealRows(after.filter(r=>!oldNodes.has(r.node)),glide*.34,420);
+  revealRows(after.filter(r=>!oldNodes.has(r.node)),glide*.34,420,Math.sign(delta));
 }
 
 // Scroll the document itself. At either boundary only the excess distance
@@ -1533,7 +1526,6 @@ function interruptJump(completed = false) {
   if (!jumpFrame) return;
   cancelAnimationFrame(jumpFrame);
   jumpFrame = 0;
-  for (const row of fallbackRows) row.destination = undefined;
   surface.style.transform = '';
   surface.classList.remove('navigating');
   scheduleNavigation();
@@ -1747,7 +1739,7 @@ function updateNavigation() {
     }
   }
   const next = chapterLinks.find(link => link.hash === '#'+active) || null;
-  if (!nativeFades) paintFallback(y);
+  renderReading(y);
   if (!nativeProgress) header.style.setProperty('--read',scrollRange > 0 ? limitUnit(y/scrollRange) : 0);
   if (next === marker) return;
   marker?.removeAttribute('aria-current');
@@ -1768,7 +1760,10 @@ const readingSize = new ResizeObserver(() => {measureReading();scheduleNavigatio
 readingSize.observe(surface);
 readingSize.observe(header);
 for (const section of sections) readingSize.observe(section);
-addEventListener('resize',measureReading);
+addEventListener('resize',() => {
+  const height = page.clientHeight;
+  if (height !== readingHeight) sizeReading(height);
+});
 reducedMotion.addEventListener('change',measureReading);
 measureReading();
 addEventListener('hashchange',scheduleNavigation);
@@ -1939,7 +1934,7 @@ if (CSS.supports('overflow: clip') && CSS.supports('overscroll-behavior-y: none'
     }
     if (!mouse) sampleStart(performance.now(), true);
     drag = {x:point.clientX, y:point.clientY, side, mouse, canRefresh:side === 1, armed:false, active:false,
-      startsAtEdge:!!side, tap:!mouse && !!e.target.closest?.('a,button')};
+      tap:!mouse && !!e.target.closest?.('a,button')};
   }
   function pull(point) {
     if (!drag || refreshing) return;
@@ -1995,15 +1990,17 @@ if (CSS.supports('overflow: clip') && CSS.supports('overscroll-behavior-y: none'
   }
   function touchMove(e) {
     if (!drag || drag.mouse) return;
+    // The root already suppresses browser overscroll. Mid-page gestures
+    // need neither cancellation nor a synchronous viewport/layout read.
+    if (!drag.side && !drag.nearEdge && e.touches.length === 1) return;
     pull(e.touches.length === 1 && e.touches[0]);
-    if (drag?.active && drag.startsAtEdge && e.cancelable) e.preventDefault();
   }
   // Register before the first gesture. A new finger can take over a return
   // spring immediately, including on links. Ordinary taps keep their click.
   addEventListener('touchstart', e => {
     startDrag(e, e.touches.length === 1 && e.touches[0], false);
   }, passive);
-  addEventListener('touchmove', touchMove, {passive:false});
+  addEventListener('touchmove', touchMove, passive);
   addEventListener('touchend', e => {
     if (drag && !drag.mouse && !e.touches.length) {
       finishDrag();
@@ -2260,6 +2257,9 @@ if (CSS.supports('overflow: clip') && CSS.supports('overscroll-behavior-y: none'
   }, passive);
   addEventListener('scroll', () => {
     sampleScroll();
+    if (drag && !drag.mouse && !drag.active) {
+      drag.nearEdge = scrollY <= 5 || scrollY >= scrollRange-5;
+    }
     if (drag?.active && !atEdge(drag.side)) release();
     if (wheelPull && !atEdge(wheelPull)) endWheelPull();
   }, passive);

@@ -469,6 +469,8 @@ html.arriving {overflow-anchor:none}
     #135d460e 0%,#12694d20 30%,#0a664936 50%,#0d654b20 63%,#206a4f0b 80%,transparent 100%);
 }
 .tap-ink::backdrop {pointer-events:none;background:none}
+.tap-ink.on-page {position:absolute}
+.tap-ink[hidden] {display:none!important}
 @media screen and (prefers-reduced-motion:no-preference) {
   .tap-ink::before,.tap-ink::after {
     content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
@@ -476,11 +478,33 @@ html.arriving {overflow-anchor:none}
     opacity:0;
   }
   .tap-ink,.tap-ink::before {transition:opacity .18s ease,transform .22s ease}
+  /* A tap finishes the same wave that began at first contact. */
+  .tap-ink:not(.tap-only)::after {animation:contact-ring .35s cubic-bezier(.15,.56,.32,1) both}
+  @keyframes contact-ring {
+    from {transform:scale(.33);opacity:.72}
+    50% {opacity:.32}
+    to {transform:scale(1);opacity:0}
+  }
   .tap-ink.charging {opacity:1;transform:scale(.76);transition-duration:.4s}
   .tap-ink.charging::before {transform:scale(.56);opacity:.48;transition-duration:.4s}
+  /* Release the current ring from its actual radius. The location is
+     independent of scale, so the spreading wave can keep following a pan. */
+  .tap-ink.dispersing {
+    transition:opacity .46s ease-in-out,transform .3s ease-out;
+    animation:disperse .56s ease-out;
+  }
+  .tap-ink.dispersing::before {
+    transform:scale(1);opacity:0;
+    transition:transform .3s cubic-bezier(.15,.6,.25,1),opacity .3s ease-in;
+  }
+  @keyframes disperse {
+    from {scale:1}
+    48% {scale:1.34;animation-timing-function:ease-in-out}
+    to {scale:1}
+  }
   .tap-ink.released,.tap-ink.released::before {transition:none}
-  .tap-ink.released::after {animation:water-ring .63s cubic-bezier(.13,.56,.29,1) both}
-  .tap-ink.released::before {animation:echo-ring .52s ease-out .1s both}
+  .tap-ink.released:is(.charging,.tap-only)::after {animation:water-ring .63s cubic-bezier(.13,.56,.29,1) both}
+  .tap-ink.released.charging::before {animation:echo-ring .52s ease-out .1s both}
   @keyframes water-ring {
     0% {transform:var(--crest);opacity:.48}
     13% {opacity:.62}
@@ -1225,12 +1249,34 @@ addEventListener('pagehide',finishIntro);
 // A single faint spot follows contact. Once a gesture starts moving,
 // it stays a pan even if the finger pauses or returns to its origin.
 const holdDelay = 280, chargeTime = 400;
+const tapOnly = new URLSearchParams(location.search).get('ink') === 'tap';
 let touchMark = null;
+// Put the spot on the same scrolling layer as the text. During a vertical
+// pan, Chrome can move both between touch samples without waiting for JS.
+function positionInk(tap,point) {
+  tap.cx = point.clientX;
+  tap.cy = point.clientY;
+  const y = tap.frameTop == null ? tap.cy : point.pageY - tap.frameTop;
+  // Ignore subpixel variation in the document coordinate during native scroll.
+  if (tap.left === tap.cx && Math.abs(y-tap.top) < 1) return;
+  tap.left = tap.cx;
+  tap.top = y;
+  tap.dot.style.translate = tap.left+'px '+tap.top+'px';
+}
+// After lift, only the page should carry on moving with inertia.
+function pinInk(tap) {
+  if (tap.frameTop == null) return;
+  tap.frameTop = null;
+  tap.dot.classList.remove('on-page');
+  tap.dot.style.translate = tap.cx+'px '+tap.cy+'px';
+  tap.top = tap.cy;
+}
 // A newly opened dialog sits above everything in the document. Promote
 // the existing spot on a swipe too, without restarting the gesture.
 function raiseInk() {
   const dot = touchMark?.dot;
   if (!dot?.showPopover || dot.hasAttribute('popover')) return;
+  pinInk(touchMark);
   dot.setAttribute('popover','manual');
   dot.showPopover();
 }
@@ -1239,7 +1285,6 @@ function clearInk() {
   if (!tap) return;
   touchMark = null;
   clearTimeout(tap.timer);
-  if (tap.frame) cancelAnimationFrame(tap.frame);
   tap.press?.cancel();
   tap.bounce?.cancel();
   tap.card?.classList.remove('tap-highlight');
@@ -1248,6 +1293,7 @@ function clearInk() {
 }
 function chargeInk(tap) {
   if (tap !== touchMark || !tap.down || tap.moved || reducedMotion.matches) return;
+  tap.dot.hidden = false;
   tap.dot.classList.add('charging');
   const timing = {duration:chargeTime,fill:'forwards',easing:'ease'};
   tap.press = tap.control?.animate([{}, {color:'#073f30',scale:'.925'}],timing);
@@ -1264,21 +1310,32 @@ function touchFeedback(e,point) {
   dot.className = 'tap-ink';
   dot.setAttribute('aria-hidden','true');
   const x = point.clientX, y = point.clientY;
-  dot.style.translate = x+'px '+y+'px';
-  (modal && !dot.showPopover ? modal : document.body).append(dot);
+  // The frame clips the halo at document edges without extending the page.
+  // Fixed controls and dialogs already live in viewport coordinates.
+  const frame = !tapOnly && !modal && Number.isFinite(point.pageY) && e.target.closest?.('.edge-frame');
+  const frameTop = frame ? frame.offsetTop : null;
+  if (frame) dot.classList.add('on-page');
+  if (tapOnly) dot.classList.add('tap-only');
+  dot.hidden = tapOnly;
+  (frame || (modal && !dot.showPopover ? modal : document.body)).append(dot);
   let card = e.target.closest?.('.paper,.research-item,.featured,.experience-item,.education-item,.award,.activity,'+
     (compact.matches ? '.portrait' : '.profile-card'));
   if (card?.querySelector('.lecture:not([hidden])')) card = null;
-  const tap = touchMark = {id:e.pointerId,x,y,control,card,dot,down:true,start:e.timeStamp};
+  const tap = touchMark = {id:e.pointerId,x,y,control,card,dot,frameTop,down:true,start:e.timeStamp};
+  positionInk(tap,point);
   if (modal) raiseInk();
   tap.timer = setTimeout(() => chargeInk(tap),holdDelay);
 }
 function panInk() {
   const tap = touchMark;
   if (!tap?.down || tap.moved) return;
+  if (tapOnly) return clearInk();
   tap.moved = true;
   clearTimeout(tap.timer);
-  tap.dot.classList.remove('charging');
+  if (tap.dot.classList.contains('charging')) {
+    tap.dot.classList.remove('charging');
+    tap.dot.classList.add('dispersing');
+  }
   tap.bounce?.reverse();
   tap.press?.reverse();
 }
@@ -1287,19 +1344,17 @@ function followInk(e,point) {
   if (!tap?.down || tap.id !== e.pointerId || !point) return;
   const {clientX:x,clientY:y} = point;
   if (skipClick || Math.hypot(x-tap.x,y-tap.y)>8) panInk();
-  tap.left = x;
-  tap.top = y;
-  if (!tap.frame) tap.frame = requestAnimationFrame(() => {
-    tap.frame = 0;
-    tap.dot.style.translate = tap.left+'px '+tap.top+'px';
-  });
+  if (!tapOnly) positionInk(tap,point);
 }
 function liftInk(e,point,cancelled=false) {
   const tap = touchMark;
   if (!tap?.down || tap.id !== e.pointerId) return;
   followInk(e,point);
+  if (touchMark !== tap) return;
+  pinInk(tap);
   clearTimeout(tap.timer);
   if (cancelled || tap.moved || skipClick) {
+    if (tapOnly) return clearInk();
     panInk();
     tap.down = false;
     tap.wave = tap.dot.animate([{}, {opacity:0}],{duration:290,easing:'ease-out',fill:'forwards'});
@@ -1307,6 +1362,7 @@ function liftInk(e,point,cancelled=false) {
     return;
   }
   tap.down = false;
+  tap.dot.hidden = false;
   const minimal = reducedMotion.matches;
   const charge = limitUnit((e.timeStamp-tap.start-holdDelay)/chargeTime);
   const {transform:size,opacity} = getComputedStyle(tap.dot);

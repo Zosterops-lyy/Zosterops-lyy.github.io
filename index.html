@@ -265,7 +265,9 @@ a{transition:color .17s ease,text-decoration-color .17s ease,border-color .17s e
 /* The header stays fixed while the content gives slightly at either end. */
 html.elastic {overscroll-behavior-y:none}
 .edge-frame {position:relative;overflow:clip}
+.pull-cue,.pull-status {overflow-anchor:none}
 .pull-cue {
+  transform:translateY(-50%);
   position:absolute;inset:0 0 auto;height:56px;display:grid;place-content:center;justify-items:center;
   color:var(--accent);pointer-events:none;user-select:none;
   opacity:0;contain:layout paint;
@@ -1065,12 +1067,15 @@ if (CSS.supports('overflow: clip') && CSS.supports('overscroll-behavior-y: none'
     const speed = (y - offset) * 1000 / dt;
     velocity = dt > 85 ? 0 : .35 * velocity + .65 * speed;
     previousTime = now;
+    showWave(y, d, drag.canRefresh, drag.armed);
+  }
+  function showWave(y, d, canRefresh, armed) {
     // Twin waves converge into a taut crest. The gold core marks the threshold.
     const strength = .65 * ramp(0, 95, d) + .35 * ramp(threshold - 12, threshold, d);
     const separation = .56 * (1 - ramp(40, threshold, d));
     const fade = .72 + .28 / (1 + (Math.max(0, d - 165) / 165) ** 2);
-    const alpha = drag.canRefresh ? ramp(13, 66, d) * fade : 0;
-    cue.classList.toggle('armed', drag.armed);
+    const alpha = canRefresh ? ramp(13, 66, d) * fade : 0;
+    cue.classList.toggle('armed', armed);
     if (alpha > 0) drawPulse(strength, separation);
     paint(y, alpha);
   }
@@ -1080,7 +1085,7 @@ if (CSS.supports('overflow: clip') && CSS.supports('overscroll-behavior-y: none'
   function rebound(now) {
     edgeFrame = 0;
     const {start, y, speed, alpha} = spring;
-    const t = Math.max(0, (now - start) / 1000);
+    const t = Math.max(0, (Math.max(now, performance.now()) - start) / 1000);
     const decay = 16, frequency = 21;
     const c = Math.cos(frequency * t), s = Math.sin(frequency * t);
     const b = (speed + decay * y) / frequency;
@@ -1098,10 +1103,13 @@ if (CSS.supports('overflow: clip') && CSS.supports('overscroll-behavior-y: none'
     paint(next, alpha * ramp(.1, 1, next / (y || 1)));
     edgeFrame = requestAnimationFrame(rebound);
   }
-  function bounce(speed) {
+  function bounce(speed, lead = 0) {
     cancelAnimationFrame(edgeFrame);
-    spring = {start:performance.now(), y:offset, speed, alpha:opacity};
-    edgeFrame = requestAnimationFrame(rebound);
+    const now = performance.now();
+    velocity = speed;
+    spring = {start:now - lead, y:offset, speed, alpha:opacity};
+    if (lead > 0) rebound(now);
+    else edgeFrame = requestAnimationFrame(rebound);
   }
   function release(refresh = false) {
     if (!drag) return;
@@ -1114,13 +1122,14 @@ if (CSS.supports('overflow: clip') && CSS.supports('overscroll-behavior-y: none'
     // Bound outward velocity so even a fast flick starts returning immediately.
     const v = velocity * Math.exp(-Math.max(0, performance.now() - previousTime) / 38);
     const direction = Math.sign(offset);
-    bounce(direction * Math.max(-10 * Math.abs(offset), Math.min(0, direction * v)));
+    bounce(direction * Math.max(-10 * Math.abs(offset), Math.min(-5 * Math.abs(offset), direction * v)));
   }
   function stopWheel() {
     cancelAnimationFrame(wheelFrame);
     wheelFrame = 0;
   }
   function cancelMotion() {
+    flight = null;
     stopWheel();
     if (wheelPull) endWheelPull();
     release();
@@ -1129,15 +1138,17 @@ if (CSS.supports('overflow: clip') && CSS.supports('overscroll-behavior-y: none'
   // Only a deliberate drag that starts at the top can refresh the page.
   function startDrag(e, point, mouse) {
     cancelMotion();
-    if (!point || blocked() || e.defaultPrevented || e.target.closest?.('a,button,input,textarea,select,iframe,dialog,[contenteditable]')) return;
+    if (!point || blocked() || e.defaultPrevented || e.target.closest?.('input,textarea,select,iframe,dialog,[contenteditable]')) return;
     // Reload and fractional browser zoom can leave the viewport a few pixels short.
     const side = atEdge(1, 5) ? 1 : atEdge(-1, 5) ? -1 : 0;
     if (mouse) {
       if (!side || e.button !== 0 || point.clientX >= root.clientWidth ||
-          e.target.closest('p,h1,h2,h3,h4,span,pre,img,svg,figcaption,li')) return;
+          e.target.closest('a,button,p,h1,h2,h3,h4,span,pre,figcaption,li')) return;
       e.preventDefault();
     }
-    drag = {x:point.clientX, y:point.clientY, side, mouse, canRefresh:side === 1, armed:false, active:false, startsAtEdge:!!side};
+    if (!mouse) sampleStart(performance.now());
+    drag = {x:point.clientX, y:point.clientY, side, mouse, canRefresh:side === 1, armed:false, active:false,
+      startsAtEdge:!!side, tap:!mouse && !!e.target.closest?.('a,button')};
   }
   function pull(point) {
     if (!drag || refreshing) return;
@@ -1163,7 +1174,7 @@ if (CSS.supports('overflow: clip') && CSS.supports('overscroll-behavior-y: none'
       drag.canRefresh = false;
       return;
     }
-    if (distance <= 0 && !drag.active) return;
+    if (distance <= (drag.tap ? 5 : 0) && !drag.active) return;
     if (!drag.active) {
       cancelAnimationFrame(edgeFrame);
       edgeFrame = 0;
@@ -1171,6 +1182,7 @@ if (CSS.supports('overflow: clip') && CSS.supports('overscroll-behavior-y: none'
       previousTime = performance.now();
       velocity = 0;
       drag.origin = unstretch(Math.max(0, drag.side * offset));
+      flight = null;
       drag.active = true;
       content.classList.add('pulling');
     }
@@ -1195,20 +1207,18 @@ if (CSS.supports('overflow: clip') && CSS.supports('overscroll-behavior-y: none'
     pull(e.touches.length === 1 && e.touches[0]);
     if (drag?.active && drag.startsAtEdge && e.cancelable) e.preventDefault();
   }
-  function detachTouch() {
-    removeEventListener('touchmove', touchMove);
-  }
+  // Register before the first gesture. A new finger can take over a return
+  // spring immediately, including on links. Ordinary taps keep their click.
   addEventListener('touchstart', e => {
-    detachTouch();
     startDrag(e, e.touches.length === 1 && e.touches[0], false);
-    // Native scrolling remains passive for gestures starting in the body.
-    if (drag) addEventListener('touchmove', touchMove, {passive:!drag.side});
   }, passive);
+  addEventListener('touchmove', touchMove, {passive:false});
   addEventListener('touchend', e => {
-    detachTouch();
     if (drag && !drag.mouse && !e.touches.length) finishDrag();
   }, passive);
-  addEventListener('touchcancel', () => {detachTouch();cancelMotion()}, passive);
+  addEventListener('touchcancel', () => {
+    if (drag && !drag.mouse) release();
+  }, passive);
   addEventListener('mousedown', e => startDrag(e, e, true));
   addEventListener('mousemove', e => {
     if (drag && drag.mouse) pull((e.buttons & 1) && e);
@@ -1217,58 +1227,174 @@ if (CSS.supports('overflow: clip') && CSS.supports('overscroll-behavior-y: none'
     if (e.button === 0 && drag && drag.mouse) finishDrag();
   }, passive);
 
-  // Ease discrete wheel steps towards an accumulated destination. Use elapsed
-  // time so the response is the same on 60 Hz and high-refresh displays.
+  // Measure the document, not the finger. Native momentum can run for many
+  // frames after touchend. A single impact consumes the current sample.
+  let flight = null;
+  function sampleStart(now) {
+    flight = {y:scrollY, time:now, speed:0};
+  }
+  function impact(side, speed, lead = 0) {
+    flight = null;
+    if (blocked() || jumpFrame || drag?.active || wheelPull || !limit() || speed < 20) return;
+    // The last scroll interval is often truncated at the boundary. Carry its
+    // unused time and velocity straight into the same spring as a manual pull.
+    const v = side * 2000 * Math.log1p(speed / 2000);
+    ignoreTail = !stepped;
+    bounce(v, lead);
+  }
+  function sampleScroll() {
+    if (!flight) return;
+    const now = performance.now();
+    const dt = now - flight.time;
+    if (jumpFrame || blocked() || drag?.active || wheelPull || (dt > 180 && !drag)) {
+      flight = null;
+      return;
+    }
+    const dy = scrollY - flight.y;
+    if (!dy) return;
+    const side = dy < 0 ? 1 : -1;
+    const speed = dy * 1000 / Math.max(6, dt);
+    const incoming = dt < 85 && flight.speed * dy > 0 ? flight.speed : 0;
+    if (atEdge(side, .5)) {
+      const v = Math.max(Math.abs(speed), Math.abs(incoming));
+      impact(side, v, Math.min(16, dt) * (1 - Math.abs(speed) / v));
+    } else {
+      flight = {y:scrollY, time:now, speed:incoming ? speed + (incoming - speed) * Math.exp(-dt / 24) : speed};
+    }
+  }
+
+  // Discrete mouse wheels have no native fling here. Keep the intended
+  // destination beyond the edge until the exact frame that crosses it.
   function step(now) {
     wheelFrame = 0;
     if (blocked() || Math.abs(scrollY - position) > 2) return;
     const dt = Math.max(0, Math.min(64, now - lastFrame));
     lastFrame = now;
-    const end = Math.min(target, limit());
-    position += (end - position) * (1 - Math.exp(-dt / 50));
-    if (Math.abs(end - position) < .65) position = end;
+    const max = limit();
+    const end = Math.max(0, Math.min(target, max));
+    // Even a detent landing exactly at the limit should cross with some
+    // speed, rather than easing to a complete stop and bouncing afterwards.
+    const carry = Math.abs(lastStep) * .15;
+    const aim = target <= 0 ? Math.min(-carry, target) :
+      target >= max ? Math.max(max + carry, target) : target;
+    const prev = position;
+    const gap = aim - prev;
+    position = aim - gap * Math.exp(-dt / 50);
+    if (Math.abs(aim - position) < .65 || (position - end) * gap >= 0) position = end;
     window.scrollTo({top:position,behavior:'instant'});
-    if (position !== end) wheelFrame = requestAnimationFrame(step);
+    if (position !== end) {
+      wheelFrame = requestAnimationFrame(step);
+    } else if (end === 0 || end === max) {
+      const extra = Math.abs(aim - end);
+      const lead = extra > 0 ? Math.max(0, dt - 50 * Math.log(Math.abs(gap) / extra)) : 0;
+      impact(end === 0 ? 1 : -1, extra * 20, Math.min(16,lead));
+    }
   }
-  // Give the wheel the same unbounded resistance. Smooth only the approach
-  // to the moving target, then return directly with the same spring.
-  function endWheelPull() {
+  let lastStep = 0;
+  // Pixel wheels (trackpads) report deltas without a finger-up event. A
+  // gesture must *begin* at the top to refresh. Inertial tails never arm it.
+  let padReady = false, padArmed = false, spacing = 0, quiet = 0;
+  let wheelSide = 0, padOrigin = 0, ignoreTail = false, peakDelta = 0, faded = 0;
+  let padCandidate = false;
+  function endWheelPull(commit = false) {
+    const refresh = commit && padArmed && atEdge(1) && !blocked();
     wheelPull = 0;
-    bounce(0);
+    wheelSide = 0;
+    padReady = padArmed = padCandidate = false;
+    if (refresh) refreshing = true;
+    status.textContent = refresh ? prompt('Refreshing…','正在刷新…') : '';
+    bounce(-5 * offset, commit ? Math.min(12, quiet / 2) : 0);
   }
   function followWheel(now) {
     edgeFrame = 0;
+    if (!wheelSide) return;
     const dt = Math.max(0, now - previousTime);
     previousTime = now;
-    const goal = Math.sign(wheelPull) * stretch(Math.abs(wheelPull));
-    const y = goal + (offset - goal) * Math.exp(-dt / 26);
-    paint(y, 0);
-    if (now - lastWheel >= 55) endWheelPull();
-    else edgeFrame = requestAnimationFrame(followWheel);
+    const distance = Math.abs(wheelPull);
+    const goal = wheelSide * stretch(distance + padOrigin);
+    // Interpolate sparse packets while following high-rate pads directly.
+    const tau = stepped ? 22 : spacing > 22 ? spacing * .38 : 0;
+    const y = tau ? goal + (offset - goal) * Math.exp(-dt / tau) : goal;
+    showWave(y, distance, padReady, padArmed);
+    quiet = Math.max(0, performance.now() - lastWheel);
+    const delay = stepped ? 40 : !spacing ? 62 : Math.min(80, Math.max(21, spacing * 1.75));
+    if (quiet >= delay || faded >= 3) {
+      ignoreTail = faded >= 3;
+      endWheelPull(true);
+    } else edgeFrame = requestAnimationFrame(followWheel);
   }
   function wheel(e) {
     if (blocked() || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey ||
         Math.abs(e.deltaX) >= Math.abs(e.deltaY) || e.target.closest?.('iframe,dialog,select,textarea,[contenteditable]')) return stopWheel();
     const now = performance.now();
     const dy = e.deltaY * (e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? root.clientHeight : 1);
-    if (now - lastWheel > 180) stepped = e.deltaMode !== 0 || (Math.abs(dy) >= 48 && Number.isInteger(dy) && !e.deltaX);
-    lastWheel = now;
-    if (drag) release();
-    if (wheelPull * dy > 0) endWheelPull();
     const side = dy > 0 ? -1 : 1;
+    const gap = now - lastWheel;
+    const fresh = gap > 105 || (!wheelSide && !stepped && gap > 68);
+    lastWheel = now;
+    if (fresh) {
+      stepped = e.deltaMode !== 0 || (Math.abs(dy) >= 48 && Number.isInteger(dy) && !e.deltaX);
+      padCandidate = !e.deltaMode && side === 1 && atEdge(1, 5);
+      padReady = !stepped && padCandidate;
+      spacing = 0;
+      peakDelta = faded = 0;
+      ignoreTail = false;
+    } else if (gap > 0 && gap < 85) {
+      spacing = spacing ? spacing + (gap - spacing) * .35 : gap;
+      // Some precision pads send a large integer first, followed by a
+      // stream of smaller variable pixel deltas rather than fixed detents.
+      if (padCandidate && stepped && wheelSide === 1 && side === 1 &&
+          gap < 32 && !e.deltaMode && (Math.abs(dy) < 48 || !Number.isInteger(dy) || e.deltaX)) {
+        stepped = false;
+        padReady = true;
+        wheelPull *= .6 / .23;
+      }
+    }
+    if (drag) release();
+    if (padReady && !wheelSide && side === 1 && !atEdge(1) && atEdge(1,5)) {
+      window.scrollTo({top:0,behavior:'instant'});
+    }
+    if (wheelSide && wheelSide !== side) {
+      // A deliberate reversal can disarm refresh before the fingers lift.
+      if (!stepped && e.cancelable && Math.abs(wheelPull) > Math.abs(dy) * .6) {
+        e.preventDefault();
+        wheelPull -= dy * .6;
+        faded = 0;
+        peakDelta = 0;
+        syncPad();
+        return;
+      }
+      endWheelPull();
+    }
     if (atEdge(side)) {
+      flight = null;
       stopWheel();
-      if (!wheelPull) {
+      if (ignoreTail && !stepped && gap < 55) return;
+      ignoreTail = false;
+      if (!wheelSide) {
         cancelAnimationFrame(edgeFrame);
         spring = null;
         previousTime = now;
-        wheelPull = side * unstretch(Math.max(0, side * offset));
+        wheelSide = side;
+        padOrigin = unstretch(Math.max(0, side * offset + Math.max(0, side * velocity) * .018));
+        velocity = 0;
         edgeFrame = requestAnimationFrame(followWheel);
       }
-      wheelPull -= dy * .23;
+      if (padReady && e.cancelable) e.preventDefault();
+      const magnitude = Math.abs(dy);
+      peakDelta = Math.max(peakDelta, magnitude);
+      faded = !stepped && magnitude < peakDelta * .18 ? faded + 1 : 0;
+      wheelPull -= dy * (stepped ? .23 : .6);
+      syncPad();
       return;
     }
-    if (!stepped || !e.cancelable) return stopWheel();
+    padReady = padCandidate = ignoreTail = false;
+    if (!stepped || !e.cancelable) {
+      if (!flight || now - flight.time > 100) sampleStart(now);
+      return stopWheel();
+    }
+    flight = null;
+    lastStep = dy;
     e.preventDefault();
     if (!wheelFrame) {
       target = position = scrollY;
@@ -1276,10 +1402,19 @@ if (CSS.supports('overflow: clip') && CSS.supports('overscroll-behavior-y: none'
       wheelFrame = requestAnimationFrame(step);
     }
     if ((target - position) * dy < 0) target = position;
-    target = Math.max(0, Math.min(limit(), target + dy));
+    target += dy;
+  }
+  function syncPad() {
+    const armed = padReady && wheelPull >= threshold;
+    if (armed !== padArmed) {
+      padArmed = armed;
+      status.textContent = armed ? prompt('Release to refresh','松开刷新') : '';
+    }
   }
   addEventListener('wheel', wheel, {passive:false});
+  addEventListener('scrollend', () => { if (!drag) flight = null; }, passive);
   addEventListener('scroll', () => {
+    sampleScroll();
     if (drag?.active && !atEdge(drag.side)) release();
     if (wheelPull && !atEdge(wheelPull)) endWheelPull();
   }, passive);

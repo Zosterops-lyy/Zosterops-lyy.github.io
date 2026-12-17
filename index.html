@@ -331,15 +331,6 @@ html.elastic {overscroll-behavior-y:none}
   .drawer-resources a {display:flex;min-height:48px;align-items:center;margin:0;font-size:14px;overflow-wrap:anywhere}
   .drawer :is(button,a):focus-visible {outline-offset:1px}
   @media(prefers-reduced-motion:no-preference){
-    .drawer[open] {
-      box-shadow:22px 0 0 var(--paper);
-      transform:translateX(0);
-      transition:transform .36s cubic-bezier(.18,.88,.32,1.14);
-    }
-    @starting-style { .drawer[open] {transform:translateX(101%)} }
-    .drawer[open]::backdrop {animation:fade-in .21s ease-out}
-    .drawer[open].leaving {transform:translateX(101%);transition:transform .15s ease-in}
-    .drawer[open].leaving::backdrop {animation:fade-in .14s ease-in reverse forwards}
     .drawer .navigation a,.research-item h3 button,.footer a,.brand {
       transform-origin:left center;
       transition:transform .36s var(--spring),color .18s ease;
@@ -466,13 +457,136 @@ html.elastic {overscroll-behavior-y:none}
   .research-item h3 button {padding:0;text-align:left;color:inherit;background:none;border:0}
 }
 
+/* Navigation and reading motion. Keep the central reading area at full contrast. */
+:where(a,button,summary,[role="button"],[tabindex],label) {-webkit-tap-highlight-color:transparent}
+:where(a,button,summary,[tabindex]):focus:not(:focus-visible) {outline:none}
+:where(a,button,summary,[tabindex]):focus-visible {outline-color:var(--accent)}
+.header-pulse {display:none}
+@media screen and (min-width:761px) {
+  .has-nav .header::after {
+    content:"";position:absolute;left:0;bottom:-1px;height:2px;width:48px;
+    pointer-events:none;background:linear-gradient(90deg,var(--accent) 0 90%,var(--gold) 90%);
+    transform-origin:0 center;transform:translateX(var(--mark-x,0px)) scaleX(var(--mark-width,0));
+    opacity:var(--mark-on,0);transition:transform .43s cubic-bezier(.21,.85,.2,1.12),opacity .16s ease;
+  }
+  .has-nav .navigation a[aria-current="location"]:not(:focus-visible,:hover) {text-decoration-color:transparent}
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .arriving .header-pulse {
+    display:block;position:absolute;pointer-events:none;color:var(--accent);
+    bottom:-12px;left:0;width:128px;height:24px;opacity:0;
+    animation:send-wave .88s cubic-bezier(.26,.64,.38,1) both;
+  }
+  @keyframes send-wave {
+    from {opacity:0;transform:translate3d(-68px,0,0) scaleY(.18)}
+    14% {opacity:.9}
+    39% {transform:translate3d(min(18vw,240px),0,0) scaleY(1)}
+    80% {opacity:.44}
+    to {opacity:0;transform:translate3d(min(49vw,630px),0,0) scaleY(.12)}
+  }
+  .arriving .hero :is(.eyebrow,h1,.hero-role,.bio,.hero-links,.profile-card),
+  .arriving .header-inner {
+    animation:unfold .57s var(--ease-out) var(--when,0ms) backwards;
+  }
+  .arriving .header-inner {--rise:-5px}
+  .arriving .eyebrow {--when:30ms;--rise:6px}
+  .arriving .eyebrow::before {transform-origin:left;animation:draw-dash .65s var(--spring) 30ms backwards}
+  .arriving .hero h1 {--when:70ms;--rise:17px}
+  .arriving .hero .name-secondary {animation:unfold .5s var(--ease-out) .14s backwards;--rise:6px}
+  .arriving .hero .hero-role {--when:123ms}
+  .arriving .hero .bio {--when:165ms}
+  .arriving .hero .bio+.bio {--when:207ms}
+  .arriving .hero .hero-links {--when:244ms;--rise:8px}
+  .arriving .hero .profile-card {--when:114ms;--rise:14px}
+  @keyframes unfold {
+    from {opacity:0;translate:0 var(--rise,11px)}
+    58% {opacity:1;translate:0 -1.3px}
+    to {opacity:1;translate:0 0}
+  }
+  @keyframes draw-dash {from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  @supports (animation-timeline:view()) and (animation-range:cover) {
+    :is(.section-heading,.section-lead,.research-item,.paper,.activity,.subhead,.experience-item,
+      .education-item,.award,.contact>div,.featured .research-figure,.featured h3,.featured p) {
+      animation:passing linear both;
+      animation-timeline:view(block var(--reading-top,77px) 0px);
+      animation-range:cover;
+    }
+    @keyframes passing {
+      0% {opacity:.08;translate:0 8px}
+      9%,94% {opacity:1;translate:0 0}
+      100% {opacity:.09;translate:0 -4px}
+    }
+    :is(.research-item,.paper,.activity,.experience-item,.education-item,.award):focus-within {
+      animation-name:none;
+    }
+  }
+  .figure-dialog[open]:not(.exiting) :is(h3,.dialog-description) {
+    animation:unfold .35s var(--ease-out) 50ms backwards;--rise:6px;
+  }
+  .figure-dialog[open]:not(.exiting) .dialog-description {animation-delay:.11s}
+  ::view-transition {pointer-events:none}
+  ::view-transition-old(root) {animation:language-out .16s ease-in both}
+  ::view-transition-new(root) {animation:language-in .32s var(--ease-out) both}
+  @keyframes language-out {to{opacity:0;translate:0 -4px}}
+  @keyframes language-in {from{opacity:0;translate:0 5px}}
+}
+@media screen and (max-width:760px) {
+  html.has-nav {--reading-top:57px;-webkit-tap-highlight-color:transparent}
+  .has-nav :is(.edge-frame,.header,.drawer) {touch-action:pan-y pinch-zoom}
+  .drawer[open] {
+    transform:translate3d(calc((1 - var(--reveal,1)) * 101%),0,0);
+    box-shadow:22px 0 0 var(--paper);
+  }
+  .drawer[open]::backdrop {
+    background:rgb(17 39 30 / .26);backdrop-filter:blur(7px) saturate(.86);
+    -webkit-backdrop-filter:blur(7px) saturate(.86);
+    opacity:var(--reveal,1);
+  }
+  .drawer[open].leaving {transform:translate3d(101%,0,0)}
+  .drawer[open].leaving::backdrop {opacity:0}
+  .drawer[open].tracking,.drawer[open].tracking::backdrop {transition:none}
+  .swiping,.swiping * {-webkit-user-select:none;user-select:none}
+  .has-nav :is(button,.hero-links a,.research-links a,.paper-actions a,.lecture-tools a,.contact-links a,.navigation a,.profile-contact,.brand,.footer a) {
+    -webkit-tap-highlight-color:transparent;
+  }
+  .has-nav :is(button,a):active {color:#174834}
+  @media(prefers-reduced-motion:no-preference){
+    .arriving .hero .portrait {animation:unfold .52s var(--ease-out) .1s backwards}
+    .arriving .hero .profile-contact {animation:unfold .48s var(--ease-out) .15s backwards}
+    .drawer[open] {transition:transform .36s cubic-bezier(.18,.88,.32,1.14)}
+    .drawer[open]::backdrop {transition:opacity .31s var(--ease-out)}
+    .drawer[open].leaving {transition:transform .18s ease-in}
+    .drawer[open].leaving::backdrop {transition:opacity .18s ease-in}
+    @starting-style {
+      .drawer[open]:not(.tracking) {transform:translate3d(101%,0,0)}
+      .drawer[open]:not(.tracking)::backdrop {opacity:0}
+    }
+    .drawer[open].by-button .navigation a {
+      animation:index-in .33s var(--ease-out) calc(38ms + var(--item,0)*24ms) backwards;
+    }
+    @keyframes index-in {from {opacity:0;translate:13px 0} 70% {opacity:1;translate:-1px 0} to {translate:0 0}}
+    .has-nav :is(.hero-links a,.paper-actions a,.contact-links a,.profile-contact,.heading-link) {
+      transition:scale .3s var(--spring),color .15s ease;
+    }
+    .has-nav :is(.hero-links a,.paper-actions a,.contact-links a,.profile-contact,.heading-link):active {
+      scale:.96;transition-duration:.07s;
+    }
+  }
+}
+
 </style></head>
 <body id="top"><a class="skip" href="#main-content"><span  data-en="Skip to content" data-zh="跳至正文">Skip to content</span></a>
 <header class="header"><div class="wrap header-inner"><a class="brand" href="#top"><span  data-en="Yang-Yang Li" data-zh="李洋阳">Yang-Yang Li</span></a><nav class="navigation" aria-label="Main navigation" data-en-label="Main navigation" data-zh-label="主导航"><a href="#research"><span  data-en="Research" data-zh="研究方向">Research</span></a><a href="#publications"><span  data-en="Publications" data-zh="论文">Publications</span></a><a href="#talks"><span data-en="Talks" data-zh="报告">Talks</span></a><a href="#background"><span  data-en="Background" data-zh="学术经历">Background</span></a><a href="#activities"><span  data-en="Activities" data-zh="学术活动">Activities</span></a><a href="#contact"><span  data-en="Contact" data-zh="联系方式">Contact</span></a><button class="language" id="language-toggle" aria-label="Switch to Chinese" type="button" hidden>中文</button></nav>
 <button class="menu-open" hidden type="button" aria-label="Open contents" data-en-label="Open contents" data-zh-label="打开目录" aria-haspopup="dialog" aria-expanded="false" aria-controls="contents">
 <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 5.5h20M2 12h20M2 18.5h20"/></svg>
 </button>
-</div></header>
+</div>
+<svg class="header-pulse" width="128" height="24" viewBox="0 0 128 24" fill="none" aria-hidden="true" focusable="false">
+  <path d="M1 12H127" stroke="var(--paper)" stroke-width="2"/>
+  <path d="M1 12H32Q39 12 41 10C47 4 50 18 55 18S60 3 65 3S70 18 75 18S83 4 89 10Q91 12 98 12H127" stroke="currentColor" stroke-width="1.3"/>
+  <circle cx="65" cy="3" r="2.35" fill="var(--gold)"/>
+</svg>
+</header>
 <dialog id="contents" class="drawer" aria-labelledby="contents-title">
   <div class="drawer-top">
     <h2 id="contents-title" data-en="Contents" data-zh="目录">Contents</h2>
@@ -704,7 +818,7 @@ html.elastic {overscroll-behavior-y:none}
 const toggle=document.getElementById('language-toggle'); let language='en';
 const metadata={en:{title:'Yang-Yang Li | Condensed Matter Theory',description:'Yang-Yang Li is a Ph.D. student in physics at Stony Brook University, with research interests in tensor networks, fermionic symmetries, topological phases, and quantum many-body physics.'},zh:{title:'李洋阳 | 凝聚态理论',description:'李洋阳，纽约石溪大学物理学博士生，研究兴趣包括张量网络、费米子对称性、拓扑相和量子多体物理。'}};
 function setLanguage(value){language=value==='zh'?'zh':'en';document.documentElement.lang=language==='zh'?'zh-CN':'en';document.title=metadata[language].title;document.querySelectorAll('[data-en-label][data-zh-label]').forEach(el=>el.setAttribute('aria-label',el.dataset[language+'Label']));document.querySelectorAll('[data-en-alt][data-zh-alt]').forEach(el=>el.alt=el.dataset[language+'Alt']);document.getElementById('meta-description').content=metadata[language].description;document.querySelectorAll('[data-en][data-zh]').forEach(el=>{el.textContent=el.dataset[language]});toggle.textContent=language==='en'?'中文':'English';toggle.setAttribute('aria-label',language==='en'?'Switch to Chinese':'Switch to English');toggle.lang=language==='en'?'zh-CN':'en';document.querySelector('.name-secondary').lang=language==='zh'?'en':'zh-CN';}
-try{setLanguage(localStorage.getItem('yyli-language'))}catch{setLanguage('en')}toggle.hidden=false;toggle.addEventListener('click',()=>{setLanguage(language==='en'?'zh':'en');try{localStorage.setItem('yyli-language',language)}catch{}});
+try{setLanguage(localStorage.getItem('yyli-language'))}catch{setLanguage('en')}toggle.hidden=false;
 const figureDialog = document.getElementById('figure-dialog');
 const dialogImage = document.getElementById('dialog-image');
 const dialogTitle = document.getElementById('dialog-title');
@@ -778,18 +892,22 @@ function layout() {
 }
 compact.addEventListener('change', layout);
 layout();
-menu.addEventListener('click', () => {
+const chapterLinks = [...nav.querySelectorAll('a[href^="#"]')];
+chapterLinks.forEach((link, i) => link.style.setProperty('--item', i));
+function showContents(byButton) {
   stopEdgeMotion();
+  drawer.classList.toggle('by-button', byButton);
   menu.setAttribute('aria-expanded','true');
   drawer.showModal();
   drawer.scrollTop = 0;
-});
+}
+menu.addEventListener('click', () => showContents(true));
 function hideContents(after) {
   if (drawer.classList.contains('leaving')) return;
   const finish = () => {
     if (!drawer.open) return;
     drawer.close();
-    drawer.classList.remove('leaving');
+    drawer.classList.remove('leaving','by-button');
     menu.setAttribute('aria-expanded','false');
     if (after) after();
   };
@@ -804,15 +922,171 @@ drawer.addEventListener('click', e => {
   if (e.target === drawer && e.clientX < drawer.getBoundingClientRect().left) hideContents();
 });
 
+// Lock to a direction only after the user has clearly committed to a swipe.
+// Keep native vertical panning, zoom, selection and the OS back gesture.
+let swipe = null, skipClick = false;
+function finishSwipe(event) {
+  if (!swipe || (event?.pointerId != null && swipe.id !== event.pointerId)) return;
+  const s = swipe;
+  swipe = null;
+  if (!s.active) return;
+  const v = performance.now() - s.time < 85 ? s.velocity : 0;
+  const flick = Math.abs(v) > .42 && Math.abs(s.x - s.last) > 26;
+  const stayOpen = event?.type !== 'pointerup' ? s.open :
+    flick ? v > 0 : s.progress >= (s.open ? .69 : .31);
+  document.documentElement.classList.remove('swiping');
+  drawer.classList.remove('tracking');
+  drawer.style.removeProperty('--reveal');
+  if (!stayOpen && drawer.open) hideContents();
+}
+addEventListener('pointerdown', e => {
+  skipClick = false;
+  if (!e.isPrimary) { finishSwipe(); return; }
+  if (!compact.matches || e.button !== 0 || figureDialog.open || drawer.classList.contains('leaving') ||
+      e.clientX < 22 || e.clientX > innerWidth - 22 || window.visualViewport?.scale > 1.01 ||
+      e.target.closest('input,textarea,select,video,iframe,[contenteditable],pre') ||
+      (e.pointerType === 'mouse' && e.target.closest('a,button')) ||
+      window.getSelection()?.isCollapsed === false) return;
+  swipe = {id:e.pointerId, x:e.clientX, y:e.clientY, last:e.clientX, time:performance.now(),
+    velocity:0, active:false, open:drawer.open};
+}, {capture:true,passive:true});
+addEventListener('pointermove', e => {
+  const s = swipe;
+  if (!s || s.id !== e.pointerId) return;
+  const dx = s.x - e.clientX, dy = s.y - e.clientY;
+  if (!s.active) {
+    if (Math.max(Math.abs(dx),Math.abs(dy)) < 9) return;
+    if ((s.open ? -dx : dx) < Math.abs(dy)*1.35 || !dx) {swipe=null;return}
+    if (s.open !== drawer.open) {swipe=null;return}
+    s.active = skipClick = true;
+    document.documentElement.classList.add('swiping');
+    drawer.classList.add('tracking');
+    if (!s.open) showContents(false);
+    s.width = Math.max(1,drawer.offsetWidth);
+    if (drawer.hasPointerCapture?.(s.id) === false) drawer.setPointerCapture(s.id);
+  }
+  const now = performance.now();
+  s.velocity = .32*s.velocity + .68*(s.last-e.clientX)/Math.max(6,now-s.time);
+  s.last = e.clientX;
+  s.time = now;
+  s.progress = Math.max(0,Math.min(1,(s.open ? 1 : 0) + dx/s.width));
+  drawer.style.setProperty('--reveal',s.progress.toFixed(4));
+}, {capture:true,passive:true});
+for (const type of ['pointerup','pointercancel']) addEventListener(type,finishSwipe,true);
+for (const type of ['blur','pagehide']) addEventListener(type,finishSwipe);
+compact.addEventListener('change', () => finishSwipe());
+addEventListener('click', e => {
+  if (!skipClick || !e.detail) return;
+  skipClick = false;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+}, true);
+
+// The first paint stays useful with JS disabled, reduced motion or a deep link.
+const page = document.documentElement;
+function endArrival() {
+  page.classList.remove('arriving');
+}
+if (!reducedMotion.matches && (!location.hash || location.hash === '#top') && scrollY < 8) {
+  page.classList.add('arriving');
+  header.querySelector('.header-pulse').addEventListener('animationend',endArrival,{once:true});
+  setTimeout(endArrival,1050);
+}
+reducedMotion.addEventListener('change', endArrival);
+addEventListener('pagehide',endArrival);
+
+// Use layout coordinates so the reading animation can't move the anchor.
+function layoutTop(item) {
+  let top = 0;
+  for (let node = item; node; node = node.offsetParent) top += node.offsetTop;
+  return top;
+}
+function translatePage() {
+  stopEdgeMotion();
+  const y = scrollY;
+  const bar = header.getBoundingClientRect().bottom;
+  const reference = [...document.querySelectorAll('.hero,.section-heading,.section-lead,.featured,.research-item,.paper,.lecture:not([hidden]),.activity,.education-item,.experience-item,.award,.contact')]
+    .find(item => item.getBoundingClientRect().bottom > bar + 30);
+  const before = reference && layoutTop(reference);
+  // Don't let native scroll anchoring compensate for the same reflow twice.
+  surface.style.overflowAnchor = 'none';
+  setLanguage(language === 'en' ? 'zh' : 'en');
+  try {localStorage.setItem('yyli-language',language)} catch {}
+  const top = reference && y > 1 ? y + layoutTop(reference) - before : y;
+  window.scrollTo({top,behavior:'instant'});
+  requestAnimationFrame(() => surface.style.removeProperty('overflow-anchor'));
+  scheduleNavigation();
+}
+toggle.addEventListener('click', () => {
+  endArrival();
+  if (reducedMotion.matches) translatePage();
+  else if (document.startViewTransition) document.startViewTransition(translatePage);
+  else {
+    translatePage();
+    surface.animate?.([{opacity:.5},{opacity:1}],{duration:230,easing:'ease-out'});
+  }
+});
+
+// A small marker glides between the desktop section labels. Read geometry
+// only on a change of label, font size or layout, never for each scroll pixel.
+let marker = null;
+function markChapter(link) {
+  const visible = link && !compact.matches;
+  if (visible) {
+    const rect = link.getBoundingClientRect();
+    header.style.setProperty('--mark-x',rect.left+'px');
+    header.style.setProperty('--mark-width',rect.width/48);
+  }
+  header.style.setProperty('--mark-on',visible ? 1 : 0);
+}
+const navSize = new ResizeObserver(() => markChapter(marker));
+navSize.observe(nav);
+navSize.observe(header);
+
+let passage = [];
+function clearPassage() {
+  for (const animation of passage) animation.cancel();
+  passage = [];
+}
+function fadeAcross(destination, delta, glide) {
+  if (!surface.animate || Math.abs(delta)<100) return;
+  endArrival();
+  clearPassage();
+  const direction = Math.sign(delta);
+  const far = Math.abs(delta) > innerHeight*.68;
+  const low = far ? .29 : .64;
+  passage.push(surface.animate([
+    {opacity:1},{opacity:low,offset:.33},{opacity:low+.03,offset:.49},{opacity:1}
+  ],{duration:glide+35,easing:'ease-in-out'}));
+  let targets;
+  if (destination.id === 'top' || destination.id === 'main-content') {
+    targets = surface.querySelectorAll('.hero .eyebrow,.hero h1,.hero .hero-role,.hero .bio,.hero-links');
+  } else if (destination.id === 'contact') {
+    targets = destination.children;
+  } else {
+    targets = destination.querySelectorAll('.section-heading,.section-lead,.project-label,.paper h3,.activity h3,.subhead,.lecture-tools');
+  }
+  Array.from(targets).slice(0,4).forEach((node,i) => {
+    passage.push(node.animate([
+      {opacity:.28,translate:'0 '+(direction*(i ? 10 : 14))+'px'},
+      {opacity:1,translate:'0 '+(-direction*1.4)+'px',offset:.68},
+      {opacity:1,translate:'0 0'}
+    ],{duration:345,delay:glide*.48+i*38,easing:'cubic-bezier(.23,.68,.34,1)',fill:'backwards'}));
+  });
+}
+reducedMotion.addEventListener('change',clearPassage);
+
 // Scroll the document itself. At either boundary only the excess distance
 // moves the content layer, keeping the header still and the scroll range intact.
-let jumpFrame = 0;
-function interruptJump() {
+let jumpFrame = 0, jumpSection = '';
+function interruptJump(completed = false) {
+  if (completed !== true) clearPassage();
   if (!jumpFrame) return;
   cancelAnimationFrame(jumpFrame);
   jumpFrame = 0;
   surface.style.transform = '';
   surface.classList.remove('navigating');
+  scheduleNavigation();
 }
 for (const type of ['wheel','touchstart','pointerdown','keydown','popstate','hashchange','pagehide']) {
   addEventListener(type, interruptJump, {capture:true,passive:true});
@@ -834,7 +1108,7 @@ function jumpTo(destination, {center=false, animate=true} = {}) {
   const delta = end - start;
   const distance = Math.abs(delta);
   const finish = () => {
-    interruptJump();
+    interruptJump(true);
     window.scrollTo({top:end,behavior:'instant'});
     const focus = destination.id === 'top' ? header.querySelector('.brand') : destination;
     if (focus.tabIndex < 0 && !focus.hasAttribute('tabindex')) focus.setAttribute('tabindex','-1');
@@ -846,6 +1120,8 @@ function jumpTo(destination, {center=false, animate=true} = {}) {
   const glide = Math.min(460, 210 + Math.sqrt(distance) * 3.7);
   const settle = 175;
   const began = performance.now();
+  jumpSection = destination.closest('main>section')?.id || '';
+  fadeAcross(destination, delta, glide);
   surface.classList.add('navigating');
   function frame(now) {
     const time = Math.max(0, now - began);
@@ -982,7 +1258,39 @@ addEventListener('hashchange', followLectureLink);
 followLectureLink();
 
 
-const links=[...document.querySelectorAll('.navigation a[href^="#"]')];const sections=[...document.querySelectorAll('main>section[id]')];let pending=false;const updateNavigation=()=>{pending=false;const threshold=compact.matches ? 109 : Math.min(180,innerHeight*.3);let active='';sections.forEach(section=>{if(section.getBoundingClientRect().top<=threshold)active=section.id});if(Math.ceil(scrollY+innerHeight)>=document.documentElement.scrollHeight-1)active=location.hash==='#activities'?'activities':'contact';links.forEach(link=>{if(link.hash==='#'+active)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current')})};const scheduleNavigation=()=>{if(!pending){pending=true;requestAnimationFrame(updateNavigation)}};addEventListener('scroll',scheduleNavigation,{passive:true});addEventListener('resize',scheduleNavigation);addEventListener('hashchange',scheduleNavigation);toggle.addEventListener('click',scheduleNavigation);updateNavigation();
+const sections = [...document.querySelectorAll('main>section[id]')];
+let pending = false;
+function updateNavigation() {
+  pending = false;
+  const threshold = compact.matches ? 109 : Math.min(180,innerHeight*.3);
+  let active = jumpSection;
+  if (!jumpFrame) {
+    active = '';
+    for (const section of sections) {
+      if (section.getBoundingClientRect().top <= threshold) active = section.id;
+    }
+    if (Math.ceil(scrollY+innerHeight) >= document.documentElement.scrollHeight-1) {
+      active = location.hash === '#activities' ? 'activities' : 'contact';
+    }
+  }
+  const next = chapterLinks.find(link => link.hash === '#'+active) || null;
+  if (next === marker) return;
+  marker?.removeAttribute('aria-current');
+  next?.setAttribute('aria-current','location');
+  marker = next;
+  markChapter(marker);
+}
+function scheduleNavigation() {
+  if (!pending) {
+    pending = true;
+    requestAnimationFrame(updateNavigation);
+  }
+}
+addEventListener('scroll',scheduleNavigation,{passive:true});
+addEventListener('resize',scheduleNavigation);
+addEventListener('hashchange',scheduleNavigation);
+updateNavigation();
+
 // Keep touch scrolling and high-resolution trackpad gestures native.
 if (CSS.supports('overflow: clip') && CSS.supports('overscroll-behavior-y: none')) {
   const root = document.documentElement;

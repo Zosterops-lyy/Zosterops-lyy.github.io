@@ -184,7 +184,10 @@ a{transition:color .17s ease,text-decoration-color .17s ease,border-color .17s e
   .figure-button:hover .zoom-mark{opacity:1;transform:scale(1)}
   .dialog-close:hover{background-color:#e4ece2;transform:scale(1.07)}
   .paper-actions a:hover::after{transform:translate(1px,-1px);color:var(--accent)}
-  :is(.hero-links a,.lecture-toggle,.research-links a,.lecture-tools a,.paper-toggle):hover{transform:translateY(-1.5px)}
+  :is(.lecture-toggle,.research-links a,.lecture-tools a,.paper-toggle):hover{transform:translateY(-1.5px)}
+  @media (min-width:761px) {
+    .hero-links a:hover{transform:translateY(-1.5px)}
+  }
 }
 :is(h3,h4,.paper-year){transition:color .22s ease}
 /* Reuse the hover frame on a confirmed tap. It never owns the hit target. */
@@ -305,7 +308,7 @@ html.elastic {overscroll-behavior-y:none}
 }
 
 /* Native dialog and the existing section links share one navigation tree. */
-.drawer:not([open]),.short-label {display:none}
+.drawer:not([open]),.short-label,.profile-icon {display:none}
 .edge-content.navigating {pointer-events:none;overflow-anchor:none}
 :where(main,article,section,.experience)[tabindex="-1"]:focus {outline:none}
 @media screen and (min-width:761px) and (max-width:830px) {
@@ -318,7 +321,14 @@ html.elastic {overscroll-behavior-y:none}
   .has-nav .header-inner {display:flex;min-height:56px;align-items:center;gap:8px;padding:0}
   .has-nav .brand {margin-right:auto;display:flex;align-items:center;min-height:48px;font-size:20px}
   .has-nav .language {position:static;display:block;min-height:48px;min-width:48px;font-size:14px;margin:0;padding:0 4px;border:none}
-  .menu-open,.menu-close {width:48px;height:48px;display:grid;place-items:center;cursor:pointer;background:transparent;border:0;color:var(--accent);padding:0;margin-right:-10px;transition:transform .22s var(--spring)}
+  .menu-open,.menu-close {width:48px;height:48px;display:grid;place-items:center;cursor:pointer;background:transparent;border:0;color:var(--accent);padding:0;margin-right:-6px}
+  :is(.menu-open,.menu-close) svg {
+    box-sizing:border-box;width:36px;height:36px;padding:7px;stroke-linecap:round;
+    border:1px solid #315e504d;border-radius:9px;background-color:#315e5005;
+  }
+  :is(.menu-open,.menu-close):active svg,.drawer.leaving .menu-close svg {
+    background-color:#15674924;border-color:#315e5099;
+  }
   html:has(.drawer[open]) {overflow:hidden}
   .drawer {
     position:fixed;inset:0 0 0 auto;margin:0;height:100%;height:100dvh;max-height:100dvh;
@@ -363,15 +373,25 @@ html.elastic {overscroll-behavior-y:none}
   html[lang="zh-CN"] .hero h1 {font-size:clamp(32px,9vw,42px);letter-spacing:.1em}
   html[lang] .hero .name-secondary {display:block;margin:5px 0 0;font-size:18px;line-height:1.35}
   html[lang] .hero .hero-role {grid-area:3/1/4/3;margin:16px 0 0;font-size:14px;line-height:1.55;letter-spacing:0;text-wrap:balance}
-  .hero .profile-contact {grid-area:4/1/5/3;display:inline-flex;align-items:center;justify-self:start;margin:0 0 9px;min-height:44px;font-size:14px}
+  .hero .profile-contact {grid-area:4/1/5/3;display:inline-flex;align-items:center;justify-self:start;margin:0;min-height:44px;font-size:14px}
   .hero .profile-contact::before {content:"";width:16px;height:11px;border:1.3px solid currentColor;margin-right:8px;border-radius:1px;background:linear-gradient(33deg,transparent 45%,currentColor 47% 55%,transparent 57%) left top/50% 55% no-repeat,linear-gradient(-33deg,transparent 45%,currentColor 47% 55%,transparent 57%) right top/50% 55% no-repeat}
   .hero .bio,.hero-links {grid-column:1/-1}
   html[lang] .hero .bio {font-size:16px;line-height:1.72}
   html[lang] .hero .bio+.bio {margin-top:12px}
-  html[lang] .hero .hero-links {display:flex;justify-content:space-between;gap:0 8px;flex-wrap:wrap;font-size:14px;margin:15px 0 0}
+  html[lang] .hero .hero-links {
+    grid-row:5;display:flex;justify-content:space-between;gap:0 6px;flex-wrap:wrap;
+    font-size:14px;margin:0 0 18px;border-bottom:1px solid var(--line);
+  }
   .hero-links a,.research-links a,.lecture-tools a,.contact-links a,.contact-right>a,.footer a,.heading-link {display:inline-flex;min-height:48px;align-items:center;border:0;padding:0;line-height:1.45}
-  .hero-links a,.research-links a,.lecture-tools a {text-decoration:underline;text-decoration-color:#bbcbbd;text-underline-offset:5px}
-  .hero-links a {min-width:46px}
+  .research-links a,.lecture-tools a {text-decoration:underline;text-decoration-color:#bbcbbd;text-underline-offset:5px}
+  .hero .hero-links a {min-width:44px;gap:5px;justify-content:center;white-space:nowrap;text-decoration:none}
+  .hero-links .short-label {border-bottom:1px solid #bbcbbd}
+  .hero .profile-icon {
+    display:block;width:17px;height:17px;flex:none;fill:none;stroke:currentColor;
+    stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;
+  }
+  .hero .hero-links a:focus-visible .short-label {border-color:currentColor}
+  .section-heading .heading-link {text-decoration:underline #bbcbbd;text-underline-offset:4px}
   .section {padding:31px 0}
   .section-heading {gap:10px;margin:0 0 18px;align-items:baseline;flex-wrap:wrap}
   html[lang] .section-heading h2 {font-size:clamp(24px,6.9vw,29px);line-height:1.22;text-wrap:balance;letter-spacing:-.014em}
@@ -444,6 +464,8 @@ html.elastic {overscroll-behavior-y:none}
 }
 @media screen and (max-width:359px) {
   html[lang] .hero .hero-links,.paper .paper-actions {font-size:12.5px}
+  .hero .profile-icon {width:15px;height:15px}
+  .hero .hero-links a {gap:3px}
   .paper .paper-actions {column-gap:9px}
   .paper {column-gap:10px}
   .drawer {padding-inline:20px}
@@ -462,12 +484,20 @@ html.elastic {overscroll-behavior-y:none}
 html.arriving {overflow-anchor:none}
 .drawer[autofocus]:focus {outline:none}
 .tap-ink {
-  position:fixed;inset:0 auto auto 0;z-index:12;pointer-events:none;border-radius:50%;
-  opacity:.28;transform:scale(.84);will-change:translate;
-  width:196px;height:196px;margin:-98px 0 0 -98px;padding:0;border:0;contain:strict;
-  background:radial-gradient(circle closest-side,
-    #135d460e 0%,#12694d20 30%,#0a664936 50%,#0d654b20 63%,#206a4f0b 80%,transparent 100%);
+  --radius:83px;--start-radius:.46;
+  position:fixed;inset:calc(-1 * var(--radius)) auto auto calc(-1 * var(--radius));
+  z-index:12;pointer-events:none;border-radius:50%;transform:scale(.84);will-change:translate;
+  width:calc(2 * var(--radius));height:calc(2 * var(--radius));margin:0;padding:0;border:0;
+  contain:strict;background:transparent;
 }
+.tap-ink.mouse-ink {--radius:54px;--start-radius:.16;transform:none}
+/* Only the wash is faint while the finger moves. The rim has its own contrast. */
+.ink-wash {
+  position:absolute;inset:0;border-radius:inherit;opacity:.28;pointer-events:none;
+  background:radial-gradient(circle closest-side,
+    #135d4621 0%,#11674b2a 25%,#0a664933 44%,#0d654b21 63%,#206a4f0b 80%,transparent 100%);
+}
+.tap-ink:is(.charging,.released) .ink-wash {opacity:1}
 .tap-ink::backdrop {pointer-events:none;background:none}
 .tap-ink.on-page {position:absolute}
 .tap-ink[hidden] {display:none!important}
@@ -477,20 +507,33 @@ html.arriving {overflow-anchor:none}
     box-shadow:inset 0 0 0 1.6px #16634d,inset 0 0 8px #216b554a;
     opacity:0;
   }
-  .tap-ink,.tap-ink::before {transition:opacity .18s ease,transform .22s ease}
-  /* A tap finishes the same wave that began at first contact. */
-  .tap-ink:not(.tap-only)::after {animation:contact-ring .35s cubic-bezier(.15,.56,.32,1) both}
-  @keyframes contact-ring {
-    from {transform:scale(.33);opacity:.72}
-    50% {opacity:.32}
+  .tap-ink,.tap-ink::before {transition:transform .22s ease,opacity .18s ease}
+  .ink-wash {transition:opacity .18s ease}
+  .charging .ink-wash {transition-duration:.4s}
+  .released .ink-wash {transition-duration:.075s}
+  .dispersing .ink-wash {transition-duration:.46s}
+  .mouse-ink .ink-wash {animation:click-wash .48s ease-out both}
+  @keyframes click-wash {
+    from {transform:scale(.32);opacity:.85}
     to {transform:scale(1);opacity:0}
   }
-  .tap-ink.charging {opacity:1;transform:scale(.76);transition-duration:.4s}
+  /* A tap finishes the same wave that began at first contact. */
+  .tap-ink:not(.tap-only)::after {
+    box-shadow:inset 0 0 0 2.25px #116649,inset 0 0 9px #216b5540;
+    animation:contact-ring .48s cubic-bezier(.21,.56,.34,1) both;
+  }
+  @keyframes contact-ring {
+    from {transform:scale(var(--start-radius));opacity:.82}
+    24% {opacity:.64}
+    60% {opacity:.31}
+    to {transform:scale(1);opacity:0}
+  }
+  .tap-ink.charging {transform:scale(.76);transition-duration:.4s}
   .tap-ink.charging::before {transform:scale(.56);opacity:.48;transition-duration:.4s}
   /* Release the current ring from its actual radius. The location is
      independent of scale, so the spreading wave can keep following a pan. */
   .tap-ink.dispersing {
-    transition:opacity .46s ease-in-out,transform .3s ease-out;
+    transition:transform .3s ease-out;
     animation:disperse .56s ease-out;
   }
   .tap-ink.dispersing::before {
@@ -578,7 +621,7 @@ html.arriving {overflow-anchor:none}
   .ready .paper-panel[inert]>div,.has-nav .topic-panel[inert]>div {
     transform:translateY(-14px) scale(.986);opacity:0;transition:opacity .14s,transform .22s ease-in;
   }
-  @media (hover:hover) and (pointer:fine) {
+  @media (hover:hover) and (pointer:fine) and (min-width:761px) {
     :is(.navigation a,.hero-links a,.research-links a,.heading-link,.contact-links a,.paper-actions a,.footer a,.lecture-tools a) {
       background-image:linear-gradient(currentColor,currentColor);
       background-repeat:no-repeat;background-position:right bottom;background-size:0 1.5px;
@@ -623,14 +666,6 @@ html.arriving {overflow-anchor:none}
     }
     .drawer[open].by-button .navigation a {
       animation:index-in .33s var(--ease-out) calc(38ms + var(--item,0)*24ms) backwards;
-    }
-    .drawer[open].by-button[autofocus] .menu-close {
-      border-radius:50%;animation:answer-tap .52s ease-out both;
-    }
-    @keyframes answer-tap {
-      from {background-color:#1567494d;rotate:-70deg;scale:.76}
-      45% {background-color:#15674930;rotate:5deg;scale:1.06}
-      to {background-color:transparent;rotate:0deg;scale:1}
     }
     @keyframes index-in {from {opacity:0;translate:13px 0} 70% {opacity:1;translate:-1px 0} to {translate:0 0}}
   }
@@ -789,7 +824,24 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <section class="hero" id="home" aria-labelledby="name"><div><p class="eyebrow"><span  data-en="Condensed matter theory" data-zh="凝聚态理论">Condensed matter theory</span></p><h1 id="name"><span class="name-primary" data-en="Yang-Yang Li" data-zh="李洋阳">Yang-Yang Li</span><span class="name-secondary" lang="zh-CN" data-en="李洋阳" data-zh="Yang-Yang Li">李洋阳</span></h1><p class="hero-role" data-en="Ph.D. Student in Physics · Stony Brook University" data-zh="物理学博士生 · 纽约石溪大学">Ph.D. Student in Physics · Stony Brook University</p>
 <p class="bio" data-en="I am a Ph.D. student in physics at Stony Brook University, where I work with Tzu-Chieh Wei. I received my B.S. in Physics from the University of Science and Technology of China in 2025." data-zh="我现为纽约石溪大学物理学博士生，师从魏子杰。2025 年毕业于中国科学技术大学，获物理学学士学位。">I am a Ph.D. student in physics at Stony Brook University, where I work with Tzu-Chieh Wei. I received my B.S. in Physics from the University of Science and Technology of China in 2025.</p>
 <p class="bio" data-en="I study quantum many-body systems using tensor networks, symmetry, and exact diagonalization. My current work focuses on spectral gaps in two-dimensional AKLT models and critical behavior of the three-state Potts model on the fuzzy sphere. I am also interested in symmetric mass generation, topological phases, conformal field theory, and Hopf algebras." data-zh="我主要运用张量网络、对称性分析和精确对角化研究量子多体体系。目前的工作集中在二维 AKLT 模型的谱隙和模糊球上三态 Potts 模型的临界行为。我也对对称质量生成、拓扑相、共形场论和 Hopf 代数感兴趣。">I study quantum many-body systems using tensor networks, symmetry, and exact diagonalization. My current work focuses on spectral gaps in two-dimensional AKLT models and critical behavior of the three-state Potts model on the fuzzy sphere. I am also interested in symmetric mass generation, topological phases, conformal field theory, and Hopf algebras.</p>
-<div class="hero-links"><a href="https://zosterops-lyy.github.io/assets/Yang-Yang_Li_CV.pdf"><span class="wide-label" data-en="Curriculum vitae ↗" data-zh="学术简历 ↗">Curriculum vitae ↗</span><span class="short-label" data-en="CV ↗" data-zh="简历 ↗">CV ↗</span></a><a href="https://scholar.google.com/citations?hl=en&amp;user=APMFh_gAAAAJ"><span class="wide-label">Google Scholar ↗</span><span class="short-label">Scholar ↗</span></a><a href="https://orcid.org/0009-0004-2182-7768">ORCID ↗</a><a href="https://github.com/Zosterops-lyy">GitHub ↗</a></div></div>
+<div class="hero-links">
+  <a href="https://zosterops-lyy.github.io/assets/Yang-Yang_Li_CV.pdf">
+    <svg class="profile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.5h9l5 5v14H5zM14 2.5V8h5M8.5 12h7m-7 4h5"/></svg>
+    <span class="wide-label" data-en="Curriculum vitae ↗" data-zh="学术简历 ↗">Curriculum vitae ↗</span><span class="short-label" data-en="CV" data-zh="简历">CV</span>
+  </a>
+  <a href="https://scholar.google.com/citations?hl=en&amp;user=APMFh_gAAAAJ">
+    <svg class="profile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m1 9 11-5 11 5-11 5zM5 11v5q7 5 14 0v-5m3-1v7"/></svg>
+    <span class="wide-label">Google Scholar ↗</span><span class="short-label">Scholar</span>
+  </a>
+  <a href="https://orcid.org/0009-0004-2182-7768">
+    <svg class="profile-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.4"/><path d="M7.5 7h.01m0 3v6.5M11 8h2.5a4.25 4.25 0 0 1 0 8.5H11z"/></svg>
+    <span class="wide-label">ORCID ↗</span><span class="short-label">ORCID</span>
+  </a>
+  <a href="https://github.com/Zosterops-lyy">
+    <svg class="profile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21.5V19c-4.8 1.5-4-2.3-6.5-3M15 21.5V19c0-1.5-.3-2.3-1-3 4.5-.5 7-2.6 7-6.4 0-1.8-.7-3.1-1.7-4.1.3-1 .3-2.4-.2-3.6-1.6 0-3.6 1.2-4.2 1.7a15 15 0 0 0-5.8 0C8.5 3.1 6.5 1.9 5 1.9c-.6 1.2-.6 2.6-.3 3.6C3.6 6.5 3 7.8 3 9.6c0 3.8 2.5 5.9 7 6.4-.7.7-1 1.5-1 3"/></svg>
+    <span class="wide-label">GitHub ↗</span><span class="short-label">GitHub</span>
+  </a>
+</div></div>
 <aside class="profile-card"><div class="portrait-row"><img class="portrait" src="data:image/jpeg;base64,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" width="86" height="86" alt="Yang-Yang Li"><div class="profile-wordmark"><strong class="university-name" data-en="Stony Brook" data-zh="纽约石溪大学">Stony Brook</strong><span class="university-kind" data-en="University" data-zh="">University</span></div></div><div><p class="institution"><span  data-en="Department of Physics and Astronomy" data-zh="物理与天文学系">Department of Physics and Astronomy</span></p><p><span  data-en="Stony Brook, New York" data-zh="美国纽约州石溪">Stony Brook, New York</span></p><a class="profile-contact" href="mailto:yang-yang.li@stonybrook.edu">yang-yang.li@stonybrook.edu</a><div class="profile-note"><img class="profile-seal sbu" src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyBpZD0iTGF5ZXJfMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2ZXJzaW9uPSIxLjEiIHZpZXdCb3g9IjAgMCAyOCAzMyI+CiAgPCEtLSBHZW5lcmF0b3I6IEFkb2JlIElsbHVzdHJhdG9yIDMwLjAuMCwgU1ZHIEV4cG9ydCBQbHVnLUluIC4gU1ZHIFZlcnNpb246IDIuMS4xIEJ1aWxkIDEyMykgIC0tPgogIDxwYXRoIGQ9Ik0yNy43MiwzLjYxQzIwLjA3LTEuMDcsOC4wMi0uNzguMjgsMy42MXYxMi4yNGMtLjA5LDYuNTksNC4xNSwxMi43Myw5Ljg5LDE1LjU3LDEuMjcuNjIsMi40MywxLjA2LDMuODIsMS4zOCwxLjM5LS4zMywyLjU2LS43NiwzLjgyLTEuMzgsNS43NC0yLjg0LDkuOTktOC45Nyw5Ljg5LTE1LjU3VjMuNjFoMFoiIGZpbGw9IiNmZmYiLz4KICA8cGF0aCBkPSJNMjMuMjgsMjcuMjJMMTcuNTEuMzhjLS4yNC0uMDMtLjQ5LS4wNC0uNzMtLjA2bDQuODUsMjguNTRjLjU4LS41MSwxLjE0LTEuMDYsMS42NS0xLjY0aDBaIiBmaWxsPSIjOTAwIi8+CiAgPHBhdGggZD0iTTI3LjY5LDE2LjgyTDIxLjAyLjk2Yy0uMjYtLjA2LS41MS0uMTEtLjc3LS4xNmw3LjA2LDE4LjcyYy4yLS44OS4zMy0xLjc5LjM3LTIuNzFoMFoiIGZpbGw9IiM5MDAiLz4KICA8cGF0aCBkPSJNMTcuODIsMzEuNDFjLjQzLS4yMi44Ni0uNDUsMS4yOC0uNzFMMTUuNzkuMjRjLS4yNi0uMDEtLjUyLS4wMS0uNzktLjAybDIsMzEuNTZjLjI3LS4xMi41My0uMjQuODEtLjM3aDBaIiBmaWxsPSIjOTAwIi8+CiAgPHBhdGggZD0iTTI2LjI1LDIyLjY0TDE5LjIzLjYxYy0uMjQtLjA0LS40OS0uMDctLjc0LS4xMWw2LjY2LDI0LjIxYy40MS0uNjYuNzktMS4zNSwxLjEtMi4wN2gwWiIgZmlsbD0iIzkwMCIvPgogIDxwYXRoIGQ9Ik0yNy43MiwzLjZjLTEuNjktMS4wMy0zLjYtMS44LTUuNjEtMi4zNmw1LjYxLDExLjc2VjMuNloiIGZpbGw9IiM5MDAiLz4KICA8cGF0aCBkPSJNLjI4LDMuNnYxMi4yNGMtLjA5LDYuNTksNC4xNSwxMi43Myw5Ljg5LDE1LjU3LDEuMjcuNjIsMi40NCwxLjA2LDMuODIsMS4zOFYuMjFDOS4wNy4yNSw0LjE0LDEuNDEuMjgsMy42Wk04Ljc2LDE0Ljc5bC43NywyLjM2LTItMS40Ni0yLDEuNDYuNzctMi4zNi0xLjk5LTEuNDVoMi40NmwuNzctMi4zNC43NywyLjM0aDIuNDZsLTEuOTksMS40NWgwWiIgZmlsbD0iIzkwMCIvPgo8L3N2Zz4=" alt="Stony Brook University" loading="lazy"><p><span  data-en="Research interests" data-zh="研究兴趣">Research interests</span></p><p><span  data-en="Tensor networks &amp; quantum many-body physics" data-zh="张量网络与量子多体物理">Tensor networks &amp; quantum many-body physics</span></p></div></div></aside></section>
 <section class="section" id="research"><div class="section-heading"><span class="section-number">01</span><h2  data-en="Research" data-zh="研究方向">Research</h2></div>
 <p class="section-lead" data-en="My research concerns how local structure, symmetry, and geometry constrain the spectra and phases of quantum many-body systems. I approach these questions through analytical models and numerical calculations." data-zh="我关注量子多体体系的局域结构、对称性与几何如何约束能谱和物相，并结合解析方法与数值计算研究这些问题。">My research concerns how local structure, symmetry, and geometry constrain the spectra and phases of quantum many-body systems. I approach these questions through analytical models and numerical calculations.</p>
@@ -1014,6 +1066,7 @@ const resources = drawer.querySelector('.drawer-resources');
 const surface = document.querySelector('.edge-content');
 let stopEdgeMotion = () => {};
 resources.append(document.querySelector('.hero-links a').cloneNode(true), document.querySelector('.profile-contact').cloneNode(true));
+resources.querySelector('.profile-icon').remove();
 resources.querySelector('.short-label').remove();
 resources.querySelector('.wide-label').classList.remove('wide-label');
 
@@ -1072,6 +1125,16 @@ compact.addEventListener('change', layout);
 layout();
 const chapterLinks = [...nav.querySelectorAll('a[href^="#"]')];
 chapterLinks.forEach((link, i) => link.style.setProperty('--item', i));
+// Continue the same feedback on the button that remains after the panel moves.
+function answerMenu(button) {
+  if (reducedMotion.matches) return;
+  button.querySelector('svg').animate([
+    {transform:'scale(.86)',backgroundColor:'#1567492b',borderColor:'#315e50a8'},
+    {transform:'scale(1.08)',backgroundColor:'#1567491c',offset:.46},
+    {transform:'scale(.985)',offset:.76},
+    {transform:'scale(1)'}
+  ],{duration:420,easing:'ease-out'});
+}
 function showContents(byButton, keyboard = false) {
   stopEdgeMotion();
   drawer.classList.toggle('by-button', byButton);
@@ -1081,6 +1144,7 @@ function showContents(byButton, keyboard = false) {
   menu.setAttribute('aria-expanded','true');
   drawer.showModal();
   raiseInk();
+  if (byButton && !keyboard) answerMenu(closeMenu);
   if (!keyboard && document.activeElement !== drawer) drawer.focus({preventScroll:true});
   drawer.scrollTop = 0;
 }
@@ -1099,7 +1163,7 @@ function hideContents(after) {
   if (exit) exit.finished.then(finish,finish);
   else finish();
 }
-closeMenu.addEventListener('click', () => hideContents());
+closeMenu.addEventListener('click', e => hideContents(e.detail ? () => answerMenu(menu) : null));
 drawer.addEventListener('cancel', e => {e.preventDefault();hideContents()});
 drawer.addEventListener('click', e => {
   if (e.target === drawer && e.clientX < drawer.getBoundingClientRect().left) hideContents();
@@ -1287,6 +1351,7 @@ function clearInk() {
   clearTimeout(tap.timer);
   tap.press?.cancel();
   tap.bounce?.cancel();
+  tap.accent?.cancel();
   tap.card?.classList.remove('tap-highlight');
   tap.wave?.cancel();
   tap.dot.remove();
@@ -1299,16 +1364,53 @@ function chargeInk(tap) {
   tap.press = tap.control?.animate([{}, {color:'#073f30',scale:'.925'}],timing);
   tap.bounce = tap.card?.animate([{scale:'1'},{scale:'.978'}],timing);
 }
+function inkSpot() {
+  const dot = document.createElement('span');
+  dot.className = 'tap-ink';
+  dot.setAttribute('aria-hidden','true');
+  const wash = document.createElement('span');
+  wash.className = 'ink-wash';
+  dot.append(wash);
+  return dot;
+}
+// Only confirmed taps accent the type or icon. Panning never moves the text.
+function accentTap(target) {
+  const part = target.closest?.('.hero-links a,.school-logo,.hero h1,.eyebrow,.hero-role,.section-heading h2,.section-number,.subhead,.contact h2,.drawer-top h2');
+  if (!part) return;
+  if (!compact.matches && part.matches('a')) return;
+  const node = part.matches('a') ? part.querySelector('.profile-icon') : part;
+  if (!node) return;
+  const small = node.matches('.profile-icon,.school-logo,.section-number');
+  return node.animate([
+    {transform:'none'},
+    {transform:small ? 'scale(.89)' : 'scale(.986)',color:'#124f3d',offset:.14},
+    {transform:small ? 'translateY(-2px) scale(1.13)' : 'translateY(-1px) scale(1.016)',color:'#124f3d',offset:.46},
+    {transform:'scale(.996)',offset:.78},{transform:'none'}
+  ],{duration:420,easing:'ease-out'});
+}
+// Desktop clicks get a single stationary wave. A drag, a keyboard
+// activation and a touch-generated click should not start another one.
+function mouseRipple(e) {
+  if (compact.matches || reducedMotion.matches || e.button !== 0 || !e.detail ||
+      (e.pointerType && e.pointerType !== 'mouse') || e.sourceCapabilities?.firesTouchEvents) return;
+  clearInk();
+  const dot = inkSpot();
+  dot.classList.add('mouse-ink');
+  dot.style.translate = e.clientX+'px '+e.clientY+'px';
+  const modal = e.target.closest?.('dialog[open]');
+  (modal && !dot.showPopover ? modal : document.body).append(dot);
+  const tap = touchMark = {dot,down:false,accent:accentTap(e.target)};
+  if (modal) raiseInk();
+  tap.timer = setTimeout(() => { if (touchMark === tap) clearInk(); },520);
+}
 function touchFeedback(e,point) {
   clearInk();
   if (!point || (e.pointerId != null && (!e.isPrimary || e.button !== 0 ||
       (!compact.matches && e.pointerType === 'mouse')))) return;
   const control = e.target.closest?.('a,button:not(:disabled),summary,[role="button"]');
   const modal = e.target.closest?.('dialog[open]');
-  const dot = document.createElement('span');
+  const dot = inkSpot();
   if (!dot.animate) return;
-  dot.className = 'tap-ink';
-  dot.setAttribute('aria-hidden','true');
   const x = point.clientX, y = point.clientY;
   // The frame clips the halo at document edges without extending the page.
   // Fixed controls and dialogs already live in viewport coordinates.
@@ -1321,7 +1423,7 @@ function touchFeedback(e,point) {
   let card = e.target.closest?.('.paper,.research-item,.featured,.experience-item,.education-item,.award,.activity,'+
     (compact.matches ? '.portrait' : '.profile-card'));
   if (card?.querySelector('.lecture:not([hidden])')) card = null;
-  const tap = touchMark = {id:e.pointerId,x,y,control,card,dot,frameTop,down:true,start:e.timeStamp};
+  const tap = touchMark = {id:e.pointerId,x,y,origin:e.target,control,card,dot,frameTop,down:true,start:e.timeStamp};
   positionInk(tap,point);
   if (modal) raiseInk();
   tap.timer = setTimeout(() => chargeInk(tap),holdDelay);
@@ -1364,6 +1466,7 @@ function liftInk(e,point,cancelled=false) {
   tap.down = false;
   tap.dot.hidden = false;
   const minimal = reducedMotion.matches;
+  if (!minimal) tap.accent = accentTap(tap.origin);
   const charge = limitUnit((e.timeStamp-tap.start-holdDelay)/chargeTime);
   const {transform:size,opacity} = getComputedStyle(tap.dot);
   const crest = charge && tap.dot.classList.contains('charging') ?
@@ -1405,6 +1508,7 @@ function liftInk(e,point,cancelled=false) {
 // Native panning cancels Pointer Events. Track the original touch stream
 // through touchend instead, without taking any scrolling away from the browser.
 const inkEvents = {capture:true,passive:true};
+addEventListener('click',mouseRipple,inkEvents);
 addEventListener('touchstart',e=>touchFeedback(e,e.touches.length===1 && e.touches[0]),inkEvents);
 addEventListener('touchmove',e=>followInk(e,e.touches[0]),inkEvents);
 addEventListener('touchend',e=>liftInk(e,e.changedTouches[0]),inkEvents);

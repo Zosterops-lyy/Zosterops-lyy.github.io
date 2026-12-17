@@ -190,7 +190,7 @@ a{transition:color .17s ease,text-decoration-color .17s ease,border-color .17s e
 :is(.figure-button,.figure-button:hover):active{transform:scale(.982);transition:transform 90ms ease-out}
 :is(.lecture-toggle,.dialog-close,.language,.paper-toggle,.lecture-close):active{transform:scale(.95);transition:transform 85ms ease-out}
 @media(prefers-reduced-motion:no-preference){
-  html.ready{scroll-behavior:smooth}
+  html.ready{scroll-behavior:auto}
   .figure-dialog[open]{animation:pop-in .34s var(--spring)}
   .figure-dialog[open]::backdrop{animation:fade-in .21s ease-out}
   .figure-dialog.exiting{animation:pop-out .15s ease-in forwards}
@@ -267,12 +267,13 @@ html.elastic {overscroll-behavior-y:none}
 .edge-frame {position:relative;overflow:clip}
 .pull-cue {
   position:absolute;inset:0 0 auto;height:56px;display:grid;place-content:center;justify-items:center;
-  gap:1px;color:var(--accent);font:500 12px/1.35 var(--sans);pointer-events:none;user-select:none;
+  color:var(--accent);pointer-events:none;user-select:none;
   opacity:0;contain:layout paint;
 }
-.pull-cue svg {width:168px;height:26px}
-.pull-cue g {fill:var(--gold);stroke:var(--paper);stroke-width:.8}
-.pull-cue span {grid-area:2 / 1}
+.pull-cue svg {width:168px;height:38px;transition:transform .11s var(--spring)}
+.pull-cue g {fill:var(--gold);stroke:var(--paper);stroke-width:1;opacity:0}
+.pull-cue.armed g {opacity:1;color:var(--gold)}
+.pull-cue.armed svg {transform:scale(1.08,1.14)}
 .pull-status {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
 .edge-content.pulling {user-select:none;pointer-events:none}
 @media screen {
@@ -289,21 +290,204 @@ html.elastic {overscroll-behavior-y:none}
   .edge-frame {overflow:visible}
 }
 
+/* Native dialog and the existing section links share one navigation tree. */
+.drawer:not([open]),.short-label {display:none}
+.edge-content.navigating {pointer-events:none;overflow-anchor:none}
+:where(main,article,section,.experience)[tabindex="-1"]:focus {outline:none}
+@media screen and (min-width:761px) and (max-width:830px) {
+  .hero-links {gap:12px}
+}
+@media screen and (max-width:760px) {
+  .has-nav {scroll-padding-top:66px;scrollbar-gutter:stable}
+  .has-nav .wrap {width:min(100% - clamp(34px,10vw,64px),590px)}
+  .has-nav .header {position:sticky;top:0}
+  .has-nav .header-inner {display:flex;min-height:56px;align-items:center;gap:8px;padding:0}
+  .has-nav .brand {margin-right:auto;display:flex;align-items:center;min-height:48px;font-size:20px}
+  .has-nav .language {position:static;display:block;min-height:48px;min-width:48px;font-size:14px;margin:0;padding:0 4px;border:none}
+  .menu-open,.menu-close {width:48px;height:48px;display:grid;place-items:center;cursor:pointer;background:transparent;border:0;color:var(--accent);padding:0;margin-right:-10px;transition:transform .22s var(--spring)}
+  .menu-open:active,.menu-close:active {transform:scale(.86)}
+  html:has(.drawer[open]) {overflow:hidden}
+  .drawer {
+    position:fixed;inset:0 0 0 auto;margin:0;height:100%;height:100dvh;max-height:100dvh;
+    width:min(86vw,342px);max-width:none;padding:max(12px,env(safe-area-inset-top)) 26px max(20px,env(safe-area-inset-bottom));
+    color:var(--ink);background:var(--paper);border:0;border-left:1px solid var(--line);
+    overscroll-behavior:contain;overflow:auto;display:flex;flex-direction:column;
+  }
+  .drawer::backdrop {background:rgb(17 39 30 / .34)}
+  .drawer-top {display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .drawer-top h2,html[lang] .drawer-top h2 {font-size:24px;line-height:1.3;margin:0}
+  html[lang] .drawer .navigation {display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:0;margin:0;counter-reset:chapter;border-top:1px solid var(--line)}
+  html[lang] .drawer .navigation a {
+    display:flex;align-items:center;gap:17px;width:100%;min-height:56px;padding:8px 0;
+    counter-increment:chapter;border-bottom:1px solid var(--line);font:500 19px/1.4 var(--serif);text-decoration:none;
+  }
+  html[lang="zh-CN"] .drawer .navigation a {font:500 18px/1.45 var(--zh-serif)}
+  .drawer .navigation a::before {content:counter(chapter,decimal-leading-zero);font:500 12px var(--sans);color:var(--gold)}
+  .drawer .navigation a[aria-current] {color:var(--accent);font-weight:700}
+  .drawer .navigation a[aria-current]::after {content:"";width:19px;height:2px;background:var(--accent);margin-left:auto}
+  .drawer-resources {margin-top:auto;padding-top:28px}
+  .drawer-resources a {display:flex;min-height:48px;align-items:center;margin:0;font-size:14px;overflow-wrap:anywhere}
+  .drawer :is(button,a):focus-visible {outline-offset:1px}
+  @media(prefers-reduced-motion:no-preference){
+    .drawer[open] {
+      box-shadow:22px 0 0 var(--paper);
+      transform:translateX(0);
+      transition:transform .36s cubic-bezier(.18,.88,.32,1.14);
+    }
+    @starting-style { .drawer[open] {transform:translateX(101%)} }
+    .drawer[open]::backdrop {animation:fade-in .21s ease-out}
+    .drawer[open].leaving {transform:translateX(101%);transition:transform .15s ease-in}
+    .drawer[open].leaving::backdrop {animation:fade-in .14s ease-in reverse forwards}
+    .drawer .navigation a,.research-item h3 button,.footer a,.brand {
+      transform-origin:left center;
+      transition:transform .36s var(--spring),color .18s ease;
+    }
+    :is(.drawer .navigation a,.research-item h3 button,.footer a,.brand):active {
+      transform:translateX(3px) scale(.97);transition-duration:.07s;
+    }
+    .topic-panel>div,.ready .paper-panel>div {
+      transform-origin:top left;transition:transform .42s var(--spring);
+    }
+    .topic-panel[inert]>div,.ready .paper-panel[inert]>div {
+      transform:translateY(-12px) scale(.992);transition:transform .17s ease-in;
+    }
+    .lecture:not([hidden]) {animation:none}
+    .lecture:not([hidden])>* {animation:lecture-reveal .4s var(--spring)}
+    @keyframes lecture-reveal {from{opacity:0;transform:translateY(-10px)}}
+    .topic-panel[inert],.ready .paper-panel[inert] {transition-duration:.19s,.14s}
+    .menu-open:active,.menu-close:active {transition-duration:.07s}
+  }
+  @media(prefers-reduced-motion:reduce) {
+    .menu-open:active,.menu-close:active {transform:none}
+  }
+
+  /* The headshot and contact information sit alongside the introduction. */
+  .hero {grid-template-columns:minmax(0,1fr) clamp(64px,20vw,90px);padding:27px 0 22px;gap:0 12px}
+  .hero>div:first-child,.hero .portrait-row,.hero .profile-card,.hero .profile-card>div:last-child {display:contents}
+  .hero :is(.profile-wordmark,.profile-card p,.profile-note,.wide-label) {display:none}
+  .hero .short-label {display:inline}
+  html[lang] .hero .eyebrow {grid-area:1/1/2/3;gap:9px;font-size:11px;line-height:1.45;margin:0 0 17px;letter-spacing:.105em}
+  .eyebrow::before {width:22px}
+  .hero .portrait {grid-area:2/2/3/3;align-self:center;width:100%;height:auto;aspect-ratio:1;border:0}
+  html[lang] .hero h1 {grid-area:2/1/3/2;align-self:center;font-size:clamp(28px,8.7vw,43px);line-height:1.15;letter-spacing:-.035em}
+  html[lang="zh-CN"] .hero h1 {font-size:clamp(32px,9vw,42px);letter-spacing:.1em}
+  html[lang] .hero .name-secondary {display:block;margin:5px 0 0;font-size:18px;line-height:1.35}
+  html[lang] .hero .hero-role {grid-area:3/1/4/3;margin:16px 0 0;font-size:14px;line-height:1.55;letter-spacing:0;text-wrap:balance}
+  .hero .profile-contact {grid-area:4/1/5/3;display:inline-flex;align-items:center;justify-self:start;margin:0 0 9px;min-height:44px;font-size:14px}
+  .hero .profile-contact::before {content:"";width:16px;height:11px;border:1.3px solid currentColor;margin-right:8px;border-radius:1px;background:linear-gradient(33deg,transparent 45%,currentColor 47% 55%,transparent 57%) left top/50% 55% no-repeat,linear-gradient(-33deg,transparent 45%,currentColor 47% 55%,transparent 57%) right top/50% 55% no-repeat}
+  .hero .bio,.hero-links {grid-column:1/-1}
+  html[lang] .hero .bio {font-size:16px;line-height:1.72}
+  html[lang] .hero .bio+.bio {margin-top:12px}
+  html[lang] .hero .hero-links {display:flex;justify-content:space-between;gap:0 8px;flex-wrap:wrap;font-size:14px;margin:15px 0 0}
+  .hero-links a,.research-links a,.lecture-tools a,.contact-links a,.contact-right>a,.footer a,.heading-link {display:inline-flex;min-height:48px;align-items:center;border:0;padding:0;line-height:1.45}
+  .hero-links a,.research-links a,.lecture-tools a {text-decoration:underline;text-decoration-color:#bbcbbd;text-underline-offset:5px}
+  .hero-links a {min-width:46px}
+  .section {padding:31px 0}
+  .section-heading {gap:10px;margin:0 0 18px;align-items:baseline;flex-wrap:wrap}
+  html[lang] .section-heading h2 {font-size:clamp(24px,6.9vw,29px);line-height:1.22;text-wrap:balance;letter-spacing:-.014em}
+  .section-heading .heading-link {max-width:none;margin:0 0 0 auto;min-height:44px;font-size:13px}
+  .section-lead,html[lang] .section-lead {margin-bottom:22px;line-height:1.7;font-size:15px}
+  html[lang] .featured {background:none;border:0;border-top:2px solid #859e88;gap:0;padding:16px 0 0;margin-bottom:21px}
+  .featured>div {display:contents}
+  .featured .project-label {order:1;font-size:12px;gap:3px 8px;line-height:1.6}
+  html[lang] .featured h3 {order:2;margin-bottom:0;font-size:22px;line-height:1.32;text-wrap:pretty}
+  .featured .research-figure {order:3;width:min(270px,90%);margin:12px auto 16px}
+  .research-figure figcaption {font-size:12px;line-height:1.5}
+  .featured p {order:4}
+  html[lang] :is(.featured,.research-item) p,html[lang] .paper-summary,html[lang] .experience-item p:not(.date) {font-size:15.5px;line-height:1.75}
+  html[lang] .featured .collaborators,html[lang] .research-item .methods {font-size:13px;line-height:1.6}
+  .featured .collaborators {border:0;padding:0}
+  .has-nav .research-grid {gap:0}
+  .has-nav .research-item {padding:0;border-top:1px solid var(--line)}
+  html.has-nav .research-item h3 {margin:0;font-size:19px;line-height:1.36}
+  .research-item h3 button {display:flex;align-items:center;justify-content:space-between;gap:18px;text-align:left;width:100%;min-height:56px;color:inherit;letter-spacing:inherit;border:0;background:none;cursor:pointer;padding:15px 0}
+  .research-item h3 button::after {content:"+";color:var(--accent);font:400 22px var(--sans);transition:transform .28s var(--spring)}
+  .research-item h3 button[aria-expanded="true"]::after {transform:rotate(45deg)}
+  .topic-panel {display:grid;grid-template-rows:1fr;transition:grid-template-rows .25s var(--ease-out),opacity .2s ease}
+  .topic-panel[inert] {grid-template-rows:0fr;opacity:0}
+  .topic-panel>div {min-height:0;overflow:clip}
+  .topic-panel>div>:last-child {margin-bottom:14px}
+  .research-item .research-links,.research-links {gap:0 15px;font-size:14px;padding-top:5px}
+  .research-links a:focus-visible {outline-offset:-2px}
+
+  /* Keep titles full width and pair a small figure with the author block. */
+  #publications .section-heading {row-gap:0;margin-bottom:14px}
+  .paper {grid-template-columns:minmax(0,1fr) clamp(94px,29vw,142px);align-items:start;gap:0 14px;padding:24px 0}
+  .paper>div:nth-child(2) {display:contents}
+  .paper-year {grid-area:1/1/2/3;padding:0;color:var(--accent);font:600 15px/22px var(--sans)}
+  .paper-index {display:none}
+  .paper-type {grid-area:1/1/2/3;align-self:center;margin:0 0 0 48px;padding-left:12px;border-left:1px solid #bfcbbd;color:var(--muted);font-size:11px;line-height:1.4}
+  .paper h3 {grid-area:2/1/3/3;font-size:clamp(19px,5.3vw,23px);line-height:1.33;margin:8px 0 12px}
+  .paper h3 a {text-wrap:pretty}
+  .authors {grid-area:3/1/4/2;align-self:end;font-size:13.5px;line-height:1.55;margin:0}
+  .venue {grid-area:4/1/5/2;align-self:start;line-height:1.5;font-size:13px;margin:4px 0 0}
+  .paper-figure {grid-area:3/2/5/3;align-self:center;width:100%;margin:0}
+  .figure-button {padding:3px 0;gap:6px}
+  .figure-label {font-size:13px;line-height:1.25}
+  .figure-button img {max-height:72px}
+  .paper .paper-actions,.paper-panel,.lecture {grid-column:1/-1}
+  .paper .paper-actions {column-gap:14px;row-gap:0;font-size:13.5px;margin-top:10px}
+  .paper-actions :is(button,a) {min-height:44px}
+  .paper-actions a {gap:3px}
+  .paper .lecture-toggle {order:1}
+  .lecture {margin-top:10px}
+  .lecture-tools {gap:0 14px}
+  .lecture-tools a,.lecture-close {font-size:13px;min-height:44px}
+  .dialog-close {height:44px;width:44px;right:5px;top:5px}
+  .dialog-description a {margin:0;min-height:44px;display:inline-flex;align-items:center}
+  .talk h3 {font-size:20px;line-height:1.4}
+  .activity {grid-template-columns:minmax(0,1fr);gap:4px}
+  .activity .date,.experience-item .date,.date {font-size:13px;line-height:1.5;padding:0;margin-bottom:3px}
+  .activity:not(.talk) h3 {font-size:16px;line-height:1.45}
+  .activity p:not(.date),.talk p:not(.date),.education-item p:not(.date),.award p:not(.date),.contact p {font-size:14px;line-height:1.65}
+  .education-item {padding-left:17px}
+  .school-logo {width:38px;height:42px}
+  .school-heading {gap:10px}
+  .award {grid-template-columns:62px minmax(0,1fr);gap:12px}
+  .award h4 {font-size:15px;line-height:1.45}
+  .experience-item {gap:3px;margin-top:21px}
+  .experience-item h4 {line-height:1.4}
+  .contact-links {gap:0 17px;flex-wrap:wrap;font-size:14px}
+  .contact {gap:10px}
+  .footer {font-size:11px}
+  .footer a {align-self:center;grid-area:1/2/3/3}
+}
+@media screen and (max-width:359px) {
+  html[lang] .hero .hero-links,.paper .paper-actions {font-size:12.5px}
+  .paper .paper-actions {column-gap:9px}
+  .paper {column-gap:10px}
+  .drawer {padding-inline:20px}
+}
+@media print {
+  .drawer,.menu-open,.topic-panel button,.has-nav .language {display:none!important}
+  .topic-panel {display:block;opacity:1}
+  .research-item h3 button {padding:0;text-align:left;color:inherit;background:none;border:0}
+}
+
 </style></head>
 <body id="top"><a class="skip" href="#main-content"><span  data-en="Skip to content" data-zh="跳至正文">Skip to content</span></a>
-<header class="header"><div class="wrap header-inner"><a class="brand" href="#top"><span  data-en="Yang-Yang Li" data-zh="李洋阳">Yang-Yang Li</span></a><nav class="navigation" aria-label="Main navigation" data-en-label="Main navigation" data-zh-label="主导航"><a href="#research"><span  data-en="Research" data-zh="研究方向">Research</span></a><a href="#publications"><span  data-en="Publications" data-zh="论文">Publications</span></a><a href="#talks"><span data-en="Talks" data-zh="报告">Talks</span></a><a href="#background"><span  data-en="Background" data-zh="学术经历">Background</span></a><a href="#activities"><span  data-en="Activities" data-zh="学术活动">Activities</span></a><a href="#contact"><span  data-en="Contact" data-zh="联系方式">Contact</span></a><button class="language" id="language-toggle" aria-label="Switch to Chinese" type="button" hidden>中文</button></nav></div></header>
+<header class="header"><div class="wrap header-inner"><a class="brand" href="#top"><span  data-en="Yang-Yang Li" data-zh="李洋阳">Yang-Yang Li</span></a><nav class="navigation" aria-label="Main navigation" data-en-label="Main navigation" data-zh-label="主导航"><a href="#research"><span  data-en="Research" data-zh="研究方向">Research</span></a><a href="#publications"><span  data-en="Publications" data-zh="论文">Publications</span></a><a href="#talks"><span data-en="Talks" data-zh="报告">Talks</span></a><a href="#background"><span  data-en="Background" data-zh="学术经历">Background</span></a><a href="#activities"><span  data-en="Activities" data-zh="学术活动">Activities</span></a><a href="#contact"><span  data-en="Contact" data-zh="联系方式">Contact</span></a><button class="language" id="language-toggle" aria-label="Switch to Chinese" type="button" hidden>中文</button></nav>
+<button class="menu-open" hidden type="button" aria-label="Open contents" data-en-label="Open contents" data-zh-label="打开目录" aria-haspopup="dialog" aria-expanded="false" aria-controls="contents">
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 5.5h20M2 12h20M2 18.5h20"/></svg>
+</button>
+</div></header>
+<dialog id="contents" class="drawer" aria-labelledby="contents-title">
+  <div class="drawer-top">
+    <h2 id="contents-title" data-en="Contents" data-zh="目录">Contents</h2>
+    <button class="menu-close" type="button" autofocus aria-label="Close contents" data-en-label="Close contents" data-zh-label="关闭目录"><svg width="22" height="22" viewBox="0 0 22 22" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m4 4 14 14M18 4 4 18"/></svg></button>
+  </div>
+  <div class="drawer-resources"></div>
+</dialog>
 <div class="edge-frame">
 <div class="pull-cue" aria-hidden="true">
-<svg viewBox="-84 -15 168 26" aria-hidden="true" focusable="false">
+<svg viewBox="-84 -19 168 38" aria-hidden="true" focusable="false">
   <defs><linearGradient id="pulse-ink" gradientUnits="userSpaceOnUse" x1="-84" x2="84">
     <stop stop-color="currentColor" stop-opacity="0"/><stop offset=".24" stop-color="currentColor"/>
     <stop offset=".76" stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/>
   </linearGradient></defs>
   <path d="M-84 0H84" stroke="url(#pulse-ink)" stroke-width="1.6" stroke-linejoin="round" fill="currentColor" fill-opacity=".06"/>
-  <g><circle r="2.35"/><circle r="2.35"/></g>
+  <g><circle r="6.6" fill="none" stroke="currentColor" stroke-width="1" stroke-opacity=".52"/><circle r="3.6"/></g>
 </svg>
-<span data-en="Pull to refresh" data-zh="下拉刷新">Pull to refresh</span>
-<span data-en="Release to refresh" data-zh="松开刷新">Release to refresh</span>
 </div>
 <span class="pull-status" role="status" aria-atomic="true"></span>
 <div class="edge-content">
@@ -311,7 +495,7 @@ html.elastic {overscroll-behavior-y:none}
 <section class="hero" id="home" aria-labelledby="name"><div><p class="eyebrow"><span  data-en="Condensed matter theory" data-zh="凝聚态理论">Condensed matter theory</span></p><h1 id="name"><span class="name-primary" data-en="Yang-Yang Li" data-zh="李洋阳">Yang-Yang Li</span><span class="name-secondary" lang="zh-CN" data-en="李洋阳" data-zh="Yang-Yang Li">李洋阳</span></h1><p class="hero-role" data-en="Ph.D. Student in Physics · Stony Brook University" data-zh="物理学博士生 · 纽约石溪大学">Ph.D. Student in Physics · Stony Brook University</p>
 <p class="bio" data-en="I am a Ph.D. student in physics at Stony Brook University, where I work with Tzu-Chieh Wei. I received my B.S. in Physics from the University of Science and Technology of China in 2025." data-zh="我现为纽约石溪大学物理学博士生，师从魏子杰。2025 年毕业于中国科学技术大学，获物理学学士学位。">I am a Ph.D. student in physics at Stony Brook University, where I work with Tzu-Chieh Wei. I received my B.S. in Physics from the University of Science and Technology of China in 2025.</p>
 <p class="bio" data-en="I study quantum many-body systems using tensor networks, symmetry, and exact diagonalization. My current work focuses on spectral gaps in two-dimensional AKLT models and critical behavior of the three-state Potts model on the fuzzy sphere. I am also interested in symmetric mass generation, topological phases, conformal field theory, and Hopf algebras." data-zh="我主要运用张量网络、对称性分析和精确对角化研究量子多体体系。目前的工作集中在二维 AKLT 模型的谱隙和模糊球上三态 Potts 模型的临界行为。我也对对称质量生成、拓扑相、共形场论和 Hopf 代数感兴趣。">I study quantum many-body systems using tensor networks, symmetry, and exact diagonalization. My current work focuses on spectral gaps in two-dimensional AKLT models and critical behavior of the three-state Potts model on the fuzzy sphere. I am also interested in symmetric mass generation, topological phases, conformal field theory, and Hopf algebras.</p>
-<div class="hero-links"><a href="https://zosterops-lyy.github.io/assets/Yang-Yang_Li_CV.pdf"><span  data-en="Curriculum vitae ↗" data-zh="学术简历 ↗">Curriculum vitae ↗</span></a><a href="https://scholar.google.com/citations?hl=en&amp;user=APMFh_gAAAAJ">Google Scholar ↗</a><a href="https://orcid.org/0009-0004-2182-7768">ORCID ↗</a><a href="https://github.com/Zosterops-lyy">GitHub ↗</a></div></div>
+<div class="hero-links"><a href="https://zosterops-lyy.github.io/assets/Yang-Yang_Li_CV.pdf"><span class="wide-label" data-en="Curriculum vitae ↗" data-zh="学术简历 ↗">Curriculum vitae ↗</span><span class="short-label" data-en="CV ↗" data-zh="简历 ↗">CV ↗</span></a><a href="https://scholar.google.com/citations?hl=en&amp;user=APMFh_gAAAAJ"><span class="wide-label">Google Scholar ↗</span><span class="short-label">Scholar ↗</span></a><a href="https://orcid.org/0009-0004-2182-7768">ORCID ↗</a><a href="https://github.com/Zosterops-lyy">GitHub ↗</a></div></div>
 <aside class="profile-card"><div class="portrait-row"><img class="portrait" src="data:image/jpeg;base64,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" width="86" height="86" alt="Yang-Yang Li"><div class="profile-wordmark"><strong class="university-name" data-en="Stony Brook" data-zh="纽约石溪大学">Stony Brook</strong><span class="university-kind" data-en="University" data-zh="">University</span></div></div><div><p class="institution"><span  data-en="Department of Physics and Astronomy" data-zh="物理与天文学系">Department of Physics and Astronomy</span></p><p><span  data-en="Stony Brook, New York" data-zh="美国纽约州石溪">Stony Brook, New York</span></p><a class="profile-contact" href="mailto:yang-yang.li@stonybrook.edu">yang-yang.li@stonybrook.edu</a><div class="profile-note"><img class="profile-seal sbu" src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyBpZD0iTGF5ZXJfMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2ZXJzaW9uPSIxLjEiIHZpZXdCb3g9IjAgMCAyOCAzMyI+CiAgPCEtLSBHZW5lcmF0b3I6IEFkb2JlIElsbHVzdHJhdG9yIDMwLjAuMCwgU1ZHIEV4cG9ydCBQbHVnLUluIC4gU1ZHIFZlcnNpb246IDIuMS4xIEJ1aWxkIDEyMykgIC0tPgogIDxwYXRoIGQ9Ik0yNy43MiwzLjYxQzIwLjA3LTEuMDcsOC4wMi0uNzguMjgsMy42MXYxMi4yNGMtLjA5LDYuNTksNC4xNSwxMi43Myw5Ljg5LDE1LjU3LDEuMjcuNjIsMi40MywxLjA2LDMuODIsMS4zOCwxLjM5LS4zMywyLjU2LS43NiwzLjgyLTEuMzgsNS43NC0yLjg0LDkuOTktOC45Nyw5Ljg5LTE1LjU3VjMuNjFoMFoiIGZpbGw9IiNmZmYiLz4KICA8cGF0aCBkPSJNMjMuMjgsMjcuMjJMMTcuNTEuMzhjLS4yNC0uMDMtLjQ5LS4wNC0uNzMtLjA2bDQuODUsMjguNTRjLjU4LS41MSwxLjE0LTEuMDYsMS42NS0xLjY0aDBaIiBmaWxsPSIjOTAwIi8+CiAgPHBhdGggZD0iTTI3LjY5LDE2LjgyTDIxLjAyLjk2Yy0uMjYtLjA2LS41MS0uMTEtLjc3LS4xNmw3LjA2LDE4LjcyYy4yLS44OS4zMy0xLjc5LjM3LTIuNzFoMFoiIGZpbGw9IiM5MDAiLz4KICA8cGF0aCBkPSJNMTcuODIsMzEuNDFjLjQzLS4yMi44Ni0uNDUsMS4yOC0uNzFMMTUuNzkuMjRjLS4yNi0uMDEtLjUyLS4wMS0uNzktLjAybDIsMzEuNTZjLjI3LS4xMi41My0uMjQuODEtLjM3aDBaIiBmaWxsPSIjOTAwIi8+CiAgPHBhdGggZD0iTTI2LjI1LDIyLjY0TDE5LjIzLjYxYy0uMjQtLjA0LS40OS0uMDctLjc0LS4xMWw2LjY2LDI0LjIxYy40MS0uNjYuNzktMS4zNSwxLjEtMi4wN2gwWiIgZmlsbD0iIzkwMCIvPgogIDxwYXRoIGQ9Ik0yNy43MiwzLjZjLTEuNjktMS4wMy0zLjYtMS44LTUuNjEtMi4zNmw1LjYxLDExLjc2VjMuNloiIGZpbGw9IiM5MDAiLz4KICA8cGF0aCBkPSJNLjI4LDMuNnYxMi4yNGMtLjA5LDYuNTksNC4xNSwxMi43Myw5Ljg5LDE1LjU3LDEuMjcuNjIsMi40NCwxLjA2LDMuODIsMS4zOFYuMjFDOS4wNy4yNSw0LjE0LDEuNDEuMjgsMy42Wk04Ljc2LDE0Ljc5bC43NywyLjM2LTItMS40Ni0yLDEuNDYuNzctMi4zNi0xLjk5LTEuNDVoMi40NmwuNzctMi4zNC43NywyLjM0aDIuNDZsLTEuOTksMS40NWgwWiIgZmlsbD0iIzkwMCIvPgo8L3N2Zz4=" alt="Stony Brook University" loading="lazy"><p><span  data-en="Research interests" data-zh="研究兴趣">Research interests</span></p><p><span  data-en="Tensor networks &amp; quantum many-body physics" data-zh="张量网络与量子多体物理">Tensor networks &amp; quantum many-body physics</span></p></div></div></aside></section>
 <section class="section" id="research"><div class="section-heading"><span class="section-number">01</span><h2  data-en="Research" data-zh="研究方向">Research</h2></div>
 <p class="section-lead" data-en="My research concerns how local structure, symmetry, and geometry constrain the spectra and phases of quantum many-body systems. I approach these questions through analytical models and numerical calculations." data-zh="我关注量子多体体系的局域结构、对称性与几何如何约束能谱和物相，并结合解析方法与数值计算研究这些问题。">My research concerns how local structure, symmetry, and geometry constrain the spectra and phases of quantum many-body systems. I approach these questions through analytical models and numerical calculations.</p>
@@ -525,6 +709,178 @@ const dialogTitle = document.getElementById('dialog-title');
 const dialogCaption = document.getElementById('dialog-caption');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
+// On small screens the same navigation moves into a modal table of contents.
+const compact = matchMedia('(max-width: 760px)');
+const header = document.querySelector('.header');
+const nav = header.querySelector('nav');
+const menu = header.querySelector('.menu-open');
+const drawer = document.getElementById('contents');
+const closeMenu = drawer.querySelector('.menu-close');
+const resources = drawer.querySelector('.drawer-resources');
+const surface = document.querySelector('.edge-content');
+let stopEdgeMotion = () => {};
+resources.append(document.querySelector('.hero-links a').cloneNode(true), document.querySelector('.profile-contact').cloneNode(true));
+resources.querySelector('.short-label').remove();
+resources.querySelector('.wide-label').classList.remove('wide-label');
+
+// Keep all three long research descriptions available without forcing
+// phone readers to scroll through them to reach the papers.
+const topics = Array.from(document.querySelectorAll('.research-item'), (item, i) => {
+  const title = item.querySelector('h3');
+  const panel = document.createElement('div');
+  panel.id = 'topic-' + (i+1);
+  panel.className = 'topic-panel';
+  const inner = document.createElement('div');
+  panel.append(inner);
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.setAttribute('aria-controls', panel.id);
+  button.setAttribute('aria-expanded', 'false');
+  button.addEventListener('click', () => {
+    panel.inert = !panel.inert;
+    button.setAttribute('aria-expanded', String(!panel.inert));
+  });
+  return function reflow(small) {
+    if (small && !panel.isConnected) {
+      while (title.nextSibling) inner.append(title.nextSibling);
+      for (const lang of ['en','zh']) {
+        button.dataset[lang] = title.dataset[lang];
+        delete title.dataset[lang];
+      }
+      button.textContent = title.textContent;
+      title.replaceChildren(button);
+      panel.inert = button.getAttribute('aria-expanded') === 'false';
+      item.append(panel);
+    } else if (!small && panel.isConnected) {
+      title.dataset.en = button.dataset.en;
+      title.dataset.zh = button.dataset.zh;
+      title.textContent = button.textContent;
+      panel.replaceWith(...Array.from(inner.childNodes));
+    }
+  };
+});
+function layout() {
+  if (drawer.open) drawer.close();
+  drawer.classList.remove('leaving');
+  menu.setAttribute('aria-expanded','false');
+  menu.hidden = !compact.matches;
+  if (compact.matches) {
+    menu.before(toggle);
+    resources.before(nav);
+  } else {
+    menu.before(nav);
+    nav.append(toggle);
+  }
+  topics.forEach(reflow => reflow(compact.matches));
+  document.documentElement.classList.add('has-nav');
+}
+compact.addEventListener('change', layout);
+layout();
+menu.addEventListener('click', () => {
+  stopEdgeMotion();
+  menu.setAttribute('aria-expanded','true');
+  drawer.showModal();
+  drawer.scrollTop = 0;
+});
+function hideContents(after) {
+  if (drawer.classList.contains('leaving')) return;
+  const finish = () => {
+    if (!drawer.open) return;
+    drawer.close();
+    drawer.classList.remove('leaving');
+    menu.setAttribute('aria-expanded','false');
+    if (after) after();
+  };
+  drawer.classList.add('leaving');
+  const exit = drawer.getAnimations().find(a=>a.transitionProperty==='transform');
+  if (exit) exit.finished.then(finish,finish);
+  else finish();
+}
+closeMenu.addEventListener('click', () => hideContents());
+drawer.addEventListener('cancel', e => {e.preventDefault();hideContents()});
+drawer.addEventListener('click', e => {
+  if (e.target === drawer && e.clientX < drawer.getBoundingClientRect().left) hideContents();
+});
+
+// Scroll the document itself. At either boundary only the excess distance
+// moves the content layer, keeping the header still and the scroll range intact.
+let jumpFrame = 0;
+function interruptJump() {
+  if (!jumpFrame) return;
+  cancelAnimationFrame(jumpFrame);
+  jumpFrame = 0;
+  surface.style.transform = '';
+  surface.classList.remove('navigating');
+}
+for (const type of ['wheel','touchstart','pointerdown','keydown','popstate','hashchange','pagehide']) {
+  addEventListener(type, interruptJump, {capture:true,passive:true});
+}
+compact.addEventListener('change',interruptJump);
+reducedMotion.addEventListener('change',interruptJump);
+
+function jumpTo(destination, {center=false, animate=true} = {}) {
+  interruptJump();
+  stopEdgeMotion();
+  const start = scrollY;
+  const height = document.documentElement.clientHeight;
+  const bar = header.getBoundingClientRect().height;
+  const rect = destination.getBoundingClientRect();
+  const gap = center ? Math.max(12, (height - bar - rect.height) / 2) : (compact.matches ? 6 : 13);
+  const max = Math.max(0, document.documentElement.scrollHeight - height);
+  const end = destination.id === 'top' || destination.id === 'main-content' ? 0 :
+    Math.min(max, Math.max(0, start + rect.top - bar - gap));
+  const delta = end - start;
+  const distance = Math.abs(delta);
+  const finish = () => {
+    interruptJump();
+    window.scrollTo({top:end,behavior:'instant'});
+    const focus = destination.id === 'top' ? header.querySelector('.brand') : destination;
+    if (focus.tabIndex < 0 && !focus.hasAttribute('tabindex')) focus.setAttribute('tabindex','-1');
+    focus.focus({preventScroll:true});
+  };
+  if (reducedMotion.matches || !animate || distance < 4) return finish();
+
+  const over = Math.sign(delta) * Math.min(compact.matches ? 16 : 19, distance * .074);
+  const glide = Math.min(460, 210 + Math.sqrt(distance) * 3.7);
+  const settle = 175;
+  const began = performance.now();
+  surface.classList.add('navigating');
+  function frame(now) {
+    const time = Math.max(0, now - began);
+    if (time >= glide + settle) return finish();
+    let pos;
+    if (time < glide) {
+      const u = time / glide;
+      pos = start + (delta + over) * (u*u*(6 - 8*u + 3*u*u));
+    } else {
+      const u = (time - glide) / settle;
+      pos = end + over * (1-u)*(1-u)*(1+2*u);
+    }
+    const clamped = Math.max(0,Math.min(max,pos));
+    window.scrollTo({top:clamped,behavior:'instant'});
+    surface.style.transform = clamped === pos ? '' : 'translate3d(0,' + (clamped-pos) + 'px,0)';
+    jumpFrame = requestAnimationFrame(frame);
+  }
+  jumpFrame = requestAnimationFrame(frame);
+}
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[href^="#"]');
+  if (!link || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey ||
+      event.altKey || event.shiftKey || link.target || link.hasAttribute('download')) return;
+  const target = document.getElementById(link.hash.slice(1));
+  if (!target) return;
+  event.preventDefault();
+  const go = () => {
+    if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+    if (target === lecture) openLecture();
+    else jumpTo(target);
+    scheduleNavigation();
+  };
+  if (drawer.open) hideContents(go);
+  else go();
+});
+
+
 // Keep the initial fragment jump independent of the disclosure animations.
 addEventListener('pageshow', () => document.documentElement.classList.add('ready'), {once:true});
 
@@ -591,22 +947,20 @@ function loadLecture(seconds = 0, play = false) {
   player.replaceChildren(frame);
   youtubeLink.search = seconds ? '?t=' + seconds : '';
 }
-function openLecture() {
+function openLecture(animate = true) {
   if (lecture.hidden) {
     lecture.hidden = false;
     lectureToggle.setAttribute('aria-expanded', 'true');
     loadLecture();
   }
-  lecture.focus({preventScroll:true});
-  lecture.scrollIntoView({block:'center'});
+  jumpTo(lecture, {center:true, animate});
 }
 function closeLecture() {
   player.replaceChildren();
   lecture.hidden = true;
   lectureToggle.setAttribute('aria-expanded','false');
   if (location.hash === '#smg-video') history.replaceState(null, '', '#smg');
-  lectureToggle.focus({preventScroll:true});
-  lectureToggle.scrollIntoView({block:'center'});
+  jumpTo(lectureToggle, {center:true});
 }
 lectureToggle.hidden = false;
 lectureToggle.addEventListener('click', () => lecture.hidden ? openLecture() : closeLecture());
@@ -616,19 +970,17 @@ lecture.querySelectorAll('[data-start]').forEach(link => link.addEventListener('
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
   loadLecture(Number(link.dataset.start), true);
-  lecture.scrollIntoView({block:'nearest'});
+  jumpTo(lecture, {center:true});
 }));
+document.querySelectorAll('[data-lecture-link]').forEach(link => link.setAttribute('href', '#smg-video'));
 function followLectureLink() {
-  if (location.hash === '#smg-video') openLecture();
+  if (location.hash === '#smg-video' && lecture.hidden) openLecture(false);
 }
 addEventListener('hashchange', followLectureLink);
-document.querySelectorAll('[data-lecture-link]').forEach(link => {
-  link.setAttribute('href', '#smg-video');
-  link.addEventListener('click', () => { if (location.hash === link.hash) openLecture() });
-});
 followLectureLink();
 
-const links=[...document.querySelectorAll('.navigation a[href^="#"]')];const sections=[...document.querySelectorAll('main>section[id]')];let pending=false;const updateNavigation=()=>{pending=false;const threshold=Math.min(180,innerHeight*.3);let active='';sections.forEach(section=>{if(section.getBoundingClientRect().top<=threshold)active=section.id});if(Math.ceil(scrollY+innerHeight)>=document.documentElement.scrollHeight-1)active=location.hash==='#activities'?'activities':'contact';links.forEach(link=>{if(link.hash==='#'+active)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current')})};const scheduleNavigation=()=>{if(!pending){pending=true;requestAnimationFrame(updateNavigation)}};addEventListener('scroll',scheduleNavigation,{passive:true});addEventListener('resize',scheduleNavigation);addEventListener('hashchange',scheduleNavigation);toggle.addEventListener('click',scheduleNavigation);updateNavigation();
+
+const links=[...document.querySelectorAll('.navigation a[href^="#"]')];const sections=[...document.querySelectorAll('main>section[id]')];let pending=false;const updateNavigation=()=>{pending=false;const threshold=compact.matches ? 109 : Math.min(180,innerHeight*.3);let active='';sections.forEach(section=>{if(section.getBoundingClientRect().top<=threshold)active=section.id});if(Math.ceil(scrollY+innerHeight)>=document.documentElement.scrollHeight-1)active=location.hash==='#activities'?'activities':'contact';links.forEach(link=>{if(link.hash==='#'+active)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current')})};const scheduleNavigation=()=>{if(!pending){pending=true;requestAnimationFrame(updateNavigation)}};addEventListener('scroll',scheduleNavigation,{passive:true});addEventListener('resize',scheduleNavigation);addEventListener('hashchange',scheduleNavigation);toggle.addEventListener('click',scheduleNavigation);updateNavigation();
 // Keep touch scrolling and high-resolution trackpad gestures native.
 if (CSS.supports('overflow: clip') && CSS.supports('overscroll-behavior-y: none')) {
   const root = document.documentElement;
@@ -642,15 +994,32 @@ if (CSS.supports('overflow: clip') && CSS.supports('overscroll-behavior-y: none'
   let wheelFrame = 0, position, target, lastFrame, lastWheel = -Infinity, stepped = false;
   const limit = () => Math.max(0, root.scrollHeight - root.clientHeight);
   const atEdge = (side, tolerance = 1) => side > 0 ? scrollY <= tolerance : scrollY >= limit() - tolerance;
-  const blocked = () => refreshing || reducedMotion.matches || figureDialog.open ||
+  const blocked = () => refreshing || reducedMotion.matches || figureDialog.open || drawer.open ||
     document.fullscreenElement || (window.visualViewport && visualViewport.scale > 1.01);
   const prompt = (en, zh) => language === 'zh' ? zh : en;
+
+  // Suppress saved scroll offsets for this reload only. Leave normal reloads
+  // and back/forward navigation at the reader's chosen position.
+  if (history.state?.pullRefresh) {
+    const {pullRefresh, ...state} = history.state;
+    history.replaceState(state, '');
+    addEventListener('pageshow', () => requestAnimationFrame(() => {
+      window.scrollTo({top:0, behavior:'instant'});
+      history.scrollRestoration = pullRefresh;
+    }), {once:true});
+  }
+  function reloadAtTop() {
+    const pullRefresh = history.scrollRestoration || 'auto';
+    history.replaceState({...history.state, pullRefresh}, '', location.pathname + location.search + '#top');
+    history.scrollRestoration = 'manual';
+    location.reload();
+  }
 
   // Superpose two wave packets at the separation set by the current pull.
   function drawPulse(strength, phase = 0) {
     const center = 76 * phase;
     const width = 18 - 7 * strength;
-    const amplitude = 5.6 * strength ** 1.4 * (1 - phase ** 4);
+    const amplitude = 5.6 * strength * (1 - phase ** 4);
     function pulse(x) {
       const u = (x / width) ** 2;
       return (1 - 2 * u) * Math.exp(-u);
@@ -673,8 +1042,6 @@ if (CSS.supports('overflow: clip') && CSS.supports('overscroll-behavior-y: none'
   // Logarithmic resistance has a positive slope at every distance, with no ceiling.
   const stretch = d => 100.8 * Math.log1p(d / 120);
   const unstretch = y => 120 * Math.expm1(y / 100.8);
-  const label = cue.querySelectorAll('span');
-  const dots = cue.querySelector('g');
   const status = document.querySelector('.pull-status');
   let offset = 0, velocity = 0, edgeFrame = 0, spring = null;
   let opacity = 0, previousTime = 0;
@@ -698,17 +1065,13 @@ if (CSS.supports('overflow: clip') && CSS.supports('overscroll-behavior-y: none'
     const speed = (y - offset) * 1000 / dt;
     velocity = dt > 85 ? 0 : .35 * velocity + .65 * speed;
     previousTime = now;
-    const strength = ramp(12, 103, d);
-    const separation = .84 * (1 - Math.exp(-((Math.max(0, d - 53) / 137) ** 2)));
-    const fade = 1 / (1 + (Math.max(0, d - 146) / 180) ** 2);
-    const alpha = drag.canRefresh ? ramp(20, 72, d) * fade : 0;
-    if (alpha > 0) {
-      const ready = ramp(threshold - 6, threshold + 2, d);
-      label[0].style.opacity = (1 - ready) * ramp(35, 78, d);
-      label[1].style.opacity = ready;
-      dots.style.opacity = ramp(63, threshold, d);
-      drawPulse(strength, separation);
-    }
+    // Twin waves converge into a taut crest. The gold core marks the threshold.
+    const strength = .65 * ramp(0, 95, d) + .35 * ramp(threshold - 12, threshold, d);
+    const separation = .56 * (1 - ramp(40, threshold, d));
+    const fade = .72 + .28 / (1 + (Math.max(0, d - 165) / 165) ** 2);
+    const alpha = drag.canRefresh ? ramp(13, 66, d) * fade : 0;
+    cue.classList.toggle('armed', drag.armed);
+    if (alpha > 0) drawPulse(strength, separation);
     paint(y, alpha);
   }
 
@@ -728,7 +1091,7 @@ if (CSS.supports('overflow: clip') && CSS.supports('overscroll-behavior-y: none'
       spring = null;
       velocity = 0;
       paint(0, 0);
-      if (refreshing) location.reload();
+      if (refreshing) reloadAtTop();
       return;
     }
     // Fade the last shape with the returning page. Never replay it backwards.
@@ -748,9 +1111,6 @@ if (CSS.supports('overflow: clip') && CSS.supports('overscroll-behavior-y: none'
     content.classList.remove('pulling');
     refreshing = refresh;
     status.textContent = refresh ? prompt('Refreshing…', '正在刷新…') : '';
-    if (refresh && location.hash && location.hash !== '#top') {
-      history.replaceState(history.state, '', location.pathname + location.search + '#top');
-    }
     // Bound outward velocity so even a fast flick starts returning immediately.
     const v = velocity * Math.exp(-Math.max(0, performance.now() - previousTime) / 38);
     const direction = Math.sign(offset);
@@ -784,7 +1144,7 @@ if (CSS.supports('overflow: clip') && CSS.supports('overscroll-behavior-y: none'
     if (!point || blocked()) return release();
     // A touch may reach a boundary midway through a native swipe. Measure
     // resistance from there, without arming refresh during that same swipe.
-    if (drag.side && !drag.active && !atEdge(drag.side) && atEdge(drag.side, 5) && (point.clientY - drag.y) * drag.side > 0) {
+    if (drag.side && !drag.active && !atEdge(drag.side, 0) && atEdge(drag.side, 5) && (point.clientY - drag.y) * drag.side > 0) {
       window.scrollTo({top:drag.side === 1 ? 0 : limit(),behavior:'instant'});
     }
     if (!drag.mouse && (!drag.side || !atEdge(drag.side))) {
@@ -823,6 +1183,11 @@ if (CSS.supports('overflow: clip') && CSS.supports('overscroll-behavior-y: none'
     if (!edgeFrame) edgeFrame = requestAnimationFrame(follow);
   }
   function finishDrag() {
+    // The final touchmove and release may arrive in the same display frame.
+    if (drag?.active && edgeFrame) {
+      cancelAnimationFrame(edgeFrame);
+      follow(performance.now());
+    }
     if (drag) release(drag.armed && !blocked() && atEdge(1));
   }
   function touchMove(e) {
@@ -923,6 +1288,15 @@ if (CSS.supports('overflow: clip') && CSS.supports('overscroll-behavior-y: none'
     cancelMotion();
     root.classList.toggle('elastic', !reducedMotion.matches);
   }
+  stopEdgeMotion = () => {
+    cancelMotion();
+    if (refreshing) return;
+    cancelAnimationFrame(edgeFrame);
+    edgeFrame = 0;
+    spring = null;
+    velocity = 0;
+    paint(0, 0);
+  };
   reducedMotion.addEventListener('change', updateMotion);
   updateMotion();
 }

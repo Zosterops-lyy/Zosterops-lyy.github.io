@@ -262,9 +262,51 @@ a{transition:color .17s ease,text-decoration-color .17s ease,border-color .17s e
   .name-secondary{font-size:16px}
 }
 @media print{.lecture,.lecture-toggle{display:none}}
+/* The header stays fixed while the content gives slightly at either end. */
+html.elastic {overscroll-behavior-y:none}
+.edge-frame {position:relative;overflow:clip}
+.pull-cue {
+  position:absolute;inset:0 0 auto;height:56px;display:grid;place-content:center;justify-items:center;
+  gap:1px;color:var(--accent);font:500 12px/1.35 var(--sans);pointer-events:none;user-select:none;
+  opacity:0;contain:layout paint;
+}
+.pull-cue svg {width:168px;height:26px}
+.pull-cue g {fill:var(--gold);stroke:var(--paper);stroke-width:.8}
+.pull-cue span {grid-area:2 / 1}
+.pull-status {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.edge-content.pulling {user-select:none;pointer-events:none}
+@media screen {
+  .footer {display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline;gap:2px 16px;font-size:11px}
+  .footer a {justify-self:end;white-space:nowrap}
+}
+@media screen and (max-width:640px) {
+  .footer {grid-template-columns:1fr auto;font-size:10.5px;column-gap:8px}
+  .site-credit {grid-row:2;grid-column:1}
+}
+@media print {
+  .pull-cue {display:none}
+  .edge-content {transform:none!important}
+  .edge-frame {overflow:visible}
+}
+
 </style></head>
 <body id="top"><a class="skip" href="#main-content"><span  data-en="Skip to content" data-zh="跳至正文">Skip to content</span></a>
 <header class="header"><div class="wrap header-inner"><a class="brand" href="#top"><span  data-en="Yang-Yang Li" data-zh="李洋阳">Yang-Yang Li</span></a><nav class="navigation" aria-label="Main navigation" data-en-label="Main navigation" data-zh-label="主导航"><a href="#research"><span  data-en="Research" data-zh="研究方向">Research</span></a><a href="#publications"><span  data-en="Publications" data-zh="论文">Publications</span></a><a href="#talks"><span data-en="Talks" data-zh="报告">Talks</span></a><a href="#background"><span  data-en="Background" data-zh="学术经历">Background</span></a><a href="#activities"><span  data-en="Activities" data-zh="学术活动">Activities</span></a><a href="#contact"><span  data-en="Contact" data-zh="联系方式">Contact</span></a><button class="language" id="language-toggle" aria-label="Switch to Chinese" type="button" hidden>中文</button></nav></div></header>
+<div class="edge-frame">
+<div class="pull-cue" aria-hidden="true">
+<svg viewBox="-84 -15 168 26" aria-hidden="true" focusable="false">
+  <defs><linearGradient id="pulse-ink" gradientUnits="userSpaceOnUse" x1="-84" x2="84">
+    <stop stop-color="currentColor" stop-opacity="0"/><stop offset=".24" stop-color="currentColor"/>
+    <stop offset=".76" stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+  </linearGradient></defs>
+  <path d="M-84 0H84" stroke="url(#pulse-ink)" stroke-width="1.6" stroke-linejoin="round" fill="currentColor" fill-opacity=".06"/>
+  <g><circle r="2.35"/><circle r="2.35"/></g>
+</svg>
+<span data-en="Pull to refresh" data-zh="下拉刷新">Pull to refresh</span>
+<span data-en="Release to refresh" data-zh="松开刷新">Release to refresh</span>
+</div>
+<span class="pull-status" role="status" aria-atomic="true"></span>
+<div class="edge-content">
 <main id="main-content" class="wrap">
 <section class="hero" id="home" aria-labelledby="name"><div><p class="eyebrow"><span  data-en="Condensed matter theory" data-zh="凝聚态理论">Condensed matter theory</span></p><h1 id="name"><span class="name-primary" data-en="Yang-Yang Li" data-zh="李洋阳">Yang-Yang Li</span><span class="name-secondary" lang="zh-CN" data-en="李洋阳" data-zh="Yang-Yang Li">李洋阳</span></h1><p class="hero-role" data-en="Ph.D. Student in Physics · Stony Brook University" data-zh="物理学博士生 · 纽约石溪大学">Ph.D. Student in Physics · Stony Brook University</p>
 <p class="bio" data-en="I am a Ph.D. student in physics at Stony Brook University, where I work with Tzu-Chieh Wei. I received my B.S. in Physics from the University of Science and Technology of China in 2025." data-zh="我现为纽约石溪大学物理学博士生，师从魏子杰。2025 年毕业于中国科学技术大学，获物理学学士学位。">I am a Ph.D. student in physics at Stony Brook University, where I work with Tzu-Chieh Wei. I received my B.S. in Physics from the University of Science and Technology of China in 2025.</p>
@@ -466,7 +508,8 @@ a{transition:color .17s ease,text-decoration-color .17s ease,border-color .17s e
 </section>
 <section class="section" id="activities"><div class="section-heading"><span class="section-number">05</span><h2  data-en="Academic activities" data-zh="学术活动">Academic activities</h2></div><article class="activity pending"><p class="date">2027</p><div><h3  data-en="APS Global Physics Summit" data-zh="美国物理学会（APS）全球物理峰会">APS Global Physics Summit</h3><p  data-en="Abstract submitted for an oral presentation" data-zh="已提交口头报告摘要">Abstract submitted for an oral presentation</p></div></article><article class="activity"><p class="date">2026.11–12</p><div><h3  data-en="Workshop on Quantum Fields, Matter and their Symmetries" data-zh="量子场、物质及其对称性研讨会">Workshop on Quantum Fields, Matter and their Symmetries</h3><p  data-en="November 30–December 4 · Institute for Advanced Study, Princeton · Attended" data-zh="11 月 30 日–12 月 4 日 · 普林斯顿高等研究院 · 已参加">November 30–December 4 · Institute for Advanced Study, Princeton · Attended</p></div></article><article class="activity"><p class="date">2026.10</p><div><h3  data-en="European Tensor Networks School" data-zh="欧洲张量网络讲习班">European Tensor Networks School</h3><p  data-en="October 26–30 · Isaac Newton Institute, Cambridge · Participant" data-zh="10 月 26–30 日 · 剑桥艾萨克·牛顿研究所 · 学员">October 26–30 · Isaac Newton Institute, Cambridge · Participant</p></div></article><article class="activity"><p class="date">2026.07</p><div><h3  data-en="Princeton Summer School on Condensed Matter Physics" data-zh="普林斯顿凝聚态物理暑期学校">Princeton Summer School on Condensed Matter Physics</h3><p  data-en="July 20–24 · Princeton, New Jersey · Participant" data-zh="7 月 20–24 日 · 美国新泽西州普林斯顿 · 学员">July 20–24 · Princeton, New Jersey · Participant</p></div></article></section>
 <section class="contact" id="contact"><div><h2  data-en="Contact" data-zh="联系方式">Contact</h2><p><span  data-en="Department of Physics and Astronomy, Stony Brook University" data-zh="纽约石溪大学物理与天文学系">Department of Physics and Astronomy, Stony Brook University</span></p><p>100 Nicolls Road, Stony Brook, NY 11794, USA</p><div class="contact-links"><a href="mailto:yang-yang.li@stonybrook.edu">yang-yang.li@stonybrook.edu</a><a href="https://www.stonybrook.edu/physics/"><span  data-en="Department ↗" data-zh="院系主页 ↗">Department ↗</span></a></div></div><div class="contact-right"><a href="https://zosterops-lyy.github.io/assets/Yang-Yang_Li_CV.pdf"><span  data-en="Curriculum vitae" data-zh="学术简历">Curriculum vitae</span> ↗</a><p style="margin-top:8px">Yang-Yang Li · 李洋阳</p></div></section>
-</main><footer class="wrap footer"><span>Yang-Yang Li · Stony Brook University</span><a href="#top"><span  data-en="Back to top ↑" data-zh="返回顶部 ↑">Back to top ↑</span></a></footer>
+</main><footer class="wrap footer"><span>Yang-Yang Li · Stony Brook University</span><span class="site-credit" data-en="Built together with ChatGPT" data-zh="与 ChatGPT 共同制作">Built together with ChatGPT</span><a href="#top"><span  data-en="Back to top ↑" data-zh="返回顶部 ↑">Back to top ↑</span></a></footer>
+</div></div>
 <dialog class="figure-dialog" id="figure-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-caption">
 <button type="button" class="dialog-close" aria-label="Close figure" data-en-label="Close figure" data-zh-label="关闭图片">×</button>
 <h3 id="dialog-title"></h3><img id="dialog-image" alt=""><div class="dialog-description" id="dialog-caption"></div>
@@ -586,4 +629,302 @@ document.querySelectorAll('[data-lecture-link]').forEach(link => {
 followLectureLink();
 
 const links=[...document.querySelectorAll('.navigation a[href^="#"]')];const sections=[...document.querySelectorAll('main>section[id]')];let pending=false;const updateNavigation=()=>{pending=false;const threshold=Math.min(180,innerHeight*.3);let active='';sections.forEach(section=>{if(section.getBoundingClientRect().top<=threshold)active=section.id});if(Math.ceil(scrollY+innerHeight)>=document.documentElement.scrollHeight-1)active=location.hash==='#activities'?'activities':'contact';links.forEach(link=>{if(link.hash==='#'+active)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current')})};const scheduleNavigation=()=>{if(!pending){pending=true;requestAnimationFrame(updateNavigation)}};addEventListener('scroll',scheduleNavigation,{passive:true});addEventListener('resize',scheduleNavigation);addEventListener('hashchange',scheduleNavigation);toggle.addEventListener('click',scheduleNavigation);updateNavigation();
+// Keep touch scrolling and high-resolution trackpad gestures native.
+if (CSS.supports('overflow: clip') && CSS.supports('overscroll-behavior-y: none')) {
+  const root = document.documentElement;
+  const content = document.querySelector('.edge-content');
+  const cue = document.querySelector('.pull-cue');
+  const trace = cue.querySelector('path');
+  const peaks = cue.querySelectorAll('circle');
+  const threshold = 128;
+  const passive = {passive:true};
+  let drag = null, wheelPull = 0, refreshing = false;
+  let wheelFrame = 0, position, target, lastFrame, lastWheel = -Infinity, stepped = false;
+  const limit = () => Math.max(0, root.scrollHeight - root.clientHeight);
+  const atEdge = (side, tolerance = 1) => side > 0 ? scrollY <= tolerance : scrollY >= limit() - tolerance;
+  const blocked = () => refreshing || reducedMotion.matches || figureDialog.open ||
+    document.fullscreenElement || (window.visualViewport && visualViewport.scale > 1.01);
+  const prompt = (en, zh) => language === 'zh' ? zh : en;
+
+  // Superpose two wave packets at the separation set by the current pull.
+  function drawPulse(strength, phase = 0) {
+    const center = 76 * phase;
+    const width = 18 - 7 * strength;
+    const amplitude = 5.6 * strength ** 1.4 * (1 - phase ** 4);
+    function pulse(x) {
+      const u = (x / width) ** 2;
+      return (1 - 2 * u) * Math.exp(-u);
+    }
+    const y = x => -amplitude * (pulse(x - center) + pulse(x + center));
+    let d = 'M-84 0';
+    for (let x = -83; x < 84; x++) d += ' ' + x + ' ' + y(x).toFixed(2);
+    trace.setAttribute('d', d + ' 84 0');
+    peaks.forEach((point, i) => {
+      point.setAttribute('cx', i ? center : -center);
+      point.setAttribute('cy', y(center));
+    });
+  }
+  // Distance, including any reversal, controls the entire cue. There is no
+  // timeline that has to finish after the finger or mouse is lifted.
+  function ramp(a, b, x) {
+    const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+  }
+  // Logarithmic resistance has a positive slope at every distance, with no ceiling.
+  const stretch = d => 100.8 * Math.log1p(d / 120);
+  const unstretch = y => 120 * Math.expm1(y / 100.8);
+  const label = cue.querySelectorAll('span');
+  const dots = cue.querySelector('g');
+  const status = document.querySelector('.pull-status');
+  let offset = 0, velocity = 0, edgeFrame = 0, spring = null;
+  let opacity = 0, previousTime = 0;
+
+  function paint(y, alpha) {
+    offset = y;
+    content.style.transform = y ? 'translate3d(0,' + y.toFixed(3) + 'px,0)' : '';
+    if (alpha || opacity || drag?.canRefresh) {
+      cue.style.opacity = alpha;
+      cue.style.transform = 'translate3d(0,' + (y / 2).toFixed(3) + 'px,0) translateY(-50%)';
+    }
+    opacity = alpha;
+  }
+
+  // Coalesce input events and update the SVG at most once per display frame.
+  function follow(now) {
+    edgeFrame = 0;
+    const d = drag.distance;
+    const y = drag.side * stretch(d + drag.origin);
+    const dt = Math.max(1, now - previousTime);
+    const speed = (y - offset) * 1000 / dt;
+    velocity = dt > 85 ? 0 : .35 * velocity + .65 * speed;
+    previousTime = now;
+    const strength = ramp(12, 103, d);
+    const separation = .84 * (1 - Math.exp(-((Math.max(0, d - 53) / 137) ** 2)));
+    const fade = 1 / (1 + (Math.max(0, d - 146) / 180) ** 2);
+    const alpha = drag.canRefresh ? ramp(20, 72, d) * fade : 0;
+    if (alpha > 0) {
+      const ready = ramp(threshold - 6, threshold + 2, d);
+      label[0].style.opacity = (1 - ready) * ramp(35, 78, d);
+      label[1].style.opacity = ready;
+      dots.style.opacity = ramp(63, threshold, d);
+      drawPulse(strength, separation);
+    }
+    paint(y, alpha);
+  }
+
+  // Evaluate a damped spring from the last painted position and velocity.
+  // Analytic motion keeps the same timing even if frames are skipped.
+  function rebound(now) {
+    edgeFrame = 0;
+    const {start, y, speed, alpha} = spring;
+    const t = Math.max(0, (now - start) / 1000);
+    const decay = 16, frequency = 21;
+    const c = Math.cos(frequency * t), s = Math.sin(frequency * t);
+    const b = (speed + decay * y) / frequency;
+    const envelope = Math.exp(-decay * t);
+    const next = envelope * (y * c + b * s);
+    velocity = envelope * frequency * (b * c - y * s) - decay * next;
+    if (reducedMotion.matches || t >= .39 || (Math.abs(next) < .18 && Math.abs(velocity) < 6)) {
+      spring = null;
+      velocity = 0;
+      paint(0, 0);
+      if (refreshing) location.reload();
+      return;
+    }
+    // Fade the last shape with the returning page. Never replay it backwards.
+    paint(next, alpha * ramp(.1, 1, next / (y || 1)));
+    edgeFrame = requestAnimationFrame(rebound);
+  }
+  function bounce(speed) {
+    cancelAnimationFrame(edgeFrame);
+    spring = {start:performance.now(), y:offset, speed, alpha:opacity};
+    edgeFrame = requestAnimationFrame(rebound);
+  }
+  function release(refresh = false) {
+    if (!drag) return;
+    const active = drag.active;
+    drag = null;
+    if (!active) return;
+    content.classList.remove('pulling');
+    refreshing = refresh;
+    status.textContent = refresh ? prompt('Refreshing…', '正在刷新…') : '';
+    if (refresh && location.hash && location.hash !== '#top') {
+      history.replaceState(history.state, '', location.pathname + location.search + '#top');
+    }
+    // Bound outward velocity so even a fast flick starts returning immediately.
+    const v = velocity * Math.exp(-Math.max(0, performance.now() - previousTime) / 38);
+    const direction = Math.sign(offset);
+    bounce(direction * Math.max(-10 * Math.abs(offset), Math.min(0, direction * v)));
+  }
+  function stopWheel() {
+    cancelAnimationFrame(wheelFrame);
+    wheelFrame = 0;
+  }
+  function cancelMotion() {
+    stopWheel();
+    if (wheelPull) endWheelPull();
+    release();
+  }
+
+  // Only a deliberate drag that starts at the top can refresh the page.
+  function startDrag(e, point, mouse) {
+    cancelMotion();
+    if (!point || blocked() || e.defaultPrevented || e.target.closest?.('a,button,input,textarea,select,iframe,dialog,[contenteditable]')) return;
+    // Reload and fractional browser zoom can leave the viewport a few pixels short.
+    const side = atEdge(1, 5) ? 1 : atEdge(-1, 5) ? -1 : 0;
+    if (mouse) {
+      if (!side || e.button !== 0 || point.clientX >= root.clientWidth ||
+          e.target.closest('p,h1,h2,h3,h4,span,pre,img,svg,figcaption,li')) return;
+      e.preventDefault();
+    }
+    drag = {x:point.clientX, y:point.clientY, side, mouse, canRefresh:side === 1, armed:false, active:false, startsAtEdge:!!side};
+  }
+  function pull(point) {
+    if (!drag || refreshing) return;
+    if (!point || blocked()) return release();
+    // A touch may reach a boundary midway through a native swipe. Measure
+    // resistance from there, without arming refresh during that same swipe.
+    if (drag.side && !drag.active && !atEdge(drag.side) && atEdge(drag.side, 5) && (point.clientY - drag.y) * drag.side > 0) {
+      window.scrollTo({top:drag.side === 1 ? 0 : limit(),behavior:'instant'});
+    }
+    if (!drag.mouse && (!drag.side || !atEdge(drag.side))) {
+      if (drag.active) return release();
+      drag.side = atEdge(1) ? 1 : atEdge(-1) ? -1 : 0;
+      drag.canRefresh = false;
+      drag.x = point.clientX;
+      drag.y = point.clientY;
+      return;
+    }
+    const distance = (point.clientY - drag.y) * drag.side;
+    if (!drag.active && Math.abs(point.clientX - drag.x) > Math.max(12, Math.abs(distance))) return release();
+    if (distance < -5) {
+      if (drag.mouse || drag.active) return release();
+      drag.side = 0;
+      drag.canRefresh = false;
+      return;
+    }
+    if (distance <= 0 && !drag.active) return;
+    if (!drag.active) {
+      cancelAnimationFrame(edgeFrame);
+      edgeFrame = 0;
+      spring = null;
+      previousTime = performance.now();
+      velocity = 0;
+      drag.origin = unstretch(Math.max(0, drag.side * offset));
+      drag.active = true;
+      content.classList.add('pulling');
+    }
+    drag.distance = Math.max(0, distance);
+    const armed = drag.canRefresh && distance >= threshold;
+    if (armed !== drag.armed) {
+      drag.armed = armed;
+      status.textContent = armed ? prompt('Release to refresh','松开刷新') : '';
+    }
+    if (!edgeFrame) edgeFrame = requestAnimationFrame(follow);
+  }
+  function finishDrag() {
+    if (drag) release(drag.armed && !blocked() && atEdge(1));
+  }
+  function touchMove(e) {
+    if (!drag || drag.mouse) return;
+    pull(e.touches.length === 1 && e.touches[0]);
+    if (drag?.active && drag.startsAtEdge && e.cancelable) e.preventDefault();
+  }
+  function detachTouch() {
+    removeEventListener('touchmove', touchMove);
+  }
+  addEventListener('touchstart', e => {
+    detachTouch();
+    startDrag(e, e.touches.length === 1 && e.touches[0], false);
+    // Native scrolling remains passive for gestures starting in the body.
+    if (drag) addEventListener('touchmove', touchMove, {passive:!drag.side});
+  }, passive);
+  addEventListener('touchend', e => {
+    detachTouch();
+    if (drag && !drag.mouse && !e.touches.length) finishDrag();
+  }, passive);
+  addEventListener('touchcancel', () => {detachTouch();cancelMotion()}, passive);
+  addEventListener('mousedown', e => startDrag(e, e, true));
+  addEventListener('mousemove', e => {
+    if (drag && drag.mouse) pull((e.buttons & 1) && e);
+  }, passive);
+  addEventListener('mouseup', e => {
+    if (e.button === 0 && drag && drag.mouse) finishDrag();
+  }, passive);
+
+  // Ease discrete wheel steps towards an accumulated destination. Use elapsed
+  // time so the response is the same on 60 Hz and high-refresh displays.
+  function step(now) {
+    wheelFrame = 0;
+    if (blocked() || Math.abs(scrollY - position) > 2) return;
+    const dt = Math.max(0, Math.min(64, now - lastFrame));
+    lastFrame = now;
+    const end = Math.min(target, limit());
+    position += (end - position) * (1 - Math.exp(-dt / 50));
+    if (Math.abs(end - position) < .65) position = end;
+    window.scrollTo({top:position,behavior:'instant'});
+    if (position !== end) wheelFrame = requestAnimationFrame(step);
+  }
+  // Give the wheel the same unbounded resistance. Smooth only the approach
+  // to the moving target, then return directly with the same spring.
+  function endWheelPull() {
+    wheelPull = 0;
+    bounce(0);
+  }
+  function followWheel(now) {
+    edgeFrame = 0;
+    const dt = Math.max(0, now - previousTime);
+    previousTime = now;
+    const goal = Math.sign(wheelPull) * stretch(Math.abs(wheelPull));
+    const y = goal + (offset - goal) * Math.exp(-dt / 26);
+    paint(y, 0);
+    if (now - lastWheel >= 55) endWheelPull();
+    else edgeFrame = requestAnimationFrame(followWheel);
+  }
+  function wheel(e) {
+    if (blocked() || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey ||
+        Math.abs(e.deltaX) >= Math.abs(e.deltaY) || e.target.closest?.('iframe,dialog,select,textarea,[contenteditable]')) return stopWheel();
+    const now = performance.now();
+    const dy = e.deltaY * (e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? root.clientHeight : 1);
+    if (now - lastWheel > 180) stepped = e.deltaMode !== 0 || (Math.abs(dy) >= 48 && Number.isInteger(dy) && !e.deltaX);
+    lastWheel = now;
+    if (drag) release();
+    if (wheelPull * dy > 0) endWheelPull();
+    const side = dy > 0 ? -1 : 1;
+    if (atEdge(side)) {
+      stopWheel();
+      if (!wheelPull) {
+        cancelAnimationFrame(edgeFrame);
+        spring = null;
+        previousTime = now;
+        wheelPull = side * unstretch(Math.max(0, side * offset));
+        edgeFrame = requestAnimationFrame(followWheel);
+      }
+      wheelPull -= dy * .23;
+      return;
+    }
+    if (!stepped || !e.cancelable) return stopWheel();
+    e.preventDefault();
+    if (!wheelFrame) {
+      target = position = scrollY;
+      lastFrame = now;
+      wheelFrame = requestAnimationFrame(step);
+    }
+    if ((target - position) * dy < 0) target = position;
+    target = Math.max(0, Math.min(limit(), target + dy));
+  }
+  addEventListener('wheel', wheel, {passive:false});
+  addEventListener('scroll', () => {
+    if (drag?.active && !atEdge(drag.side)) release();
+    if (wheelPull && !atEdge(wheelPull)) endWheelPull();
+  }, passive);
+  for (const event of ['keydown','blur','pagehide','hashchange']) addEventListener(event, cancelMotion);
+  function updateMotion() {
+    cancelMotion();
+    root.classList.toggle('elastic', !reducedMotion.matches);
+  }
+  reducedMotion.addEventListener('change', updateMotion);
+  updateMotion();
+}
+
 })();</script></body></html>

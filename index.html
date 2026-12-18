@@ -406,9 +406,8 @@ html.elastic {overscroll-behavior-y:none}
   .eyebrow::before {width:22px}
   .hero .portrait {grid-area:2/2/3/3;align-self:center;width:100%;height:auto;aspect-ratio:1;border:0}
   html[lang] .hero h1 {grid-area:2/1/3/2;align-self:center;font-size:clamp(28px,8.7vw,43px);line-height:1.15;letter-spacing:-.035em}
-  html[lang="zh-CN"] .hero h1 {font-size:clamp(32px,9vw,42px)}
-  html[lang] .hero .name-secondary {display:block;margin:5px 0 0;font-size:18px;line-height:1.35}
-  html[lang="zh-CN"] .hero h1 .name-secondary {font-size:.51em}
+  html[lang="zh-CN"] .hero h1 {display:block}
+  html[lang] .hero h1 .name-secondary {display:block;margin:5px 0 0;font-size:18px;line-height:1.35}
   html[lang] .hero .hero-role {grid-area:3/1/4/3;margin:16px 0 0;font-size:14px;line-height:1.55;letter-spacing:0;text-wrap:balance}
   .hero .profile-contact {grid-area:4/1/5/3;display:inline-flex;align-items:center;justify-self:start;margin:0;min-height:44px;font-size:14px}
   .hero .profile-contact::before {content:"";width:16px;height:11px;border:1.3px solid currentColor;margin-right:8px;border-radius:1px;background:linear-gradient(33deg,transparent 45%,currentColor 47% 55%,transparent 57%) left top/50% 55% no-repeat,linear-gradient(-33deg,transparent 45%,currentColor 47% 55%,transparent 57%) right top/50% 55% no-repeat}
@@ -1052,6 +1051,72 @@ html[lang="zh-CN"] .finder-title {font-family:Georgia,"Times New Roman",var(--zh
   .finder-steps button:active,.find-trail button:active {transform:scale(.9)}
 }
 @media print {.find-trail {display:none!important}}
+
+/* Paper connections */
+#paper-map{border-top:1px solid var(--line);margin-top:32px;padding-top:24px}
+.map-top,.map-key{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.map-top h3{margin:0 auto 0 0}
+.map-key{font:12px/1.5 var(--sans);color:#536b60;font-variant-numeric:tabular-nums}
+.map-key time:first-child{margin-left:6px}
+.map-key i{width:84px;height:7px;background:linear-gradient(90deg,#bfd6c2,#10493d);border-radius:1px}
+.map-plane{position:relative;height:clamp(264px,30vw,348px);isolation:isolate;margin:10px 0 -16px}
+.map-plane canvas,.map-plane svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.map-plane canvas{mask-image:linear-gradient(transparent,#000 12% 88%,transparent)}
+.map-plane line{stroke:#4c7867;stroke-linecap:round;opacity:var(--weight)}
+.map-plane line.lit{opacity:.92;stroke:#275a49}
+.map-node{position:absolute;translate:-50% -50%;width:40px;height:40px;display:grid;place-items:center}
+.map-node a{position:absolute;display:flex;align-items:center;min-height:40px;color:var(--ink);white-space:nowrap;font:600 15px/1.3 var(--sans);text-shadow:0 0 5px var(--paper),0 0 10px var(--paper),0 0 14px var(--paper)}
+.map-node.left a{right:100%;padding-right:5px}
+.map-node.right a{left:100%;padding-left:5px}
+.map-node time{position:absolute;top:calc(50% + 12px);font:12px/1.3 var(--sans);color:#426454;opacity:0;translate:0 -4px}
+.map-node.left time{right:5px}
+.map-node button{padding:0;background:none;border:none;cursor:pointer;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;touch-action:manipulation}
+.map-node button::before,.map-node button::after{content:"";grid-area:1/1;border-radius:50%}
+.map-node button::before{background:var(--tone);width:18px;height:18px;border:1.5px solid #386350;box-shadow:0 0 0 3px var(--paper),0 1px 12px #325e5026}
+.map-node button::after{width:30px;height:30px;border:1.4px solid var(--accent);opacity:0;scale:.55}
+.map-node.hot button::after{opacity:1;scale:1}
+.map-node.hot button::before{scale:1.09}
+.map-node.hot a{color:#0d4839}
+.map-node.hot time{opacity:1;translate:0 0}
+.map-node.dim,.map-plane line.dim{opacity:.5}
+.map-plane line.weak.dim{opacity:.04}
+.map-node a span{background:linear-gradient(currentColor,currentColor) left bottom/0 1px no-repeat;padding:4px 0}
+.map-node a:hover span,.map-node a:focus-visible span{background-size:100% 1px}
+@media(prefers-reduced-motion:no-preference){
+  .map-node a span{transition:background-size .32s var(--ease-out)}
+  .map-node,.map-plane line,.map-node time{transition:opacity .26s ease,translate .42s var(--spring),stroke .26s}
+  .map-node button::before,.map-node button::after{transition:scale .55s var(--spring),opacity .2s}
+  .map-node button:active::before{scale:.78}
+  .map-plane.enter canvas{animation:map-cloud .88s ease-out both}
+  .map-plane.enter svg{animation:map-cloud .72s ease-out both}
+  .map-plane.enter .map-node{animation:map-arrive .78s var(--spring) var(--delay) backwards}
+  @keyframes map-arrive{from{transform:translate(var(--dx),var(--dy)) scale(.72);opacity:0}to{transform:none;opacity:1}}
+  @keyframes map-cloud{from{opacity:0;scale:.93}to{opacity:1;scale:1}}
+}
+@media(max-width:900px){
+  .map-node a{font-size:13px}
+}
+@media(max-width:760px){
+  .map-plane{height:clamp(374px,95vw,450px);margin:10px 0 -10px}
+  .map-key{gap:6px;font-size:11px}
+  .map-key i{width:58px}
+  .map-node a{font-size:clamp(12px,3.25vw,14px)}
+  .map-node button::before{width:16px;height:16px}
+  .map-node button::after{width:25px;height:25px}
+  .map-node,.map-node button{width:28px}
+  .map-node a::before{content:"";position:absolute;width:var(--leader);height:1px;background:#769382;transform:rotate(var(--angle));transform-origin:left center;opacity:.72;pointer-events:none}
+  .map-node.upper a::before{top:calc(50% + 14px)}
+  .map-node.lower a::before{bottom:calc(50% + 14px)}
+  .map-node a::before{left:50%}
+  .map-node.left a,.map-node.right a{left:auto;right:auto;padding:0;translate:var(--text-shift) 0}
+  .map-node.upper a{bottom:calc(100% + 1px)}
+  .map-node.lower a{top:calc(100% + 1px)}
+  .map-node.upper time{top:auto;bottom:calc(50% + 13px)}
+  .map-node.left time,.map-node.right time{right:auto}
+  .map-node a{justify-content:center}
+}
+@media(max-width:480px){.map-key{flex-basis:100%}}
+@media print{.map-plane{break-inside:avoid}.map-node time{opacity:1}}
 </style></head>
 <body id="top"><a class="skip" href="#main-content"><span  data-en="Skip to content" data-zh="跳至正文">Skip to content</span></a>
 <header class="header"><div class="wrap header-inner"><a class="brand" href="#top"><span  data-en="Yang-Yang Li" data-zh="李洋阳">Yang-Yang Li</span></a><nav class="navigation" aria-label="Main navigation" data-en-label="Main navigation" data-zh-label="主导航"><a href="#research"><span  data-en="Research" data-zh="研究方向">Research</span></a><a href="#publications"><span  data-en="Publications" data-zh="论文">Publications</span></a><a href="#talks"><span data-en="Talks" data-zh="报告">Talks</span></a><a href="#background"><span  data-en="Background" data-zh="学术经历">Background</span></a><a href="#activities"><span  data-en="Activities" data-zh="学术活动">Activities</span></a><a href="#contact"><span  data-en="Contact" data-zh="联系方式">Contact</span></a><button class="language" id="language-toggle" aria-label="Switch to Chinese" type="button" hidden>中文</button></nav>
@@ -1361,6 +1426,102 @@ return {compact,header,nav,menu,drawer,resources,chapterLinks,reducedMotion,
 
 <figcaption><span  data-en="A honeycomb lattice with spin-1 sites inserted along its bonds, illustrating the decorated AKLT geometry." data-zh="在蜂窝晶格的键上插入自旋 1 格点，构成装饰 AKLT 模型。">A honeycomb lattice with spin-1 sites inserted along its bonds, illustrating the decorated AKLT geometry.</span></figcaption></figure></article>
 <div class="research-grid"><article class="research-item" id="fermion-symmetry"><h3  data-en="Fermionic symmetries and mass generation" data-zh="费米子对称性与质量生成">Fermionic symmetries and mass generation</h3><p  data-en="I am interested in how symmetry constrains fermion masses and the possibility of a symmetry-preserving gapped phase. The combined action of C-R-T and internal symmetries can forbid bilinear mass terms, while interactions may allow a gap. I study how these constraints depend on spacetime dimension and fermion content, and how they are related between continuum descriptions and microscopic lattice models." data-zh="我关注对称性如何约束费米子质量项，以及保持对称性的有隙相能否存在。C-R-T 与内部对称性可以禁止双线性质量项，而相互作用可能提供保持对称性的开隙机制。相关问题包括这些约束如何依赖时空维数、费米子类型与味数，以及连续理论与微观晶格模型的对称性如何对应。">I am interested in how symmetry constrains fermion masses and the possibility of a symmetry-preserving gapped phase. The combined action of C-R-T and internal symmetries can forbid bilinear mass terms, while interactions may allow a gap. I study how these constraints depend on spacetime dimension and fermion content, and how they are related between continuum descriptions and microscopic lattice models.</p><div class="research-links"><a href="#crt"><span data-en="First-quantized theory" data-zh="第一量子化理论">First-quantized theory</span></a><a href="#smg"><span data-en="Many-body theory" data-zh="多体理论">Many-body theory</span></a><a href="https://youtu.be/xkcA76EYcJE" data-lecture-link><span data-en="Video lecture" data-zh="视频讲解">Video lecture</span></a></div></article><article class="research-item" id="topological-edges"><h3  data-en="Topology and edge states" data-zh="拓扑与边缘态">Topology and edge states</h3><p  data-en="I study boundary and confined states in altermagnetic systems. In the BHZ model, I analyze floating edge bands separated from the bulk across the Brillouin zone. On a superconducting topological-insulator surface, I study Andreev-confined Majorana end modes, whose topology, localization, and spin structure can be tuned by the altermagnetic strength and orientation." data-zh="我研究交错磁性体系中的边界态与束缚态：在 BHZ 模型中，分析整个布里渊区内与体能带分离的漂浮边缘能带；在具有超导近邻效应的拓扑绝缘体表面，研究 Andreev 束缚形成的 Majorana 端态，以及交错磁性强度和取向对其拓扑性质、局域化与自旋结构的调控。">I study boundary and confined states in altermagnetic systems. In the BHZ model, I analyze floating edge bands separated from the bulk across the Brillouin zone. On a superconducting topological-insulator surface, I study Andreev-confined Majorana end modes, whose topology, localization, and spin structure can be tuned by the altermagnetic strength and orientation.</p><div class="research-links"><a href="#floating"><span data-en="Floating edge bands" data-zh="漂浮边缘能带">Floating edge bands</span></a><a href="#majorana"><span data-en="Majorana end modes" data-zh="Majorana 端态">Majorana end modes</span></a></div></article><article class="research-item" id="fuzzy-sphere"><h3  data-en="Critical phenomena on the fuzzy sphere" data-zh="模糊球上的临界现象">Critical phenomena on the fuzzy sphere</h3><p  data-en="My current work on the three-state Potts model uses the fuzzy sphere to investigate critical behavior through finite-size spectra and operator structure. I examine whether these data are consistent with a three-dimensional conformal field theory and how finite-size effects influence that interpretation. Exact diagonalization provides a way to compare energy levels across accessible system sizes." data-zh="目前，我在研究模糊球上的三态 Potts 模型，通过有限尺寸能谱与算符结构考察其临界行为。研究重点是这些特征能否与三维共形场论的描述相符，以及有限尺寸效应会如何影响这一判断。通过精确对角化，比较可计算尺寸范围内的能级变化。">My current work on the three-state Potts model uses the fuzzy sphere to investigate critical behavior through finite-size spectra and operator structure. I examine whether these data are consistent with a three-dimensional conformal field theory and how finite-size effects influence that interpretation. Exact diagonalization provides a way to compare energy levels across accessible system sizes.</p><p class="methods" data-en="Finite-size spectra · Operator structure · Conformal field theory" data-zh="有限尺寸能谱 · 算符结构 · 共形场论">Finite-size spectra · Operator structure · Conformal field theory</p></article></div>
+<div id="paper-map" hidden>
+  <div class="map-top">
+    <h3 class="subhead" data-en="Paper connections" data-zh="论文关联图">Paper connections</h3>
+    <div class="map-key">arXiv v1 <time></time><i></i><time></time></div>
+  </div>
+  <div class="map-plane">
+    <canvas aria-hidden="true"></canvas>
+    <svg aria-hidden="true" width="100%" height="100%"></svg>
+  </div>
+</div>
+<script type="application/json" id="map-data">{
+  "asOf": "2026-12-18",
+  "dates": {
+    "majorana": "2026-11-30",
+    "crt": "2024-12-16",
+    "floating": "2024-08-27",
+    "smg": "2024-12-27"
+  },
+  "refs": 277,
+  "literature": 8205,
+  "team": 682,
+  "total": 8802,
+  "pairs": {
+    "majorana-crt": {
+      "x": 0.08777,
+      "y": 0.009198,
+      "sharedRefs": 1,
+      "sharedAuthors": 3
+    },
+    "majorana-floating": {
+      "x": 0.750487,
+      "y": 1.0,
+      "sharedRefs": 25,
+      "sharedAuthors": 135
+    },
+    "majorana-smg": {
+      "x": 0.052362,
+      "y": 0.016598,
+      "sharedRefs": 0,
+      "sharedAuthors": 3
+    },
+    "crt-floating": {
+      "x": 0.135115,
+      "y": 0.009198,
+      "sharedRefs": 0,
+      "sharedAuthors": 3
+    },
+    "crt-smg": {
+      "x": 0.700971,
+      "y": 0.554172,
+      "sharedRefs": 12,
+      "sharedAuthors": 242
+    },
+    "floating-smg": {
+      "x": 0.076577,
+      "y": 0.016598,
+      "sharedRefs": 0,
+      "sharedAuthors": 3
+    }
+  },
+  "positions": {
+    "majorana": [
+      -0.499188,
+      0.066384
+    ],
+    "crt": [
+      0.478602,
+      -0.197262
+    ],
+    "floating": [
+      -0.480225,
+      -0.063202
+    ],
+    "smg": [
+      0.500812,
+      0.194079
+    ]
+  },
+  "cloud": {
+    "10": 581,
+    "5": 1187,
+    "4": 2043,
+    "8": 1849,
+    "1": 1657,
+    "2": 530,
+    "15": 60,
+    "9": 29,
+    "11": 54,
+    "14": 33,
+    "13": 35,
+    "12": 45,
+    "7": 24,
+    "6": 41,
+    "3": 37
+  }
+}</script>
 
 </section>
 <section class="section" id="publications"><div class="section-heading"><span class="section-number">02</span><h2  data-en="Publications &amp; preprints" data-zh="论文与预印本">Publications &amp; preprints</h2><a class="heading-link" href="https://scholar.google.com/citations?hl=en&amp;user=APMFh_gAAAAJ">Google Scholar&nbsp;↗</a></div>
@@ -1455,7 +1616,7 @@ return {compact,header,nav,menu,drawer,resources,chapterLinks,reducedMotion,
 <article class="experience-item" id="edge-experience"><p class="date" data-en="June 2024–November 2026" data-zh="2024 年 6 月—2026 年 11 月">June 2024–November 2026</p><div><h4 data-en="Floating edge bands and Majorana end modes in altermagnetic systems" data-zh="交错磁性体系中的漂浮边缘能带与 Majorana 端态">Floating edge bands and Majorana end modes in altermagnetic systems</h4>
 <p data-en="With Song-Bo Zhang, I studied floating edge bands in the altermagnetic BHZ model. I mapped the phases using Chern and winding numbers, solved for edge spectra and wave functions, and computed spin-resolved surface densities of states using iterative Green’s functions. For an altermagnetic strip, I derived the Andreev quantization condition and an effective one-dimensional model for Majorana end modes. We traced their multi-peaked spin density to interference between transverse modes." data-zh="我与张松波合作，研究了交错磁性 BHZ 模型中的漂浮边缘能带。我利用陈数和绕数确定相图，解析求解边缘态能谱和波函数，并用迭代格林函数计算自旋分辨的表面态密度。在交错磁性条带中，我推导了 Andreev 束缚能带的量子化条件和 Majorana 端态的有效一维模型。我们发现，端态自旋密度的多峰结构源于横向模式之间的干涉。">With Song-Bo Zhang, I studied floating edge bands in the altermagnetic BHZ model. I mapped the phases using Chern and winding numbers, solved for edge spectra and wave functions, and computed spin-resolved surface densities of states using iterative Green’s functions. For an altermagnetic strip, I derived the Andreev quantization condition and an effective one-dimensional model for Majorana end modes. We traced their multi-peaked spin density to interference between transverse modes.</p></div></article></div>
 </section>
-<section class="section" id="activities"><div class="section-heading"><span class="section-number">05</span><h2  data-en="Academic activities" data-zh="学术活动">Academic activities</h2></div><article class="activity pending" id="aps-summit"><p class="date">2027</p><div><h3  data-en="APS Global Physics Summit" data-zh="美国物理学会（APS）全球物理峰会">APS Global Physics Summit</h3><p  data-en="Abstract submitted for an oral presentation" data-zh="已提交口头报告摘要">Abstract submitted for an oral presentation</p></div></article><article class="activity" id="ias-workshop"><p class="date">2026.11–12</p><div><h3  data-en="Workshop on Quantum Fields, Matter and their Symmetries" data-zh="量子场、物质及其对称性研讨会">Workshop on Quantum Fields, Matter and their Symmetries</h3><p  data-en="November 30–December 4 · Institute for Advanced Study, Princeton · Attended" data-zh="11 月 30 日–12 月 4 日 · 普林斯顿高等研究院 · 已参加">November 30–December 4 · Institute for Advanced Study, Princeton · Attended</p></div></article><article class="activity" id="tensor-school"><p class="date">2026.10</p><div><h3  data-en="European Tensor Networks School" data-zh="欧洲张量网络讲习班">European Tensor Networks School</h3><p  data-en="October 26–30 · Isaac Newton Institute, Cambridge · Participant" data-zh="10 月 26–30 日 · 剑桥艾萨克·牛顿研究所 · 学员">October 26–30 · Isaac Newton Institute, Cambridge · Participant</p></div></article><article class="activity" id="princeton-school"><p class="date">2026.07</p><div><h3  data-en="Princeton Summer School on Condensed Matter Physics" data-zh="普林斯顿凝聚态物理暑期学校">Princeton Summer School on Condensed Matter Physics</h3><p  data-en="July 20–24 · Princeton, New Jersey · Participant" data-zh="7 月 20–24 日 · 美国新泽西州普林斯顿 · 学员">July 20–24 · Princeton, New Jersey · Participant</p></div></article></section>
+<section class="section" id="activities"><div class="section-heading"><span class="section-number">05</span><h2  data-en="Academic activities" data-zh="学术活动">Academic activities</h2></div><article class="activity pending" id="aps-summit"><p class="date">2027</p><div><h3  data-en="APS Global Physics Summit" data-zh="美国物理学会（APS）全球物理峰会">APS Global Physics Summit</h3><p  data-en="Abstract submitted for an oral presentation" data-zh="已提交口头报告摘要">Abstract submitted for an oral presentation</p></div></article><article class="activity" id="ias-workshop"><p class="date">2026.11–12</p><div><h3  data-en="Workshop on Quantum Fields, Matter and their Symmetries" data-zh="量子场、物质及其对称性研讨会">Workshop on Quantum Fields, Matter and their Symmetries</h3><p  data-en="November 30–December 4 · Institute for Advanced Study, Princeton · Participant" data-zh="11 月 30 日–12 月 4 日 · 普林斯顿高等研究院 · 参会者">November 30–December 4 · Institute for Advanced Study, Princeton · Participant</p></div></article><article class="activity" id="tensor-school"><p class="date">2026.10</p><div><h3  data-en="European Tensor Networks School" data-zh="欧洲张量网络讲习班">European Tensor Networks School</h3><p  data-en="October 26–30 · Isaac Newton Institute, Cambridge · Participant" data-zh="10 月 26–30 日 · 剑桥艾萨克·牛顿研究所 · 学员">October 26–30 · Isaac Newton Institute, Cambridge · Participant</p></div></article><article class="activity" id="princeton-school"><p class="date">2026.07</p><div><h3  data-en="Princeton Summer School on Condensed Matter Physics" data-zh="普林斯顿凝聚态物理暑期学校">Princeton Summer School on Condensed Matter Physics</h3><p  data-en="July 20–24 · Princeton, New Jersey · Participant" data-zh="7 月 20–24 日 · 美国新泽西州普林斯顿 · 学员">July 20–24 · Princeton, New Jersey · Participant</p></div></article></section>
 <section class="contact" id="contact"><div><h2  data-en="Contact" data-zh="联系方式">Contact</h2><p><span  data-en="Department of Physics and Astronomy, Stony Brook University" data-zh="纽约石溪大学物理与天文学系">Department of Physics and Astronomy, Stony Brook University</span></p><p>100 Nicolls Road, Stony Brook, NY 11794, USA</p><div class="contact-links"><a href="mailto:yang-yang.li@stonybrook.edu">yang-yang.li@stonybrook.edu</a><a href="https://www.stonybrook.edu/physics/"><span  data-en="Department ↗" data-zh="院系主页 ↗">Department ↗</span></a></div></div><div class="contact-right"><a href="https://zosterops-lyy.github.io/assets/Yang-Yang_Li_CV.pdf"><span  data-en="Curriculum vitae" data-zh="学术简历">Curriculum vitae</span> ↗</a><p style="margin-top:8px">Yang-Yang Li · 李洋阳</p></div></section>
 </main><footer class="wrap footer"><span>Yang-Yang Li · Stony Brook University</span><span class="site-credit" data-en="Built together with ChatGPT" data-zh="与 ChatGPT 共同制作">Built together with ChatGPT</span><a href="#top"><span  data-en="Back to top ↑" data-zh="返回顶部 ↑">Back to top ↑</span></a></footer>
 </div></div>
@@ -1467,6 +1628,156 @@ return {compact,header,nav,menu,drawer,resources,chapterLinks,reducedMotion,
 const {compact,header,nav,menu,drawer,resources,chapterLinks,reducedMotion,
   showContents,hideContents,hooks,switchLanguage} = siteHeader;
 siteHeader.translateContent();
+
+// The fitted positions and the bibliography membership counts are rebuilt by
+// _paper_map.py. Rotate the same fit for phones; never stretch one axis.
+function setupPaperMap() {
+  const map = document.getElementById('paper-map');
+  const plane = map.querySelector('.map-plane');
+  const canvas = plane.querySelector('canvas');
+  const data = JSON.parse(document.getElementById('map-data').textContent);
+  const ids = Object.keys(data.positions);
+  const labels = {
+    majorana:['Majorana strip','条带 Majorana 模'],
+    crt:['First-quantized CRT','一次量子化 CRT'],
+    floating:['Floating edge bands','漂浮边缘能带'],
+    smg:['Many-body C-R-T','多体 C-R-T']
+  };
+  const times = Object.values(data.dates).map(Date.parse);
+  const start = Math.min(...times), end = Math.max(...times);
+  map.querySelectorAll('time').forEach((el,i)=>{
+    el.textContent = new Date(i ? end : start).toISOString().slice(0,7);
+  });
+
+  const edges = Object.entries(data.pairs).map(([key,{x,y}])=>{
+    const [a,b] = key.split('-'), weight = (x+y)/2;
+    const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.style.setProperty('--weight',.045+weight*.79);
+    line.setAttribute('stroke-width',.7+weight*2);
+    line.classList.toggle('weak',weight<.2);
+    plane.querySelector('svg').append(line);
+    return {line,a,b,weight};
+  });
+  let pinned = null;
+  function highlight(id) {
+    const bright = new Set([id]);
+    for (const {a,b,line,weight} of edges) {
+      const lit = weight>=.2 && (a===id || b===id);
+      if (lit) {bright.add(a);bright.add(b)}
+      line.classList.toggle('lit',lit);
+      line.classList.toggle('dim',!!id && !lit);
+    }
+    for (const key of ids) {
+      nodes[key].classList.toggle('hot',key===id);
+      nodes[key].classList.toggle('dim',!!id && !bright.has(key));
+      nodes[key].querySelector('button').setAttribute('aria-pressed',key===pinned);
+    }
+  }
+  const nodes = {};
+  ids.forEach((id,i)=>{
+    const el = nodes[id] = document.createElement('div');
+    const [en,zh] = labels[id], date = data.dates[id];
+    el.className = 'map-node';
+    el.innerHTML = '<button type="button" aria-pressed="false"></button><a href="#'+id+'"><span></span><time>'+date+'</time></a>';
+    const button = el.querySelector('button'), name = el.querySelector('span');
+    name.dataset.en = en;
+    name.dataset.zh = zh;
+    button.dataset.enLabel = en+' · '+date;
+    button.dataset.zhLabel = zh+' · '+date;
+    const fraction = (Date.parse(date)-start)/(end-start || 1);
+    el.style.setProperty('--tone','color-mix(in srgb, #10493d '+(fraction*100)+'%, #bfd6c2)');
+    el.style.setProperty('--delay',Math.round(fraction*120)+'ms');
+    el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse') highlight(id)});
+    el.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse') highlight(pinned)});
+    el.addEventListener('focusin',()=>highlight(id));
+    el.addEventListener('focusout',()=>highlight(pinned));
+    button.addEventListener('click',()=>{pinned = pinned===id ? null : id;highlight(pinned)});
+    plane.append(el);
+  });
+  plane.addEventListener('click',e=>{
+    if (e.target===plane) {pinned=null;highlight(null)}
+  });
+  plane.addEventListener('keydown',e=>{
+    if (e.key==='Escape') {pinned=null;highlight(null)}
+  });
+  siteHeader.translateContent(map);
+  map.hidden = false;
+
+  // Each faint speck represents one reachable OpenAlex work. Membership fixes
+  // its centroid. A seeded Gaussian spread reveals density without a live API.
+  function drawCloud(points,scale,w,h) {
+    const ratio = Math.min(devicePixelRatio,2);
+    canvas.width = Math.round(w*ratio);
+    canvas.height = Math.round(h*ratio);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.scale(ratio,ratio);
+    let seed = 42;
+    function random() {
+      seed = (Math.imul(seed,1664525)+1013904223)>>>0;
+      return (seed+.5)/4294967296;
+    }
+    ctx.fillStyle = '#457966';
+    for (const [mask,count] of Object.entries(data.cloud)) {
+      const members = ids.filter((_,i)=>Number(mask)&(1<<i));
+      const mean = axis=>members.reduce((s,id)=>s+points[id][axis],0)/members.length;
+      const x = mean(0), y = mean(1);
+      const spread = scale * (members.length===1 ? .094 : .132);
+      for (let k=0;k<count;k++) {
+        const r = spread*Math.sqrt(-2*Math.log(random())), angle = random()*Math.PI*2;
+        const size = (.44+random()*.86)*Math.min(1,scale/370);
+        ctx.globalAlpha = .08+random()*.28;
+        ctx.beginPath();
+        ctx.arc(x+r*Math.cos(angle),y+r*Math.sin(angle),size,0,Math.PI*2);
+        ctx.fill();
+      }
+    }
+  }
+  const mobile = compact;
+  function layout() {
+    const w = plane.clientWidth, h = plane.clientHeight;
+    if (!w || !h) return;
+    const narrow = mobile.matches, angle = narrow ? Math.PI/2 : .075;
+    const scale = narrow ? h*.57 : Math.min(w*.52,h*1.52,w-360);
+    const points = {};
+    for (const id of ids) {
+      const [u,v] = data.positions[id], el = nodes[id];
+      const x = w/2+scale*(u*Math.cos(angle)-v*Math.sin(angle));
+      const y = h/2+scale*(u*Math.sin(angle)+v*Math.cos(angle) - (narrow ? 0 : .035));
+      points[id] = [x,y];
+      el.style.left = x+'px';
+      el.style.top = y+'px';
+      el.className = 'map-node '+(x<w/2?'left':'right')+(y<h/2?' upper':' lower');
+      el.style.setProperty('--dx',(w/2-x)*.2+'px');
+      el.style.setProperty('--dy',(h/2-y)*.2+'px');
+      if (narrow) {
+        const shift = (x<w/2 ? .24 : .76)*w-x;
+        const dy = y<h/2 ? 27 : -27;
+        el.style.setProperty('--text-shift',shift+'px');
+        el.style.setProperty('--leader',(Math.hypot(shift,dy)-14)+'px');
+        el.style.setProperty('--angle',Math.atan2(dy,-shift)+'rad');
+      }
+    }
+    for (const {line,a,b} of edges) {
+      line.setAttribute('x1',points[a][0]);line.setAttribute('y1',points[a][1]);
+      line.setAttribute('x2',points[b][0]);line.setAttribute('y2',points[b][1]);
+    }
+    drawCloud(points,scale,w,h);
+    highlight(pinned);
+  }
+  layout();
+  new ResizeObserver(layout).observe(plane);
+  mobile.addEventListener('change',layout);
+  const reveal = new IntersectionObserver(entries=>{
+    if (entries.some(e=>e.isIntersecting)) {
+      plane.classList.add('enter');
+      reveal.disconnect();
+    }
+  },{threshold:.2});
+  reveal.observe(plane);
+}
+setupPaperMap();
+
 const figureDialog = document.getElementById('figure-dialog');
 const dialogImage = document.getElementById('dialog-image');
 const dialogTitle = document.getElementById('dialog-title');
@@ -1931,7 +2242,7 @@ function translatePage() {
   stopEdgeMotion();
   const y = scrollY;
   const bar = header.getBoundingClientRect().bottom;
-  const reference = [...document.querySelectorAll('.hero,.section-heading,.section-lead,.featured,.research-item,.paper,.lecture:not([hidden]),.activity,.education-item,.experience-item,.award,.contact')]
+  const reference = [...document.querySelectorAll('.hero,.section-heading,.section-lead,.featured,.research-item,#paper-map,.paper,.lecture:not([hidden]),.activity,.education-item,.experience-item,.award,.contact')]
     .find(item => item.getBoundingClientRect().bottom > bar + 30);
   const before = reference && layoutTop(reference);
   // Don't let native scroll anchoring compensate for the same reflow twice.
@@ -2424,7 +2735,7 @@ followLectureLink();
       return Array.from(node.childNodes,n=>read(n,lang)).join(' ').replace(/\s+/g,' ').replace(/ ([,.])/g,'$1').trim();
     };
     return Array.from(document.querySelectorAll(
-      '#home,#research,#aklt,.research-item,#publications,.paper,.talk,#background,.education-item,.award,'+
+      '#home,#research,#aklt,.research-item,#paper-map,#publications,.paper,.talk,#background,.education-item,.award,'+
       '.experience-item,#activities,#activities .activity,#contact'
     ), target => {
       const paper = target.classList.contains('paper'), video = target.classList.contains('talk');
@@ -2434,6 +2745,7 @@ followLectureLink();
       const heading = target.querySelector('h1,h2,h3,h4');
       const selector = target.id==='home' ? '.hero-role,.bio,.hero-links .wide-label,.profile-contact' :
         target.id==='contact' ? 'a,p' : target.id==='research' ? '.section-lead' :
+        target.id==='paper-map' ? '.map-key' :
         target.matches('section') ? '.section-heading h2' :
         paper ? '.paper-type,.authors,.venue,.paper-summary,.figure-label,.paper-actions a,figcaption>span' :
         video ? 'p:not(.date),.research-links a[data-lecture-link]' : 'p:not(.date),.methods,.project-label,figcaption>span';
@@ -2475,6 +2787,7 @@ followLectureLink();
         add(document.querySelector('#smg .paper-actions a[href*="arxiv.org"]')?.textContent,46);
         for (const link of lecture.querySelectorAll('[data-start]')) add(read(link,current),50,'body');
       }
+      if (target.id==='paper-map') add('scatter plot research map 论文散点图 合作网络 OpenAlex',80);
       if (target.id==='smg') add('SMG',114);
       if (target.id==='contact') add('email CV 简历',80);
       if (target.id==='home') add('Home About Bio 主页 简介',80);
@@ -2632,7 +2945,7 @@ followLectureLink();
     }
     const hits=[];
     index.forEach((entry,i)=>{
-      if (papersOnly && !entry.paper && !(parts.length===1 && entry.target.id==='publications')) return;
+      if (papersOnly && !entry.paper && entry.target.id!==(parts.length===1 ? 'publications' : 'paper-map')) return;
       if (preprints && !entry.fields.some(f=>f.key.startsWith('preprint'))) return;
       const matches=terms.map(rows=>rows[i]);
       if (matches.some(rows=>!rows.length)) return;

@@ -2313,29 +2313,98 @@ followLectureLink();
 
   // Search both translations, including collapsed text. Build the small index on demand.
   const compactText = text => text.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
-  const families = [
-    'aklt|affleck kennedy lieb tasaki|价键固体|vbs',
-    'spectral gap|spectral gaps|energy gap|谱隙|能隙|能谱间隙',
+  // Expand specific concepts rather than whole subject areas. No recursive expansion.
+  const physicsTerms = [
+    // Quantum many-body systems and methods
+    'condensed matter|凝聚态|凝聚体物理','many body|多体|多体体系',
+    'quantum many body|量子多体|量子多体物理','hamiltonian|哈密顿量|哈密顿算符|哈密顿体系',
+    'aklt|affleck kennedy lieb tasaki|价键固体|价键固态|valence bond solid|vbs',
+    'spectral gap|spectral gaps|energy gap|energy gaps|谱隙|能隙|能谱间隙|能量间隙|谱间隙',
+    'gap|gaps|能量隙','spin|spins|自旋','lattice|lattices|晶格|格点体系',
+    'uniform spectral gap|uniform spectral gaps|一致谱隙|统一谱隙|均匀谱隙',
+    'honeycomb lattice|honeycomb|蜂窝晶格|蜂巢晶格|蜂窝格子|蜂巢格子',
+    'decorations|decorated|decoration|装饰|随机装饰','bell bond|bell bonds|贝尔键|bell键',
+    'random bond|random bonds|随机键|无序键','spin 1|自旋一|自旋1',
+    'ground state|ground states|基态','ground space|ground spaces|基态空间|ground state space',
+    'overlap|overlaps|重叠|交叠','loop invariants|loop invariant|环路不变量|回路不变量',
+    'projective metric|射影度量|投影度量','cross lattice|十字晶格|十字形晶格|cross晶格',
     'tensor network|tensor networks|张量网络|张量网路|tn',
-    'crt|charge conjugation reflection time reversal|荷共轭反射时间反演',
-    'smg|symmetric mass generation|对称质量生成|对称质量产生|对称性质量生成',
-    'majorana|马约拉纳|马约拉那|马焦拉纳|马约拉纳费米子',
-    'altermagnet|altermagnetic|altermagnetism|交错磁性|交替磁性|交错磁体',
-    'edge states|boundary states|edge modes|边界态|边缘态',
-    'topology|topological|拓扑','fuzzy sphere|模糊球|模糊球面|非对易球面',
-    'potts|波茨|波兹','cft|conformal field theory|共形场论','exact diagonalization|ed|精确对角化',
-    'anomaly|反常|量子反常','dmrg|density matrix renormalization group|密度矩阵重整化群',
-    'prb|physical review b','ustc|中国科大|中科大|中国科学技术大学|university of science and technology of china',
-    'sbu|stony brook|石溪|石溪大学','ias|institute for advanced study|普林斯顿高等研究院',
-    'cv|resume|curriculum vitae|简历|履历','contact|email|mail|邮箱|邮件|联系方式|电邮',
-    'paper|papers|publications|publication|论文|文章|文献','talk|talks|lecture|seminar|video|youtube|讲座|视频|讲解',
-    'bibtex|bibliography|citation|引用格式|引用','scholar|google scholar|谷歌学术','orcid|研究者编号',
-    'awards|honors|奖项|奖学金|荣誉','education|学历|教育|教育经历','research experience|科研经历|研究经历',
-    'advisor|supervisor|导师','phd|doctorate|博士','bachelor|本科|学士',
-    'yang yang li|李洋阳|li yangyang','yi zhuang you|尤亦庄','juven wang|王浚帆','tzu chieh wei|魏子杰',
-    'song bo zhang|张松波','wenhan guo|郭文涵','quantum fields|qft|量子场论','aps|美国物理学会'
-  ].map(group => [...new Set(group.split('|').map(compactText))]);
+    'exact diagonalization|exact diagonalisation|ed|精确对角化|严格对角化|精确对角',
+    'dmrg|density matrix renormalization group|density matrix renormalisation group|密度矩阵重整化群',
+    'hopf algebra|hopf algebras|霍普夫代数|霍普代数|hopf代数',
+    // Fermions and symmetries
+    'fermion|fermions|fermionic|费米子|费米体系','dirac|狄拉克|迪拉克',
+    'crt|charge conjugation reflection time reversal|charge conjugation spatial reflection time reversal|荷共轭反射时间反演|电荷共轭空间反射时间反演',
+    'charge conjugation|电荷共轭|荷共轭','spatial reflection|空间反射|镜面反射',
+    'time reversal|time reversal symmetry|时间反演|时间反演对称性|时间反转|trs',
+    'internal symmetry|internal symmetries|内部对称性',
+    'symmetry|symmetries|对称性','symmetry group|symmetry groups|对称群',
+    'smg|symmetric mass generation|对称质量生成|对称质量产生|对称性质量生成|对称性质量产生|保持对称性的质量生成',
+    'mass generation|质量生成|质量产生','bilinear mass|bilinear masses|双线性质量|费米子双线性质量项',
+    'four fermion|四费米|四费米子相互作用','anomaly|anomalies|反常|量子反常',
+    'projective representation|projective representations|射影表示|投影表示',
+    'fractionalization|fractionalisation|分数化|对称性分数化','first quantized|first quantization|first quantised|第一量子化|一次量子化',
+    'eightfold periodicity|eightfold|八重周期性|八重周期|八周期|8重周期',
+    'domain wall|domain walls|畴壁|畴墙','domain wall reduction|畴壁降维|畴墙降维|畴壁约化',
+    'clifford algebra|clifford algebras|clifford代数|克利福德代数|克里福德代数',
+    'mass manifold|mass manifolds|质量流形','jordan wigner|jw transformation|jw transform|约旦维格纳变换|若尔当维格纳变换',
+    'stabilizer|stabilizers|稳定子','spacetime|时空','pi flux|π flux|π通量',
+    // Topological phases and boundary physics
+    'majorana|马约拉纳|马约拉那|马焦拉纳|马约拉纳费米子|马约拉纳模|马约拉纳模式',
+    'mzm|mzms|majorana zero mode|majorana zero modes|majorana end modes|majorana端态|majorana零模|马约拉纳零模|马约拉纳端态',
+    'altermagnet|altermagnets|altermagnetic|altermagnetism|交错磁性|交替磁性|交错磁体|交替磁体|交错磁序',
+    'altermagnetic strip|altermagnet strip|交错磁性条带|交错磁条带',
+    'edge state|edge states|boundary states|edge modes|边界态|边缘态|边缘模式|边缘模',
+    'end modes|端态|端模|端点模式','floating edge band|floating edge bands|漂浮边缘能带|悬浮边缘态|悬浮边缘带|漂浮边缘态',
+    'topology|topological|拓扑','topological insulator|topological insulators|拓扑绝缘体|ti',
+    'superconducting|superconductivity|superconductor|超导|超导体|超导近邻效应','andreev|安德烈夫|安德列夫',
+    'bhz|bernevig hughes zhang|bhz模型|bhz model','zeeman|塞曼|塞曼效应|zeeman field',
+    'brillouin zone|bz|布里渊区|布里渊区域','chern number|chern numbers|陈数|陈氏数',
+    'winding number|winding numbers|绕数|卷绕数|缠绕数','wave function|wave functions|波函数',
+    'green function|greens functions|greens function|格林函数',
+    'density of states|densities of states|态密度|dos','spin polarized|spin polarization|spin polarizations|自旋极化|自旋偏振',
+    'spin splitting|自旋劈裂|自旋分裂','localization|localisation|局域化|定域化',
+    // Critical phenomena
+    'fuzzy sphere|模糊球|模糊球面|非对易球面|非交换球面|模糊球模型',
+    'potts|波茨|波兹|potts模型|波茨模型|波兹模型|three state potts|3 state potts|q3 potts|三态波茨|三态potts',
+    'cft|conformal field theory|conformal field theories|共形场论|共形场理论|保角场论',
+    'critical phenomena|critical behavior|critical behaviour|临界行为|临界现象|临界性',
+    'finite size|finite sizes|有限尺寸|有限尺度','operator structure|算符结构|算子结构',
+    'spectra|spectrum|能谱','energy levels|能级','two dimensional|2d|二维','three dimensional|3d|三维',
+  ];
+  const families = [
+    ...physicsTerms,
+    // People, institutes and meetings
+    'yang yang li|李洋阳|li yangyang','yi zhuang you|尤亦庄|you yizhuang',
+    'juven wang|王浚帆|wang juven','tzu chieh wei|魏子杰|wei tzuchieh',
+    'song bo zhang|张松波|zhang songbo','wenhan guo|郭文涵|guo wenhan',
+    'shing tung yau|丘成桐|yau shing tung','zheyan wan|万喆彦|wan zheyan',
+    'zhenyu zhang|张振宇|zhang zhenyu',
+    'nicholas pomata|nikko pomata|nikko|nick pomata|pomata nicholas|pomata nikko',
+    'ustc|中国科大|中科大|中国科学技术大学|university of science and technology of china',
+    'sbu|stony brook|suny stony brook|stony brook university|石溪|石溪大学|纽约州立大学石溪分校|纽约石溪大学',
+    'ias|institute for advanced study|普林斯顿高等研究院|普林斯顿高研院',
+    'princeton|普林斯顿','cambridge|剑桥','isaac newton institute|牛顿研究所|ini',
+    'quantum fields|qft|量子场论|量子场','aps|美国物理学会|american physical society|aps global physics summit',
+    'summer school|暑期学校|暑校|夏校','workshop|研讨会|工作坊',
+    'oral presentation|口头报告|口头汇报','department of physics and astronomy|物理与天文学系|物理与天文系',
+    // Navigation and publication metadata
+    'prb|physical review b|phys rev b|物理评论b','arxiv|arxiv.org','preprint|preprints|预印本',
+    'paper|papers|article|articles|publications|publication|论文|文章|文献',
+    'journal article|journal articles|期刊论文|期刊文章','doi|数字对象标识符',
+    'talk|talks|lecture|lectures|seminar|video|youtube|讲座|视频|讲解|论文讲解|学术报告|视频讲解|动画讲座|paper discussion',
+    'bibtex|bib|bibliography|citation|引用格式|引用|参考文献','scholar|google scholar|谷歌学术|谷歌学者',
+    'orcid|研究者编号|orcid id','github|github主页','cv|resume|curriculum vitae|简历|履历|学术简历|个人简历',
+    'contact|email|mail|邮箱|邮件|联系方式|电邮|电子邮件|电子邮箱|联系邮箱|邮件地址',
+    'home|about|bio|主页|简介|个人简介|关于我','research|研究方向|研究兴趣|科研方向',
+    'awards|honors|奖项|荣誉|获奖经历','scholarship|scholarships|奖学金',
+    'education|学历|教育|教育经历|教育背景','research experience|科研经历|研究经历|科研经验',
+    'academic activities|学术活动|学术会议','advisor|advisors|supervisor|导师|指导老师',
+    'phd|doctorate|博士|博士生|博士研究生','bachelor|本科|学士|本科生',
+    'silsbee|silsbee prize','guo moruo|郭沫若|郭奖','national scholarship|国家奖学金|国奖'
+  ].map(group=>[...new Set(group.split('|').map(compactText))]);
   const synonyms = new Map(families.flatMap(group=>group.map(word=>[word,group])));
+  const technicalWords = new Set(families.slice(0,physicsTerms.length).flat());
   function field(text) {
     const offsets = [];
     let key = '';
@@ -2344,7 +2413,7 @@ followLectureLink();
       for (let k=0;k<part.length;k++) offsets.push(i);
       key += part;
     }
-    const words = [...text.matchAll(/[a-z]{4,}/ig)].map(m=>({word:m[0].toLowerCase(), start:m.index}));
+    const words = text.toLowerCase().match(/[a-z]{4,}/g)||[];
     return {text,key,offsets,words};
   }
   function pageIndex() {
@@ -2363,11 +2432,11 @@ followLectureLink();
       const sub = target.matches('.education-item,.award,.experience-item') && target.parentElement.querySelector('.subhead');
       const category = sub || section.querySelector('h2,.eyebrow');
       const heading = target.querySelector('h1,h2,h3,h4');
-      const selector = target.id==='home' ? '.hero-role,.bio,.hero-links .wide-label' :
+      const selector = target.id==='home' ? '.hero-role,.bio,.hero-links .wide-label,.profile-contact' :
         target.id==='contact' ? 'a,p' : target.id==='research' ? '.section-lead' :
         target.matches('section') ? '.section-heading h2' :
-        paper ? '.authors,.venue,.paper-summary,.figure-label,.paper-actions a' :
-        video ? 'p:not(.date),.research-links a[data-lecture-link]' : 'p:not(.date),.methods,.project-label';
+        paper ? '.paper-type,.authors,.venue,.paper-summary,.figure-label,.paper-actions a,figcaption>span' :
+        video ? 'p:not(.date),.research-links a[data-lecture-link]' : 'p:not(.date),.methods,.project-label,figcaption>span';
       const lines = Array.from(target.querySelectorAll(selector));
       const date = target.matches('section') ? '' :
         target.querySelector('.date')?.textContent || target.querySelector('.paper-year')?.firstChild.textContent;
@@ -2397,7 +2466,8 @@ followLectureLink();
         summary = subheads.map(el=>read(el,current)).join(' · ');
       }
       if (paper) {
-        add(target.querySelector('a[href*="doi.org"]')?.href.split('doi.org/')[1],75,'body');
+        const doi=target.querySelector('a[href*="doi.org"]')?.href.split('doi.org/')[1];
+        if (doi) add('DOI '+doi,75,'body');
         add('BibTeX',40,'body');
       }
       if (video) {
@@ -2417,67 +2487,164 @@ followLectureLink();
         summary:summary || fields.find(f=>f.display==='body')?.text || group};
     });
   }
-  // A single insertion, deletion, substitution or adjacent transposition.
-  function near(a,b) {
-    if (Math.abs(a.length-b.length)>1) return false;
-    let i=0;
-    while (i<a.length && a[i]===b[i]) i++;
-    if (a.length===b.length)
-      return a.slice(i+1)===b.slice(i+1) ||
-        (a[i]===b[i+1] && b[i]===a[i+1] && a.slice(i+2)===b.slice(i+2));
-    return a.length>b.length ? a.slice(i+1)===b.slice(i) : a.slice(i)===b.slice(i+1);
-  }
-  function alternatives(term) {
-    if (synonyms.has(term)) return synonyms.get(term);
-    if (/^\p{Script=Han}{3,12}$/u.test(term)) {
-      const related=families.filter(group=>group.some(k=>k.length>=3 && near(k,term)));
-      if (related.length===1) return [term,...related[0]];
+  // Restricted Damerau–Levenshtein distance. Stop outside the permitted band.
+  function editDistance(a,b,limit) {
+    if (Math.abs(a.length-b.length)>limit) return limit+1;
+    const far=limit+1;
+    let prev=Array.from({length:b.length+1},(_,j)=>j);
+    let older=Array(b.length+1),row=Array(b.length+1);
+    for (let i=1;i<=a.length;i++) {
+      row.fill(far);
+      row[0]=i;
+      let low=far;
+      for (let j=Math.max(1,i-limit);j<=Math.min(b.length,i+limit);j++) {
+        row[j]=Math.min(prev[j]+1,row[j-1]+1,prev[j-1]+Number(a[i-1]!==b[j-1]));
+        if (i>1 && j>1 && a[i-1]===b[j-2] && a[i-2]===b[j-1])
+          row[j]=Math.min(row[j],older[j-2]+1);
+        low=Math.min(low,row[j]);
+      }
+      if (low>limit) return far;
+      const spare=older;
+      older=prev;
+      prev=row;
+      row=spare;
     }
-    return [term];
+    return prev[b.length];
+  }
+  // Abbreviated typing stays inside one word or a known term. Do not scan across prose.
+  function subsequence(term,word) {
+    if (word.length<=term.length || term.length*2<word.length || word[0]!==term[0]) return false;
+    if (term.length===4 && word.length>6 && /[aeiou]/.test(term.slice(1))) return false;
+    let j=0;
+    for (let i=1;i<term.length;i++) {
+      const next=word.indexOf(term[i],j+1);
+      if (next<0 || next-j>4) return false;
+      j=next;
+    }
+    return j>=word.length-3;
+  }
+  const commonWords=new Set(('about after also among between both each first from have into more other over these their there them they this that those through under using what when where which while with work without would show such study based than only then will').split(' '));
+  const vocabularies=new WeakMap();
+  function vocabularyFor(index) {
+    if (!vocabularies.has(index)) {
+      const words=new Set(technicalWords);
+      for (const entry of index) for (const f of entry.fields)
+        for (const word of f.words) if (word.length>=6 || f.weight>=75) words.add(word);
+      vocabularies.set(index,[...words].filter(w=>/^[a-z]{4,}$/.test(w) && !commonWords.has(w)));
+    }
+    return vocabularies.get(index);
+  }
+  function correction(term,index) {
+    const han=/^\p{Script=Han}{3,12}$/u.test(term);
+    if (!han && (!/^[a-z]{4,28}$/.test(term) || commonWords.has(term))) return;
+    // Do not guess Chinese names of people, universities or awards.
+    const vocabulary=han?technicalWords:vocabularyFor(index);
+    let winner, best=Infinity, tied=false;
+    for (const word of vocabulary) {
+      if (word===term || word.length< (han?3:4)) continue;
+      const size=Math.max(term.length,word.length);
+      let cost;
+      if (han) {
+        if (word.length!==term.length || !/^\p{Script=Han}+$/u.test(word) ||
+            editDistance(term,word,1)>1) continue;
+        cost=1;
+      } else {
+        if (word.length>term.length*2 || word.length<term.length-4) continue;
+        const limit=size<7 ? 1 : size<11 ? 2 : size<16 ? 3 : 4;
+        const sameStart=term[0]===word[0];
+        const swapped=term[0]===word[1] && term[1]===word[0];
+        if (!sameStart && !swapped && (size<7 || term[1]!==word[1])) continue;
+        if (size===4 && !swapped && term[1]!==word[1] && term[1]!==word[2]) continue;
+        const edits=editDistance(term,word,limit);
+        if (edits<=limit && edits*4<=size+1 && (sameStart || swapped || edits===1)) {
+          cost=edits/size;
+        } else if (subsequence(term,word)) {
+          cost=.32+(word.length-term.length)/word.length;
+        } else continue;
+      }
+      const family=synonyms.get(word);
+      if (cost<best) {
+        best=cost;
+        winner=word;
+        tied=false;
+      } else if (cost===best && (!family || family!==synonyms.get(winner))) tied=true;
+    }
+    // A tie between different concepts is too weak to add to the results.
+    return tied?undefined:winner;
   }
   function lookup(text,term,choices) {
-    let best = null;
+    let best=null;
     for (const key of choices) {
-      const i = text.key.indexOf(key);
-      if (i<0) continue;
-      const start = text.offsets[i], end = text.offsets[i+key.length-1]+1;
-      const standalone = !/[a-z0-9]/i.test(text.text[start-1]||'') && !/[a-z0-9]/i.test(text.text[end]||'');
-      if (/^[a-z]{1,3}$/.test(key) && !standalone && text.key!==key) continue;
-      const score = text.weight+(key===term?24:0)+(text.key===key?36:standalone?10:0);
-      if (!best || best.score<score) best={text,score,start,end};
-    }
-    if (!best && /^[a-z]{4,24}$/.test(term)) {
-      const hit=text.words.find(w=>near(term,w.word));
-      if (hit) best={text,score:text.weight*.55,start:hit.start,end:hit.start+hit.word.length};
+      let i=-1;
+      while ((i=text.key.indexOf(key,i+1))!==-1) {
+        const start=text.offsets[i], end=text.offsets[i+key.length-1]+1;
+        const left=/[a-z0-9]/i.test(text.text[start-1]||'');
+        const right=/[a-z0-9]/i.test(text.text[end]||'');
+        const standalone=!left&&!right;
+        // "gaps in" must not match "spin", or "gaps" match the conference "APS".
+        if (/^[a-z0-9]+$/.test(key) && !standalone &&
+            (key.length<4 || end-start>key.length || synonyms.has(key) || (left && key.length<6))) continue;
+        const literal=key===term;
+        const score=text.weight+(literal?24:0)+(text.key===key?36:standalone?10:0);
+        if (!best || score>best.score) best={text,score,start,end,literal};
+        if (standalone) break;
+      }
     }
     return best;
+  }
+  function termMatches(index,term,corrected) {
+    const find=key=> {
+      const choices=synonyms.get(key)||[key];
+      return index.map(entry=>entry.fields.map(f=>lookup(f,term,choices)).filter(Boolean).sort((a,b)=>b.score-a.score));
+    };
+    // Only guess a spelling if the word and its known forms produced no hits.
+    if (corrected) return find(corrected);
+    const hits=find(term);
+    if (hits.some(rows=>rows.length)) return hits;
+    const candidate=correction(term,index);
+    return candidate?find(candidate):hits;
+  }
+  function queryTerms(query) {
+    const tokens=query.normalize('NFKD').replace(/\p{M}/gu,'').match(/[\p{Script=Han}]+|[a-z0-9]+(?:[-.][a-z0-9]+)*/giu)||[];
+    // Keep terms such as "domain wall reduction" together even in a longer query.
+    const parts=[];
+    for (let i=0;i<tokens.length;) {
+      let j=Math.min(i+7,tokens.length);
+      while (j>i+1 && !synonyms.has(compactText(tokens.slice(i,j).join('')))) j--;
+      parts.push(compactText(tokens.slice(i,j).join('')));
+      i=j;
+    }
+    return [...new Set(parts)];
   }
   function ranked(index,query) {
     const key=compactText(query);
     if (!key) return [];
-    const pieces=query.normalize('NFKD').replace(/\p{M}/gu,'').match(/[\p{Script=Han}]+|[a-z0-9]+(?:[-.][a-z0-9]+)*/giu)||[];
-    const parts=synonyms.has(key)?[key]:[...new Set(pieces.map(compactText))];
+    const parts=synonyms.has(key)?[key]:queryTerms(query);
     if (!parts.length || parts.length>10) return [];
-    const terms=parts.map(term=>[term,alternatives(term)]);
+    const papersOnly=parts.some(t=>synonyms.get('paper').includes(t));
+    const preprints=parts.some(t=>synonyms.get('preprint').includes(t));
+    let terms=parts.map(term=>termMatches(index,term));
+    // Also allow a shortened multi-word term such as "fzy sphre" when no
+    // independent word matches. Only a known physics term may bridge the space.
+    if (parts.length>1 && /^[a-z]{6,28}$/.test(key) && terms.some(rows=>!rows.some(r=>r.length))) {
+      const candidate=correction(key,index);
+      if (technicalWords.has(candidate)) terms=[termMatches(index,key,candidate)];
+    }
     const hits=[];
-    for (const entry of index) {
-      let score=0;
-      const matches=[];
-      for (const [term,choices] of terms) {
-        const found=entry.fields.map(f=>lookup(f,term,choices)).filter(Boolean).sort((a,b)=>b.score-a.score);
-        if (!found.length) break;
-        score+=found[0].score;
-        matches.push(found);
-      }
-      if (matches.length!==parts.length) continue;
+    index.forEach((entry,i)=>{
+      if (papersOnly && !entry.paper && !(parts.length===1 && entry.target.id==='publications')) return;
+      if (preprints && !entry.fields.some(f=>f.key.startsWith('preprint'))) return;
+      const matches=terms.map(rows=>rows[i]);
+      if (matches.some(rows=>!rows.length)) return;
+      let score=matches.reduce((total,rows)=>total+rows[0].score,0);
       const all=matches.flat();
       const snippet=all.filter(m=>m.text.display==='body').sort((a,b)=>b.score-a.score)[0];
       if (entry.fields[0].key.includes(key)) score+=42;
       if (entry.paper || entry.video) score+=7;
       if (entry.target.matches('.research-item,.featured')) score+=5;
-      const exact=entry.fields.some(f=>f.display && f.key.includes(key));
+      const exact=all.some(m=>m.literal && m.text.display && m.text.key.includes(key));
       hits.push({entry,score,matches:all,snippet,exact});
-    }
+    });
     return hits.sort((a,b)=>Number(b.exact)-Number(a.exact) || b.score-a.score);
   }
 
@@ -2666,7 +2833,7 @@ followLectureLink();
       if (dest.id && location.hash!=='#'+dest.id) history.pushState(null,'','#'+dest.id);
       if (video) openLecture();
       else {
-        const panel=paper && /bibtex|bibliography|citation|引用/i.test(query) ? '-bib' : '-summary';
+        const panel=paper && queryTerms(query).some(t=>synonyms.get('bibtex').includes(t)) ? '-bib' : '-summary';
         const button=target.matches('.research-item') ? target.querySelector('h3 button') :
           paper ? target.querySelector('.paper-toggle[aria-controls$="'+panel+'"]') : null;
         if (button?.getAttribute('aria-expanded')==='false') button.click();

@@ -10,7 +10,7 @@ binary author membership in the coauthors' network since 2015. Each score
 is a cosine. We give them equal weight and fit all pairwise dissimilarities
 in two dimensions with Sammon stress. Neither plot axis has a physical unit.
 The faint background is a density texture, not additional measured positions.
-Only the labeled dots are fitted. The key encodes first submission, not revision.
+Only the labeled dots are fitted. Dot shading follows the first arXiv submission date.
 """
 import json
 import math

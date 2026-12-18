@@ -1054,11 +1054,7 @@ html[lang="zh-CN"] .finder-title {font-family:Georgia,"Times New Roman",var(--zh
 
 /* Paper connections */
 #paper-map{border-top:1px solid var(--line);margin-top:32px;padding-top:24px}
-.map-top,.map-key{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.map-top h3{margin:0 auto 0 0}
-.map-key{font:12px/1.5 var(--sans);color:#536b60;font-variant-numeric:tabular-nums}
-.map-key time:first-child{margin-left:6px}
-.map-key i{width:84px;height:7px;background:linear-gradient(90deg,#bfd6c2,#10493d);border-radius:1px}
+#paper-map>.subhead{margin:0}
 .map-plane{position:relative;height:clamp(264px,30vw,348px);isolation:isolate;margin:10px 0 -16px}
 .map-plane canvas,.map-plane svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .map-plane canvas{mask-image:linear-gradient(transparent,#000 12% 88%,transparent)}
@@ -1098,8 +1094,6 @@ html[lang="zh-CN"] .finder-title {font-family:Georgia,"Times New Roman",var(--zh
 }
 @media(max-width:760px){
   .map-plane{height:clamp(374px,95vw,450px);margin:10px 0 -10px}
-  .map-key{gap:6px;font-size:11px}
-  .map-key i{width:58px}
   .map-node a{font-size:clamp(12px,3.25vw,14px)}
   .map-node button::before{width:16px;height:16px}
   .map-node button::after{width:25px;height:25px}
@@ -1115,7 +1109,6 @@ html[lang="zh-CN"] .finder-title {font-family:Georgia,"Times New Roman",var(--zh
   .map-node.left time,.map-node.right time{right:auto}
   .map-node a{justify-content:center}
 }
-@media(max-width:480px){.map-key{flex-basis:100%}}
 @media print{.map-plane{break-inside:avoid}.map-node time{opacity:1}}
 </style></head>
 <body id="top"><a class="skip" href="#main-content"><span  data-en="Skip to content" data-zh="跳至正文">Skip to content</span></a>
@@ -1427,10 +1420,7 @@ return {compact,header,nav,menu,drawer,resources,chapterLinks,reducedMotion,
 <figcaption><span  data-en="A honeycomb lattice with spin-1 sites inserted along its bonds, illustrating the decorated AKLT geometry." data-zh="在蜂窝晶格的键上插入自旋 1 格点，构成装饰 AKLT 模型。">A honeycomb lattice with spin-1 sites inserted along its bonds, illustrating the decorated AKLT geometry.</span></figcaption></figure></article>
 <div class="research-grid"><article class="research-item" id="fermion-symmetry"><h3  data-en="Fermionic symmetries and mass generation" data-zh="费米子对称性与质量生成">Fermionic symmetries and mass generation</h3><p  data-en="I am interested in how symmetry constrains fermion masses and the possibility of a symmetry-preserving gapped phase. The combined action of C-R-T and internal symmetries can forbid bilinear mass terms, while interactions may allow a gap. I study how these constraints depend on spacetime dimension and fermion content, and how they are related between continuum descriptions and microscopic lattice models." data-zh="我关注对称性如何约束费米子质量项，以及保持对称性的有隙相能否存在。C-R-T 与内部对称性可以禁止双线性质量项，而相互作用可能提供保持对称性的开隙机制。相关问题包括这些约束如何依赖时空维数、费米子类型与味数，以及连续理论与微观晶格模型的对称性如何对应。">I am interested in how symmetry constrains fermion masses and the possibility of a symmetry-preserving gapped phase. The combined action of C-R-T and internal symmetries can forbid bilinear mass terms, while interactions may allow a gap. I study how these constraints depend on spacetime dimension and fermion content, and how they are related between continuum descriptions and microscopic lattice models.</p><div class="research-links"><a href="#crt"><span data-en="First-quantized theory" data-zh="第一量子化理论">First-quantized theory</span></a><a href="#smg"><span data-en="Many-body theory" data-zh="多体理论">Many-body theory</span></a><a href="https://youtu.be/xkcA76EYcJE" data-lecture-link><span data-en="Video lecture" data-zh="视频讲解">Video lecture</span></a></div></article><article class="research-item" id="topological-edges"><h3  data-en="Topology and edge states" data-zh="拓扑与边缘态">Topology and edge states</h3><p  data-en="I study boundary and confined states in altermagnetic systems. In the BHZ model, I analyze floating edge bands separated from the bulk across the Brillouin zone. On a superconducting topological-insulator surface, I study Andreev-confined Majorana end modes, whose topology, localization, and spin structure can be tuned by the altermagnetic strength and orientation." data-zh="我研究交错磁性体系中的边界态与束缚态：在 BHZ 模型中，分析整个布里渊区内与体能带分离的漂浮边缘能带；在具有超导近邻效应的拓扑绝缘体表面，研究 Andreev 束缚形成的 Majorana 端态，以及交错磁性强度和取向对其拓扑性质、局域化与自旋结构的调控。">I study boundary and confined states in altermagnetic systems. In the BHZ model, I analyze floating edge bands separated from the bulk across the Brillouin zone. On a superconducting topological-insulator surface, I study Andreev-confined Majorana end modes, whose topology, localization, and spin structure can be tuned by the altermagnetic strength and orientation.</p><div class="research-links"><a href="#floating"><span data-en="Floating edge bands" data-zh="漂浮边缘能带">Floating edge bands</span></a><a href="#majorana"><span data-en="Majorana end modes" data-zh="Majorana 端态">Majorana end modes</span></a></div></article><article class="research-item" id="fuzzy-sphere"><h3  data-en="Critical phenomena on the fuzzy sphere" data-zh="模糊球上的临界现象">Critical phenomena on the fuzzy sphere</h3><p  data-en="My current work on the three-state Potts model uses the fuzzy sphere to investigate critical behavior through finite-size spectra and operator structure. I examine whether these data are consistent with a three-dimensional conformal field theory and how finite-size effects influence that interpretation. Exact diagonalization provides a way to compare energy levels across accessible system sizes." data-zh="目前，我在研究模糊球上的三态 Potts 模型，通过有限尺寸能谱与算符结构考察其临界行为。研究重点是这些特征能否与三维共形场论的描述相符，以及有限尺寸效应会如何影响这一判断。通过精确对角化，比较可计算尺寸范围内的能级变化。">My current work on the three-state Potts model uses the fuzzy sphere to investigate critical behavior through finite-size spectra and operator structure. I examine whether these data are consistent with a three-dimensional conformal field theory and how finite-size effects influence that interpretation. Exact diagonalization provides a way to compare energy levels across accessible system sizes.</p><p class="methods" data-en="Finite-size spectra · Operator structure · Conformal field theory" data-zh="有限尺寸能谱 · 算符结构 · 共形场论">Finite-size spectra · Operator structure · Conformal field theory</p></article></div>
 <div id="paper-map" hidden>
-  <div class="map-top">
-    <h3 class="subhead" data-en="Paper connections" data-zh="论文关联图">Paper connections</h3>
-    <div class="map-key">arXiv v1 <time></time><i></i><time></time></div>
-  </div>
+  <h3 class="subhead" data-en="Paper connections" data-zh="论文关联图">Paper connections</h3>
   <div class="map-plane">
     <canvas aria-hidden="true"></canvas>
     <svg aria-hidden="true" width="100%" height="100%"></svg>
@@ -1645,9 +1635,6 @@ function setupPaperMap() {
   };
   const times = Object.values(data.dates).map(Date.parse);
   const start = Math.min(...times), end = Math.max(...times);
-  map.querySelectorAll('time').forEach((el,i)=>{
-    el.textContent = new Date(i ? end : start).toISOString().slice(0,7);
-  });
 
   const edges = Object.entries(data.pairs).map(([key,{x,y}])=>{
     const [a,b] = key.split('-'), weight = (x+y)/2;
@@ -2745,7 +2732,6 @@ followLectureLink();
       const heading = target.querySelector('h1,h2,h3,h4');
       const selector = target.id==='home' ? '.hero-role,.bio,.hero-links .wide-label,.profile-contact' :
         target.id==='contact' ? 'a,p' : target.id==='research' ? '.section-lead' :
-        target.id==='paper-map' ? '.map-key' :
         target.matches('section') ? '.section-heading h2' :
         paper ? '.paper-type,.authors,.venue,.paper-summary,.figure-label,.paper-actions a,figcaption>span' :
         video ? 'p:not(.date),.research-links a[data-lecture-link]' : 'p:not(.date),.methods,.project-label,figcaption>span';

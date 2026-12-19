@@ -1084,11 +1084,12 @@ html[lang="zh-CN"] .finder-title {font-family:Georgia,"Times New Roman",var(--zh
   .map-node button::before,.map-node button::after{transition:scale .55s var(--spring),opacity .2s}
   .map-node button:active::before{scale:.78}
   .map-field.in-view canvas{animation:map-cloud .95s var(--spring) backwards}
-  .map-field.in-view line{stroke-dasharray:1;animation:map-line .78s var(--ease-out) .16s backwards}
+  .map-field.in-view line{animation:map-line .78s var(--ease-out) .16s backwards}
   .map-node.in-view button{animation:map-pop .78s var(--spring) var(--delay) backwards}
   .map-node.in-view a{animation:map-label .68s var(--ease-out) calc(var(--delay) + 95ms) backwards}
   @keyframes map-cloud{from{opacity:0;scale:.77}to{opacity:1;scale:1}}
-  @keyframes map-line{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+  /* Normalized dashes grow from both moving endpoints toward the midpoint. */
+  @keyframes map-line{from{stroke-dasharray:0 1 0 0}to{stroke-dasharray:.5 0 .5 0}}
   @keyframes map-pop{from{opacity:0;scale:.18}to{scale:1}}
   @keyframes map-label{
     from{opacity:0;transform:translateY(var(--rise,18px))}
@@ -1101,7 +1102,8 @@ html[lang="zh-CN"] .finder-title {font-family:Georgia,"Times New Roman",var(--zh
 }
 @media(max-width:760px){
   .map-plane{height:clamp(374px,95vw,450px);margin:10px 0 -10px}
-  .map-node a{font-size:clamp(12px,3.25vw,14px)}
+  /* The mobile leader and its dot travel together on the node layer. */
+  .map-node a{font-size:clamp(12px,3.25vw,14px);--rise:0px}
   .map-node button::before{width:16px;height:16px}
   .map-node button::after{width:25px;height:25px}
   .map-node{margin-left:-14px}
@@ -1635,6 +1637,7 @@ function setupPaperMap() {
   const map = document.getElementById('paper-map');
   const plane = map.querySelector('.map-plane');
   const canvas = plane.querySelector('canvas');
+  const svg = plane.querySelector('svg');
   const data = JSON.parse(document.getElementById('map-data').textContent);
   const ids = Object.keys(data.positions);
   const labels = {
@@ -1653,7 +1656,7 @@ function setupPaperMap() {
     line.style.setProperty('--weight',.045+weight*.79);
     line.setAttribute('stroke-width',.7+weight*2);
     line.classList.toggle('weak',weight<.2);
-    plane.querySelector('svg').append(line);
+    svg.append(line);
     return {line,a,b,weight};
   });
   let pinned = null;
@@ -1730,6 +1733,44 @@ function setupPaperMap() {
       }
     }
   }
+  // The field and each paper have separate scroll transforms and spring delays.
+  // Read all four rendered centers before writing any endpoints. Convert them
+  // back to SVG units so the field's translation and scale aren't applied twice.
+  const dots = ids.map(id=>({id,node:nodes[id],dot:nodes[id].querySelector('button')}));
+  let frame = 0;
+  function syncEdges() {
+    const matrix = svg.getScreenCTM();
+    if (!matrix) return;
+    const inverse = matrix.inverse();
+    const centers = {};
+    for (const {id,node,dot} of dots) {
+      const rect = dot.getBoundingClientRect();
+      const point = new DOMPoint(rect.x+rect.width/2,rect.y+rect.height/2).matrixTransform(inverse);
+      const opacity = +getComputedStyle(node).opacity;
+      const pop = dot.getAnimations().find(anim=>anim.animationName==='map-pop');
+      centers[id] = {point,alpha:opacity*(pop ? +getComputedStyle(dot).opacity : 1)};
+    }
+    for (const {line,a,b} of edges) {
+      const from = centers[a], to = centers[b];
+      line.setAttribute('x1',from.point.x);line.setAttribute('y1',from.point.y);
+      line.setAttribute('x2',to.point.x);line.setAttribute('y2',to.point.y);
+      line.setAttribute('stroke-opacity',Math.min(from.alpha,to.alpha));
+    }
+  }
+  // Scroll changes are synchronous. Only run a frame loop during timed motion.
+  function follow() {
+    frame = 0;
+    syncEdges();
+    if (plane.getAnimations({subtree:true}).some(anim=>anim.playState==='running')) {
+      frame = requestAnimationFrame(follow);
+    }
+  }
+  function trackEdges() {
+    if (!frame) follow();
+    else syncEdges();
+  }
+  plane.addEventListener('focusin',trackEdges);
+  plane.addEventListener('focusout',trackEdges);
   const mobile = compact;
   function layout() {
     const w = plane.clientWidth, h = plane.clientHeight;
@@ -1758,18 +1799,16 @@ function setupPaperMap() {
         el.style.setProperty('--angle',Math.atan2(dy,-shift)+'rad');
       }
     }
-    for (const {line,a,b} of edges) {
-      line.setAttribute('x1',points[a][0]);line.setAttribute('y1',points[a][1]);
-      line.setAttribute('x2',points[b][0]);line.setAttribute('y2',points[b][1]);
-    }
+    trackEdges();
     drawCloud(points,scale,w,h);
     highlight(pinned);
   }
   layout();
   new ResizeObserver(layout).observe(plane);
   mobile.addEventListener('change',layout);
+  return trackEdges;
 }
-setupPaperMap();
+const trackMapEdges = setupPaperMap();
 
 const figureDialog = document.getElementById('figure-dialog');
 const dialogImage = document.getElementById('dialog-image');
@@ -1931,7 +1970,9 @@ const limitUnit = x => Math.max(0,Math.min(1,x));
 let passage = [], arrivalFrame = 0;
 function clearPassage() {
   for (const animation of passage) animation.cancel();
+  const movedMap = passage.some(anim=>anim.effect.target.matches('.map-node,.map-field'));
   passage = [];
+  if (movedMap) trackMapEdges();
 }
 function endArrival() {
   cancelAnimationFrame(arrivalFrame);
@@ -1950,6 +1991,7 @@ function revealRows(rows, base = 48, stagger = 420, direction = 1) {
       {translate:'0 0',offset:1}
     ],{duration:645,delay,fill:'backwards'}));
   }
+  if (rows.some(({node})=>node.matches('.map-field,.map-node'))) trackMapEdges();
 }
 function finishIntro() {
   endArrival();
@@ -2316,6 +2358,7 @@ function measureReading() {
   for (const row of readingRows) row.node.classList.add('reading-band');
   sizeReading(visibleHeight());
   renderReading(scrollY);
+  if (reducedMotion.matches) trackMapEdges();
 }
 function sizeReading(height) {
   readingHeight = height;
@@ -2336,6 +2379,7 @@ let previousReadingY;
 function renderReading(y) {
   const direction = Math.sign(y-previousReadingY) || 0;
   previousReadingY = y;
+  let mapMoved = false;
   for (const row of readingRows) {
     const bottom = y-row.start, top = row.end-y;
     const edge = bottom < row.bottomSpan ? 1 : top < row.topSpan ? -1 : 0;
@@ -2349,6 +2393,7 @@ function renderReading(y) {
     // Re-arm individual layers only after they leave the reading area. This
     // also handles restored scroll positions and jumps spanning a full page.
     if (row.map) {
+      mapMoved = true;
       if (!u) node.classList.remove('in-view');
       else if (u >= .12 && !node.classList.contains('in-view')) {
         node.style.setProperty('--rise', (direction || 1)*18+'px');
@@ -2372,6 +2417,7 @@ function renderReading(y) {
     node.style.translate = (row.side*shift).toFixed(2)+'px '+dy.toFixed(2)+'px';
     if (row.art) node.style.scale = (1-.065*shift).toFixed(4);
   }
+  if (mapMoved) trackMapEdges();
 }
 function fadeAcross(delta, glide) {
   endArrival();

@@ -1056,11 +1056,11 @@ html[lang="zh-CN"] .finder-title {font-family:Georgia,"Times New Roman",var(--zh
 #paper-map{border-top:1px solid var(--line);margin-top:32px;padding-top:24px}
 #paper-map>.subhead{margin:0}
 .map-plane{position:relative;height:clamp(264px,30vw,348px);isolation:isolate;margin:10px 0 -16px}
-.map-plane canvas,.map-plane svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.map-field,.map-plane canvas,.map-plane svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .map-plane canvas{mask-image:linear-gradient(transparent,#000 12% 88%,transparent)}
 .map-plane line{stroke:#4c7867;stroke-linecap:round;opacity:var(--weight)}
 .map-plane line.lit{opacity:.92;stroke:#275a49}
-.map-node{position:absolute;translate:-50% -50%;width:40px;height:40px;display:grid;place-items:center}
+.map-node{position:absolute;margin:-20px 0 0 -20px;width:40px;height:40px;display:grid;place-items:center}
 .map-node a{position:absolute;display:flex;align-items:center;min-height:40px;color:var(--ink);white-space:nowrap;font:600 15px/1.3 var(--sans);text-shadow:0 0 5px var(--paper),0 0 10px var(--paper),0 0 14px var(--paper)}
 .map-node.left a{right:100%;padding-right:5px}
 .map-node.right a{left:100%;padding-left:5px}
@@ -1074,20 +1074,27 @@ html[lang="zh-CN"] .finder-title {font-family:Georgia,"Times New Roman",var(--zh
 .map-node.hot button::before{scale:1.09}
 .map-node.hot a{color:#0d4839}
 .map-node.hot time{opacity:1;translate:0 0}
-.map-node.dim,.map-plane line.dim{opacity:.5}
+.map-node.dim>:is(a,button),.map-plane line.dim{opacity:.5}
 .map-plane line.weak.dim{opacity:.04}
 .map-node a span{background:linear-gradient(currentColor,currentColor) left bottom/0 1px no-repeat;padding:4px 0}
 .map-node a:hover span,.map-node a:focus-visible span{background-size:100% 1px}
 @media(prefers-reduced-motion:no-preference){
   .map-node a span{transition:background-size .32s var(--ease-out)}
-  .map-node,.map-plane line,.map-node time{transition:opacity .26s ease,translate .42s var(--spring),stroke .26s}
+  .map-node>:is(a,button),.map-plane line,.map-node time{transition:opacity .26s ease,translate .42s var(--spring),stroke .26s}
   .map-node button::before,.map-node button::after{transition:scale .55s var(--spring),opacity .2s}
   .map-node button:active::before{scale:.78}
-  .map-plane.enter canvas{animation:map-cloud .88s ease-out both}
-  .map-plane.enter svg{animation:map-cloud .72s ease-out both}
-  .map-plane.enter .map-node{animation:map-arrive .78s var(--spring) var(--delay) backwards}
-  @keyframes map-arrive{from{transform:translate(var(--dx),var(--dy)) scale(.72);opacity:0}to{transform:none;opacity:1}}
-  @keyframes map-cloud{from{opacity:0;scale:.93}to{opacity:1;scale:1}}
+  .map-field.in-view canvas{animation:map-cloud .95s var(--spring) backwards}
+  .map-field.in-view line{stroke-dasharray:1;animation:map-line .78s var(--ease-out) .16s backwards}
+  .map-node.in-view button{animation:map-pop .78s var(--spring) var(--delay) backwards}
+  .map-node.in-view a{animation:map-label .68s var(--ease-out) calc(var(--delay) + 95ms) backwards}
+  @keyframes map-cloud{from{opacity:0;scale:.77}to{opacity:1;scale:1}}
+  @keyframes map-line{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+  @keyframes map-pop{from{opacity:0;scale:.18}to{scale:1}}
+  @keyframes map-label{
+    from{opacity:0;transform:translateY(var(--rise,18px))}
+    68%{transform:translateY(calc(-.13 * var(--rise,18px)))}
+    to{transform:none}
+  }
 }
 @media(max-width:900px){
   .map-node a{font-size:13px}
@@ -1097,6 +1104,7 @@ html[lang="zh-CN"] .finder-title {font-family:Georgia,"Times New Roman",var(--zh
   .map-node a{font-size:clamp(12px,3.25vw,14px)}
   .map-node button::before{width:16px;height:16px}
   .map-node button::after{width:25px;height:25px}
+  .map-node{margin-left:-14px}
   .map-node,.map-node button{width:28px}
   .map-node a::before{content:"";position:absolute;width:var(--leader);height:1px;background:#769382;transform:rotate(var(--angle));transform-origin:left center;opacity:.72;pointer-events:none}
   .map-node.upper a::before{top:calc(50% + 14px)}
@@ -1422,8 +1430,10 @@ return {compact,header,nav,menu,drawer,resources,chapterLinks,reducedMotion,
 <div id="paper-map" hidden>
   <h3 class="subhead" data-en="Paper connections" data-zh="论文关联图">Paper connections</h3>
   <div class="map-plane">
-    <canvas aria-hidden="true"></canvas>
-    <svg aria-hidden="true" width="100%" height="100%"></svg>
+    <div class="map-field" aria-hidden="true">
+      <canvas></canvas>
+      <svg width="100%" height="100%"></svg>
+    </div>
   </div>
 </div>
 <script type="application/json" id="map-data">{
@@ -1639,6 +1649,7 @@ function setupPaperMap() {
   const edges = Object.entries(data.pairs).map(([key,{x,y}])=>{
     const [a,b] = key.split('-'), weight = (x+y)/2;
     const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('pathLength','1');
     line.style.setProperty('--weight',.045+weight*.79);
     line.setAttribute('stroke-width',.7+weight*2);
     line.classList.toggle('weak',weight<.2);
@@ -1673,7 +1684,6 @@ function setupPaperMap() {
     button.dataset.zhLabel = zh+' · '+date;
     const fraction = (Date.parse(date)-start)/(end-start || 1);
     el.style.setProperty('--tone','color-mix(in srgb, #10493d '+(fraction*100)+'%, #bfd6c2)');
-    el.style.setProperty('--delay',Math.round(fraction*120)+'ms');
     el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse') highlight(id)});
     el.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse') highlight(pinned)});
     el.addEventListener('focusin',()=>highlight(id));
@@ -1734,9 +1744,12 @@ function setupPaperMap() {
       points[id] = [x,y];
       el.style.left = x+'px';
       el.style.top = y+'px';
-      el.className = 'map-node '+(x<w/2?'left':'right')+(y<h/2?' upper':' lower');
-      el.style.setProperty('--dx',(w/2-x)*.2+'px');
-      el.style.setProperty('--dy',(h/2-y)*.2+'px');
+      // Preserve the active reading animation when the viewport changes.
+      el.classList.toggle('left',x<w/2);
+      el.classList.toggle('right',x>=w/2);
+      el.classList.toggle('upper',y<h/2);
+      el.classList.toggle('lower',y>=h/2);
+      el.style.setProperty('--delay',(110+(x<w/2 ? 0 : 74)+(y<h/2 ? 0 : 116))+'ms');
       if (narrow) {
         const shift = (x<w/2 ? .24 : .76)*w-x;
         const dy = y<h/2 ? 27 : -27;
@@ -1755,13 +1768,6 @@ function setupPaperMap() {
   layout();
   new ResizeObserver(layout).observe(plane);
   mobile.addEventListener('change',layout);
-  const reveal = new IntersectionObserver(entries=>{
-    if (entries.some(e=>e.isIntersecting)) {
-      plane.classList.add('enter');
-      reveal.disconnect();
-    }
-  },{threshold:.2});
-  reveal.observe(plane);
 }
 setupPaperMap();
 
@@ -1888,7 +1894,7 @@ const bands = surface.querySelectorAll(
   '.section-heading,.section-lead,.featured :is(.project-label,h3,p,.research-figure),'+
   '.research-item :is(h3,p),.research-links,.paper-year,.paper-type,.paper h3,.authors,.venue,.paper-actions,'+
   '.paper-figure,.paper-panel>div,.lecture-tools,.lecture-player,.activity :is(.date,h3,p),'+
-  '.subhead,.education-item,.experience-item :is(.date,h4,p),.award,.contact>div>*,.footer'
+  '.map-field,.map-node,.subhead,.education-item,.experience-item :is(.date,h4,p),.award,.contact>div>*,.footer'
 );
 function isReadingRow(node) {
   return compact.matches ? !node.matches('.profile-card') :
@@ -1896,6 +1902,7 @@ function isReadingRow(node) {
 }
 // Side-by-side elements would otherwise arrive at the exact same instant.
 function layerDelay(node) {
+  if (node.matches('.map-node')) return node.matches('.right') ? 135 : 52;
   if (node.matches('.paper-figure,.research-figure')) return compact.matches ? 66 : 152;
   if (node.matches('.paper-actions,.research-links,.contact-links')) return 78;
   if (node.matches('.venue,.collaborators,.contact-right>*')) return 56;
@@ -2296,13 +2303,14 @@ function measureReading() {
     row.size = size;
     row.delay = layerDelay(node);
     row.heading = node.matches('.section-heading');
-    row.art = node.matches('.paper-figure,.research-figure,.portrait,.profile-card');
+    row.map = node.matches('.map-field,.map-node');
+    row.art = row.map || node.matches('.paper-figure,.research-figure,.portrait,.profile-card');
     row.lift = row.art ? 32 : row.heading ? 28 : node.matches('h1,h2,h3,h4') ? 22 : 16;
     row.side = row.art ? 5 : row.heading ? -5 : 0;
     readingRows.push(row);
   }
   for (const row of old.values()) {
-    row.node.classList.remove('reading-band');
+    row.node.classList.remove('reading-band','in-view');
     clearRow(row.node);
   }
   for (const row of readingRows) row.node.classList.add('reading-band');
@@ -2338,6 +2346,15 @@ function renderReading(y) {
     const wasOutside = row.u === 0 || row.u == null;
     row.edge = edge;
     row.u = u;
+    // Re-arm individual layers only after they leave the reading area. This
+    // also handles restored scroll positions and jumps spanning a full page.
+    if (row.map) {
+      if (!u) node.classList.remove('in-view');
+      else if (u >= .12 && !node.classList.contains('in-view')) {
+        node.style.setProperty('--rise', (direction || 1)*18+'px');
+        node.classList.add('in-view');
+      }
+    }
     if (u === 0 || u === 1) {
       row.peak = u;
       clearRow(node);

@@ -1,97 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="274" viewBox="0 0 1200 274" role="img" aria-labelledby="title description">
   <title id="title">Yang-Yang Li · 李洋阳 | Condensed Matter Theory</title>
-  <desc id="description">Ph.D. Student in Physics at Stony Brook University. The diagram from the research section shows a honeycomb lattice with spin-1 sites inserted along its bonds.</desc>
-  <rect width="1200" height="300" fill="#f7f7f2"/>
-  <g transform="translate(64 61) scale(1.42)">
+  <desc id="description">Ph.D. Student in Physics at Stony Brook University.</desc>
+  <rect width="1200" height="274" fill="#f7f7f2"/>
+  <g transform="translate(64 48) scale(1.42)">
     <path d="M1 8h10c3 0 4-4 6-4s3 9 6 9 3-11 6-11 3 8 6 8 3-2 5-2h6" fill="none" stroke="#486e5c" stroke-width="1.4" stroke-linecap="round"/>
     <circle cx="46" cy="8" r="2.4" fill="#a18158"/>
   </g>
-  <text x="151" y="79" font-family="Arial, Liberation Sans, sans-serif" font-size="17" letter-spacing="2.3" font-weight="bold" fill="#315e50">CONDENSED MATTER THEORY</text>
-  <text x="60" y="178" font-family="Times New Roman, Liberation Serif, serif" textLength="481" lengthAdjust="spacingAndGlyphs" font-size="88" font-weight="bold" letter-spacing="-2.9" fill="#253b37">Yang-Yang Li</text>
-  <text x="574" y="169" font-family="Noto Serif CJK SC, Noto Serif SC, Songti SC, SimSun, serif" font-size="37" letter-spacing="5" fill="#657269">李洋阳</text>
-  <text x="64" y="239" font-family="Arial, Liberation Sans, sans-serif" font-size="25" letter-spacing=".1" fill="#315e50">Ph.D. Student in Physics · Stony Brook University</text>
-  <g transform="translate(649 -17) scale(1.27)">
-    <g fill="none" stroke="#a8b7b0" stroke-width="1.5" stroke-linecap="round">
-      <line x1="138" y1="143" x2="178.7" y2="119.5"/>
-      <line x1="138" y1="143" x2="97.3" y2="119.5"/>
-      <line x1="97.3" y1="119.5" x2="97.3" y2="72.5"/>
-      <line x1="97.3" y1="72.5" x2="138" y2="49"/>
-      <line x1="138" y1="49" x2="178.7" y2="72.5"/>
-      <line x1="178.7" y1="119.5" x2="178.7" y2="72.5"/>
-      <line x1="219.41" y1="143" x2="260.11" y2="119.5"/>
-      <line x1="178.7" y1="119.5" x2="219.41" y2="143"/>
-      <line x1="178.7" y1="72.5" x2="219.41" y2="49"/>
-      <line x1="219.41" y1="49" x2="260.11" y2="72.5"/>
-      <line x1="260.11" y1="119.5" x2="260.11" y2="72.5"/>
-      <line x1="300.81" y1="143" x2="341.52" y2="119.5"/>
-      <line x1="260.11" y1="119.5" x2="300.81" y2="143"/>
-      <line x1="260.11" y1="72.5" x2="300.81" y2="49"/>
-      <line x1="300.81" y1="49" x2="341.52" y2="72.5"/>
-      <line x1="341.52" y1="72.5" x2="341.52" y2="119.5"/>
-      <line x1="219.41" y1="190" x2="178.7" y2="213.5"/>
-      <line x1="178.7" y1="213.5" x2="138" y2="190"/>
-      <line x1="138" y1="190" x2="138" y2="143"/>
-      <line x1="219.41" y1="190" x2="219.41" y2="143"/>
-      <line x1="300.81" y1="190" x2="260.11" y2="213.5"/>
-      <line x1="260.11" y1="213.5" x2="219.41" y2="190"/>
-      <line x1="300.81" y1="190" x2="300.81" y2="143"/>
-      <line x1="382.22" y1="190" x2="341.52" y2="213.5"/>
-      <line x1="341.52" y1="213.5" x2="300.81" y2="190"/>
-      <line x1="341.52" y1="119.5" x2="382.22" y2="143"/>
-      <line x1="382.22" y1="143" x2="382.22" y2="190"/>
-    </g>
-    <g fill="#88a493" stroke="#fafaf7" stroke-width="1.3">
-      <circle cx="158.35" cy="131.25" r="3.6"/>
-      <circle cx="117.65" cy="131.25" r="3.6"/>
-      <circle cx="97.3" cy="96" r="3.6"/>
-      <circle cx="117.65" cy="60.75" r="3.6"/>
-      <circle cx="158.35" cy="60.75" r="3.6"/>
-      <circle cx="178.7" cy="96" r="3.6"/>
-      <circle cx="239.76" cy="131.25" r="3.6"/>
-      <circle cx="199.05" cy="131.25" r="3.6"/>
-      <circle cx="199.05" cy="60.75" r="3.6"/>
-      <circle cx="239.76" cy="60.75" r="3.6"/>
-      <circle cx="260.11" cy="96" r="3.6"/>
-      <circle cx="321.16" cy="131.25" r="3.6"/>
-      <circle cx="280.46" cy="131.25" r="3.6"/>
-      <circle cx="280.46" cy="60.75" r="3.6"/>
-      <circle cx="321.16" cy="60.75" r="3.6"/>
-      <circle cx="341.52" cy="96" r="3.6"/>
-      <circle cx="199.05" cy="201.75" r="3.6"/>
-      <circle cx="158.35" cy="201.75" r="3.6"/>
-      <circle cx="138" cy="166.5" r="3.6"/>
-      <circle cx="219.41" cy="166.5" r="3.6"/>
-      <circle cx="280.46" cy="201.75" r="3.6"/>
-      <circle cx="239.76" cy="201.75" r="3.6"/>
-      <circle cx="300.81" cy="166.5" r="3.6"/>
-      <circle cx="361.87" cy="201.75" r="3.6"/>
-      <circle cx="321.16" cy="201.75" r="3.6"/>
-      <circle cx="361.87" cy="131.25" r="3.6"/>
-      <circle cx="382.22" cy="166.5" r="3.6"/>
-    </g>
-    <g fill="#294b49">
-      <circle cx="178.7" cy="119.5" r="4.8"/>
-      <circle cx="138" cy="143" r="4.8"/>
-      <circle cx="97.3" cy="119.5" r="4.8"/>
-      <circle cx="97.3" cy="72.5" r="4.8"/>
-      <circle cx="138" cy="49" r="4.8"/>
-      <circle cx="178.7" cy="72.5" r="4.8"/>
-      <circle cx="260.11" cy="119.5" r="4.8"/>
-      <circle cx="219.41" cy="143" r="4.8"/>
-      <circle cx="219.41" cy="49" r="4.8"/>
-      <circle cx="260.11" cy="72.5" r="4.8"/>
-      <circle cx="341.52" cy="119.5" r="4.8"/>
-      <circle cx="300.81" cy="143" r="4.8"/>
-      <circle cx="300.81" cy="49" r="4.8"/>
-      <circle cx="341.52" cy="72.5" r="4.8"/>
-      <circle cx="219.41" cy="190" r="4.8"/>
-      <circle cx="178.7" cy="213.5" r="4.8"/>
-      <circle cx="138" cy="190" r="4.8"/>
-      <circle cx="300.81" cy="190" r="4.8"/>
-      <circle cx="260.11" cy="213.5" r="4.8"/>
-      <circle cx="382.22" cy="190" r="4.8"/>
-      <circle cx="341.52" cy="213.5" r="4.8"/>
-      <circle cx="382.22" cy="143" r="4.8"/>
-    </g>
-  </g>
+  <text x="151" y="66" font-family="Arial, Liberation Sans, sans-serif" font-size="17" letter-spacing="2.3" font-weight="bold" fill="#315e50">CONDENSED MATTER THEORY</text>
+  <text x="60" y="165" font-family="Times New Roman, Liberation Serif, serif" textLength="481" lengthAdjust="spacingAndGlyphs" font-size="88" font-weight="bold" letter-spacing="-2.9" fill="#253b37">Yang-Yang Li</text>
+  <text x="574" y="156" font-family="Noto Serif CJK SC, Noto Serif SC, Songti SC, SimSun, serif" font-size="37" letter-spacing="5" fill="#657269">李洋阳</text>
+  <text x="64" y="226" font-family="Arial, Liberation Sans, sans-serif" font-size="27" letter-spacing=".1" fill="#315e50">Ph.D. Student in Physics</text>
+  <defs>
+    <clipPath id="portrait"><rect x="796" y="83" width="112" height="112" rx="10"/></clipPath>
+  </defs>
+  <rect x="760" y="45" width="378" height="184" rx="10" fill="#edf1e9"/>
+  <path d="M762 55Q762 47 770 47H1128Q1136 47 1136 55" stroke="#315e50" stroke-width="4" fill="none"/>
+  <rect x="791" y="78" width="122" height="122" rx="15" fill="white" stroke="#d8ddd3" stroke-width="1.5"/>
+  <image x="796" y="83" width="112" height="112" clip-path="url(#portrait)" xlink:href="data:image/jpeg;base64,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"/>
+  <text x="939" y="137" font-family="Times New Roman, Liberation Serif, serif" font-size="34" fill="#253b37">Stony Brook</text>
+  <text x="941" y="168" font-family="Arial, Liberation Sans, sans-serif" font-size="15" letter-spacing="1.6" fill="#394641">UNIVERSITY</text>
 </svg>

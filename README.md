@@ -1,4 +1,4 @@
-[![Yang-Yang Li · 李洋阳 — Ph.D. Student in Physics, Stony Brook University · Condensed Matter Theory](assets/homepage-preview.svg)](https://zosterops-lyy.github.io/)
+[![Yang-Yang Li · 李洋阳 — Ph.D. Student in Physics, Stony Brook University · Condensed Matter Theory](assets/homepage-banner.svg)](https://zosterops-lyy.github.io/)
 
 My [academic homepage](https://zosterops-lyy.github.io/) is available in English and Chinese.
 

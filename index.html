@@ -266,6 +266,10 @@ a{transition:color .17s ease,text-decoration-color .17s ease,border-color .17s e
 .talk h3{font:700 20px/1.45 var(--serif);margin-bottom:8px}
 .talk p:not(.date){font-size:13px}
 .talk .research-links{padding-top:12px}
+.talk:not(:last-of-type){padding-bottom:22px;margin-bottom:22px}
+.paper-media{display:inline-flex;align-items:center}
+.paper-media a[data-lecture-link]{display:inline-flex;align-items:center;justify-content:center;width:32px;min-height:32px;border:0}
+@media (pointer:coarse){.paper-media a[data-lecture-link]{width:44px;min-height:44px}}
 .pending h3{font-weight:400}
 .lecture-toggle,.lecture-close{color:var(--accent);padding:0;border:0;background:transparent;cursor:pointer}
 .lecture-toggle{display:inline-flex;align-items:center;gap:6px}
@@ -1449,7 +1453,7 @@ return {compact,header,nav,menu,drawer,resources,chapterLinks,reducedMotion,
 </svg>
 
 <figcaption><span  data-en="A honeycomb lattice with spin-1 sites inserted along its bonds, illustrating the decorated AKLT geometry." data-zh="在蜂窝晶格的键上插入自旋 1 格点，构成装饰 AKLT 模型。">A honeycomb lattice with spin-1 sites inserted along its bonds, illustrating the decorated AKLT geometry.</span></figcaption></figure></article>
-<div class="research-grid"><article class="research-item" id="fermion-symmetry"><h3  data-en="Fermionic symmetries and mass generation" data-zh="费米子对称性与质量生成">Fermionic symmetries and mass generation</h3><p  data-en="I am interested in how symmetry constrains fermion masses and the possibility of a symmetry-preserving gapped phase. The combined action of C-R-T and internal symmetries can forbid bilinear mass terms, while interactions may allow a gap. I study how these constraints depend on spacetime dimension and fermion content, and how they are related between continuum descriptions and microscopic lattice models." data-zh="我关注对称性如何约束费米子质量项，以及保持对称性的有隙相能否存在。C-R-T 与内部对称性可以禁止双线性质量项，而相互作用可能提供保持对称性的开隙机制。相关问题包括这些约束如何依赖时空维数、费米子类型与味数，以及连续理论与微观晶格模型的对称性如何对应。">I am interested in how symmetry constrains fermion masses and the possibility of a symmetry-preserving gapped phase. The combined action of C-R-T and internal symmetries can forbid bilinear mass terms, while interactions may allow a gap. I study how these constraints depend on spacetime dimension and fermion content, and how they are related between continuum descriptions and microscopic lattice models.</p><div class="research-links"><a href="#crt"><span data-en="First-quantized theory" data-zh="第一量子化理论">First-quantized theory</span></a><a href="#smg"><span data-en="Many-body theory" data-zh="多体理论">Many-body theory</span></a><a href="https://youtu.be/xkcA76EYcJE" data-lecture-link><span data-en="Video lecture" data-zh="视频讲解">Video lecture</span></a></div></article><article class="research-item" id="topological-edges"><h3  data-en="Topology and edge states" data-zh="拓扑与边缘态">Topology and edge states</h3><p  data-en="I study boundary and confined states in altermagnetic systems. In the BHZ model, I analyze floating edge bands separated from the bulk across the Brillouin zone. On a superconducting topological-insulator surface, I study Andreev-confined Majorana end modes, whose topology, localization, and spin structure can be tuned by the altermagnetic strength and orientation." data-zh="我研究交错磁性体系中的边界态与束缚态：在 BHZ 模型中，分析整个布里渊区内与体能带分离的漂浮边缘能带；在具有超导近邻效应的拓扑绝缘体表面，研究 Andreev 束缚形成的 Majorana 端态，以及交错磁性强度和取向对其拓扑性质、局域化与自旋结构的调控。">I study boundary and confined states in altermagnetic systems. In the BHZ model, I analyze floating edge bands separated from the bulk across the Brillouin zone. On a superconducting topological-insulator surface, I study Andreev-confined Majorana end modes, whose topology, localization, and spin structure can be tuned by the altermagnetic strength and orientation.</p><div class="research-links"><a href="#floating"><span data-en="Floating edge bands" data-zh="漂浮边缘能带">Floating edge bands</span></a><a href="#majorana"><span data-en="Majorana end modes" data-zh="Majorana 端态">Majorana end modes</span></a></div></article><article class="research-item" id="fuzzy-sphere"><h3  data-en="Critical phenomena on the fuzzy sphere" data-zh="模糊球上的临界现象">Critical phenomena on the fuzzy sphere</h3><p  data-en="My current work on the three-state Potts model uses the fuzzy sphere to investigate critical behavior through finite-size spectra and operator structure. I examine whether these data are consistent with a three-dimensional conformal field theory and how finite-size effects influence that interpretation. Exact diagonalization provides a way to compare energy levels across accessible system sizes." data-zh="目前，我在研究模糊球上的三态 Potts 模型，通过有限尺寸能谱与算符结构考察其临界行为。研究重点是这些特征能否与三维共形场论的描述相符，以及有限尺寸效应会如何影响这一判断。通过精确对角化，比较可计算尺寸范围内的能级变化。">My current work on the three-state Potts model uses the fuzzy sphere to investigate critical behavior through finite-size spectra and operator structure. I examine whether these data are consistent with a three-dimensional conformal field theory and how finite-size effects influence that interpretation. Exact diagonalization provides a way to compare energy levels across accessible system sizes.</p><p class="methods" data-en="Finite-size spectra · Operator structure · Conformal field theory" data-zh="有限尺寸能谱 · 算符结构 · 共形场论">Finite-size spectra · Operator structure · Conformal field theory</p></article></div>
+<div class="research-grid"><article class="research-item" id="fermion-symmetry"><h3  data-en="Fermionic symmetries and mass generation" data-zh="费米子对称性与质量生成">Fermionic symmetries and mass generation</h3><p  data-en="I am interested in how symmetry constrains fermion masses and the possibility of a symmetry-preserving gapped phase. The combined action of C-R-T and internal symmetries can forbid bilinear mass terms, while interactions may allow a gap. I study how these constraints depend on spacetime dimension and fermion content, and how they are related between continuum descriptions and microscopic lattice models." data-zh="我关注对称性如何约束费米子质量项，以及保持对称性的有隙相能否存在。C-R-T 与内部对称性可以禁止双线性质量项，而相互作用可能提供保持对称性的开隙机制。相关问题包括这些约束如何依赖时空维数、费米子类型与味数，以及连续理论与微观晶格模型的对称性如何对应。">I am interested in how symmetry constrains fermion masses and the possibility of a symmetry-preserving gapped phase. The combined action of C-R-T and internal symmetries can forbid bilinear mass terms, while interactions may allow a gap. I study how these constraints depend on spacetime dimension and fermion content, and how they are related between continuum descriptions and microscopic lattice models.</p><div class="research-links"><span class="paper-media"><a href="#crt"><span data-en="First-quantized theory" data-zh="第一量子化理论">First-quantized theory</span></a><a href="https://youtu.be/fd9ls4cSTdU" data-lecture-link="crt-video" aria-label="First-quantized C-R-T lecture" data-en-label="First-quantized C-R-T lecture" data-zh-label="第一量子化 C-R-T 视频讲解"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><circle cx="10" cy="10" r="8.5"/><path d="m8 6 6 4-6 4Z"/></svg></a></span><span class="paper-media"><a href="#smg"><span data-en="Many-body theory" data-zh="多体理论">Many-body theory</span></a><a href="https://youtu.be/xkcA76EYcJE" data-lecture-link="smg-video" aria-label="Many-body C-R-T lecture" data-en-label="Many-body C-R-T lecture" data-zh-label="多体 C-R-T 视频讲解"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><circle cx="10" cy="10" r="8.5"/><path d="m8 6 6 4-6 4Z"/></svg></a></span></div></article><article class="research-item" id="topological-edges"><h3  data-en="Topology and edge states" data-zh="拓扑与边缘态">Topology and edge states</h3><p  data-en="I study boundary and confined states in altermagnetic systems. In the BHZ model, I analyze floating edge bands separated from the bulk across the Brillouin zone. On a superconducting topological-insulator surface, I study Andreev-confined Majorana end modes, whose topology, localization, and spin structure can be tuned by the altermagnetic strength and orientation." data-zh="我研究交错磁性体系中的边界态与束缚态：在 BHZ 模型中，分析整个布里渊区内与体能带分离的漂浮边缘能带；在具有超导近邻效应的拓扑绝缘体表面，研究 Andreev 束缚形成的 Majorana 端态，以及交错磁性强度和取向对其拓扑性质、局域化与自旋结构的调控。">I study boundary and confined states in altermagnetic systems. In the BHZ model, I analyze floating edge bands separated from the bulk across the Brillouin zone. On a superconducting topological-insulator surface, I study Andreev-confined Majorana end modes, whose topology, localization, and spin structure can be tuned by the altermagnetic strength and orientation.</p><div class="research-links"><a href="#floating"><span data-en="Floating edge bands" data-zh="漂浮边缘能带">Floating edge bands</span></a><a href="#majorana"><span data-en="Majorana end modes" data-zh="Majorana 端态">Majorana end modes</span></a></div></article><article class="research-item" id="fuzzy-sphere"><h3  data-en="Critical phenomena on the fuzzy sphere" data-zh="模糊球上的临界现象">Critical phenomena on the fuzzy sphere</h3><p  data-en="My current work on the three-state Potts model uses the fuzzy sphere to investigate critical behavior through finite-size spectra and operator structure. I examine whether these data are consistent with a three-dimensional conformal field theory and how finite-size effects influence that interpretation. Exact diagonalization provides a way to compare energy levels across accessible system sizes." data-zh="目前，我在研究模糊球上的三态 Potts 模型，通过有限尺寸能谱与算符结构考察其临界行为。研究重点是这些特征能否与三维共形场论的描述相符，以及有限尺寸效应会如何影响这一判断。通过精确对角化，比较可计算尺寸范围内的能级变化。">My current work on the three-state Potts model uses the fuzzy sphere to investigate critical behavior through finite-size spectra and operator structure. I examine whether these data are consistent with a three-dimensional conformal field theory and how finite-size effects influence that interpretation. Exact diagonalization provides a way to compare energy levels across accessible system sizes.</p><p class="methods" data-en="Finite-size spectra · Operator structure · Conformal field theory" data-zh="有限尺寸能谱 · 算符结构 · 共形场论">Finite-size spectra · Operator structure · Conformal field theory</p></article></div>
 <div id="paper-map" hidden>
   <h3 class="subhead" data-en="Paper connections" data-zh="论文关联图">Paper connections</h3>
   <div class="map-plane">
@@ -1564,7 +1568,9 @@ return {compact,header,nav,menu,drawer,resources,chapterLinks,reducedMotion,
 <figcaption id="figure-caption-3" hidden><span data-en="Spin-resolved electronic density of the Majorana end modes, with multi-peaked transverse profiles and opposite spin polarizations at the two strip ends." data-zh="Majorana 端态的自旋分辨电子密度分布，在条带两端呈现横向多峰结构，且自旋极化方向相反。">Spin-resolved electronic density of the Majorana end modes, with multi-peaked transverse profiles and opposite spin polarizations at the two strip ends.</span> <a href="https://arxiv.org/pdf/2611.40484v1#page=5" target="_blank" rel="noopener"><span data-en="View in paper ↗" data-zh="查看论文对应页 ↗">View in paper ↗</span></a></figcaption>
 </figure>
 </article>
-<article class="paper" id="crt"><div class="paper-year">2026<span class="paper-index">02</span></div><div><p class="paper-type" data-en="Journal article" data-zh="期刊论文">Journal article</p><h3><a href="https://doi.org/10.1103/fmy2-8s5l">CRT fractionalization in first-quantized Hamiltonian theory</a></h3><p class="authors"><strong>Yang-Yang Li</strong>, Zheyan Wan, Juven Wang, Shing-Tung Yau, and Yi-Zhuang You</p><p class="venue"><i>Physical Review B</i> <b>113</b>, 195102 (2026)</p><div class="paper-actions"><a href="https://doi.org/10.1103/fmy2-8s5l"><span  data-en="Journal article" data-zh="期刊全文">Journal article</span></a><a href="https://arxiv.org/abs/2412.11958">arXiv:2412.11958</a><a href="https://arxiv.org/pdf/2412.11958">PDF</a><button type="button" class="paper-toggle" aria-expanded="false" aria-controls="crt-summary" hidden><span data-en="Summary" data-zh="论文简介">Summary</span></button><button type="button" class="paper-toggle" aria-expanded="false" aria-controls="crt-bib" hidden>BibTeX</button></div>
+<article class="paper" id="crt"><div class="paper-year">2026<span class="paper-index">02</span></div><div><p class="paper-type" data-en="Journal article" data-zh="期刊论文">Journal article</p><h3><a href="https://doi.org/10.1103/fmy2-8s5l">CRT fractionalization in first-quantized Hamiltonian theory</a></h3><p class="authors"><strong>Yang-Yang Li</strong>, Zheyan Wan, Juven Wang, Shing-Tung Yau, and Yi-Zhuang You</p><p class="venue"><i>Physical Review B</i> <b>113</b>, 195102 (2026)</p><div class="paper-actions"><a href="https://doi.org/10.1103/fmy2-8s5l"><span  data-en="Journal article" data-zh="期刊全文">Journal article</span></a><a href="https://arxiv.org/abs/2412.11958">arXiv:2412.11958</a><a href="https://arxiv.org/pdf/2412.11958">PDF</a>
+<button type="button" class="lecture-toggle" id="crt-lecture-toggle" aria-expanded="false" aria-controls="crt-video" hidden><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M2.5 1.4 10 6l-7.5 4.6Z"/></svg><span data-en="Video lecture (47:21)" data-zh="视频讲解（47:21）">Video lecture (47:21)</span></button><noscript><a href="https://youtu.be/fd9ls4cSTdU"><span data-en="Video lecture (47:21)" data-zh="视频讲解（47:21）">Video lecture (47:21)</span></a></noscript>
+<button type="button" class="paper-toggle" aria-expanded="false" aria-controls="crt-summary" hidden><span data-en="Summary" data-zh="论文简介">Summary</span></button><button type="button" class="paper-toggle" aria-expanded="false" aria-controls="crt-bib" hidden>BibTeX</button></div>
 <div class="paper-panel" id="crt-summary"><div><p class="paper-summary" data-en="For both Majorana and Dirac fermions, the groups generated by C-R-T and internal symmetries exhibit eightfold periodicity in spacetime dimension. We determine how these symmetries act on fermion bilinear masses and use domain-wall reduction to relate the symmetry groups in different dimensions." data-zh="我们发现，Majorana 和 Dirac 费米子的 C-R-T 与内部对称性共同生成的群均随时空维数呈现八重周期性。我们求出了这些对称性对费米子双线性质量项的作用，并通过畴壁降维建立不同维数下对称群之间的联系。">For both Majorana and Dirac fermions, the groups generated by C-R-T and internal symmetries exhibit eightfold periodicity in spacetime dimension. We determine how these symmetries act on fermion bilinear masses and use domain-wall reduction to relate the symmetry groups in different dimensions.</p></div></div>
 <div class="paper-panel bib" id="crt-bib"><div><pre>@article{Li2026CRT,
   author = {Li, Yang-Yang and Wan, Zheyan and Wang, Juven and Yau, Shing-Tung and You, Yi-Zhuang},
@@ -1575,6 +1581,15 @@ return {compact,header,nav,menu,drawer,resources,chapterLinks,reducedMotion,
   year = {2026},
   doi = {10.1103/fmy2-8s5l}
 }</pre></div></div></div>
+<div class="lecture" id="crt-video" role="region" tabindex="-1" aria-label="Video lecture on first-quantized C-R-T fractionalization" data-en-label="Video lecture on first-quantized C-R-T fractionalization" data-zh-label="第一量子化理论中的 C-R-T 分数化视频讲解" hidden>
+  <div class="lecture-tools">
+    <a href="https://youtu.be/fd9ls4cSTdU?t=0" data-start="0"><span data-en="From the beginning" data-zh="从头播放">From the beginning</span></a>
+    <a href="https://youtu.be/fd9ls4cSTdU?t=1933" data-start="1933"><span data-en="Domain walls · 32:13" data-zh="畴壁降维 · 32:13">Domain walls · 32:13</span></a>
+    <a class="watch-youtube" href="https://youtu.be/fd9ls4cSTdU" target="_blank" rel="noopener"><span data-en="Open on YouTube ↗" data-zh="在 YouTube 中打开 ↗">Open on YouTube ↗</span></a>
+    <button type="button" class="lecture-close" data-en="Close ×" data-zh="收起 ×">Close ×</button>
+  </div>
+  <div class="lecture-player"></div>
+</div>
 <figure class="paper-figure">
 <button class="figure-button" type="button" aria-haspopup="dialog" data-figure="0" aria-label="Enlarge C–R–T symmetry" data-en-label="Enlarge C–R–T symmetry" data-zh-label="放大C–R–T 对称性示意图"><span class="figure-label" data-en="C–R–T symmetry" data-zh="C–R–T 对称性">C–R–T symmetry</span>
 <span class="figure-art"><img width="600" height="338" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MDAgMzM4IiByb2xlPSJpbWciPgo8dGl0bGUgaWQ9ImNydC10aXRsZSI+Q+KAk1LigJNUIHN5bW1ldHJpZXMgb2YgZmVybWlvbnM8L3RpdGxlPgogIDxkZXNjIGlkPSJjcnQtZGVzYyI+VGhyZWUgY29uY2VwdHVhbCB0cmFuc2Zvcm1hdGlvbnMuIENoYXJnZSBjb25qdWdhdGlvbiBleGNoYW5nZXMgYSBwYXJ0aWNsZSB3aXRoIGl0cyBhbnRpcGFydGljbGUuIFJlZmxlY3Rpb24gcmV2ZXJzZXMgb25lIHNwYXRpYWwgY29vcmRpbmF0ZSBhY3Jvc3MgYSBtaXJyb3IgcGxhbmUuIFRpbWUgcmV2ZXJzYWwgcmV2ZXJzZXMgdGhlIHZlbG9jaXR5IGF0IHRoZSBzYW1lIHNwYXRpYWwgcG9zaXRpb24uIFRoZSBwYXBlciBzdHVkaWVzIGRpbWVuc2lvbi1kZXBlbmRlbnQgaW50ZXJuYWwgZ3JvdXAgZXh0ZW5zaW9ucyBhbmQgdGhlaXIgZWlnaHRmb2xkIHN0cnVjdHVyZTsgdGhlIGRyYXdpbmcgZG9lcyBub3Qgc3BlY2lmeSB0aGUgc3F1YXJlcyBvciBjb21tdXRhdGlvbiByZWxhdGlvbnMgb2YgdGhlIHN5bW1ldHJ5IG9wZXJhdG9ycy48L2Rlc2M+CiAgPG1ldGFkYXRhPk9yaWdpbmFsIHZlY3RvciBzY2hlbWF0aWMuIFBoeXNpY2FsIGRlZmluaXRpb25zOiBZYW5nLVlhbmcgTGkgZXQgYWwuLCBhclhpdjoyNDEyLjExOTU4djIsIFNlY3Rpb24gSSwgRXFzLiAoMeKAkzIpLCBhbmQgU2VjdGlvbnMgSUkuMi4zIGFuZCBJSUkuMi4yLiBWaXN1YWwgcmVmZXJlbmNlczogUi4gQmVuYnJpaywgVGhlIFN0YW5kYXJkIE1vZGVsIG9mIFBhcnRpY2xlIFBoeXNpY3MsIDh0aCBBZnJpY2FuIFNjaG9vbCBvZiBQaHlzaWNzLCBzbGlkZSAxNiwgaHR0cHM6Ly9pbmRpY28uY2Vybi5jaC9ldmVudC8xNDE3MjQxL2NvbnRyaWJ1dGlvbnMvNTk1NzQ4OC9hdHRhY2htZW50cy8yODkyMjM4LzUwNzAyMTIvUHIlQzMlQTlzZW50YXRpb24lMjBBUFMyNCUyMEJFTkJSSUsucGRmIDsgTEJOTCBOdWNsZWFyIFNjaWVuY2UgV2FsbCBDaGFydCwgQ2hhcHRlciA1LCBodHRwczovL3d3dzIubGJsLmdvdi9hYmMvd2FsbGNoYXJ0L2NoYXB0ZXJzLzA1LzIuaHRtbCAuIFRoZSByZWZlcmVuY2UncyBwYXJpdHkgaW52ZXJzaW9uIGlzIHJlcGxhY2VkIGhlcmUgYnkgdGhlIHBhcGVyJ3Mgc2luZ2xlLWNvb3JkaW5hdGUgcmVmbGVjdGlvbi48L21ldGFkYXRhPgo8ZyB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0xNSAxMDdINTg1TTE1IDIyM0g1ODUiIHN0cm9rZT0iI2M3ZDVjYiIgc3Ryb2tlLXdpZHRoPSIyLjUiLz48dGV4dCB4PSI1OCIgeT0iNzEiIGZvbnQtc2l6ZT0iNTAiIGZvbnQtZmFtaWx5PSJHZW9yZ2lhLHNlcmlmIiBmaWxsPSIjMjg1OTRiIiBmb250LXN0eWxlPSJpdGFsaWMiPkM8L3RleHQ+PHRleHQgeD0iNTgiIHk9IjE4NiIgZm9udC1zaXplPSI1MCIgZm9udC1mYW1pbHk9Ikdlb3JnaWEsc2VyaWYiIGZpbGw9IiMyODU5NGIiIGZvbnQtc3R5bGU9Iml0YWxpYyI+UuKCgTwvdGV4dD48dGV4dCB4PSI1OCIgeT0iMzAxIiBmb250LXNpemU9IjUwIiBmb250LWZhbWlseT0iR2VvcmdpYSxzZXJpZiIgZmlsbD0iIzI4NTk0YiIgZm9udC1zdHlsZT0iaXRhbGljIj5UPC90ZXh0PjxjaXJjbGUgY3g9IjE4MiIgY3k9IjU0IiByPSIzMSIgZmlsbD0iIzI4NTk0YiIgZmlsbC1vcGFjaXR5PSIuMDgiIHN0cm9rZT0iIzI4NTk0YiIgc3Ryb2tlLXdpZHRoPSI1Ii8+PHBhdGggZD0iTTE2OC4zNiA1NCBoMjcuMjggTTE4MiA0MC4zNiB2MjcuMjgiIHN0cm9rZT0iIzI4NTk0YiIgc3Ryb2tlLXdpZHRoPSI1Ii8+PGNpcmNsZSBjeD0iNDc3IiBjeT0iNTQiIHI9IjMxIiBmaWxsPSIjYTU1ODNjIiBmaWxsLW9wYWNpdHk9Ii4wOCIgc3Ryb2tlPSIjYTU1ODNjIiBzdHJva2Utd2lkdGg9IjUiLz48cGF0aCBkPSJNNDYzLjM2IDU0IGgyNy4yOCIgc3Ryb2tlPSIjYTU1ODNjIiBzdHJva2Utd2lkdGg9IjUiLz48cGF0aCBkPSJNMjQ2IDU0IEg0MTMgTTI1OSA0NSBsLTEzIDkgMTMgOSBNNDAwIDQ1IGwxMyA5IC0xMyA5IiBzdHJva2U9IiM2MDc5NzAiIHN0cm9rZS13aWR0aD0iNC4yIiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTE0MCAxNzNINTE5IGwtMTEgLTcgbTExIDcgLTExIDciIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzgyOTg4YiIgc3Ryb2tlLXdpZHRoPSIzLjciLz48cGF0aCBkPSJNMzI5LjUgMTQyVjIxMSBNMTgyIDE0OEg0NzcgTTE4MiAxNDhWMTczIE00NzcgMTQ4VjE3MyIgc3Ryb2tlPSIjODc5ZTkxIiBzdHJva2Utd2lkdGg9IjMuMyIgc3Ryb2tlLWRhc2hhcnJheT0iNiA3IiBmaWxsPSJub25lIi8+PGNpcmNsZSBjeD0iMTgyIiBjeT0iMTQ4IiByPSIxMiIgZmlsbD0iIzI4NTk0YiIvPjx0ZXh0IHg9IjE4MiIgeT0iMjEwIiBmb250LXNpemU9IjM2IiBmb250LWZhbWlseT0iR2VvcmdpYSxzZXJpZiIgZmlsbD0iIzI4NTk0YiIgZm9udC1zdHlsZT0iaXRhbGljIj7iiJJ44oKBPC90ZXh0PjxwYXRoIGQ9Ik0xMzIgMjgxaDEwMCIgc3Ryb2tlPSIjYWRjMGIzIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1kYXNoYXJyYXk9IjUgNiIvPjxjaXJjbGUgY3g9IjE4MiIgY3k9IjI4MSIgcj0iMTIiIGZpbGw9IiMyODU5NGIiLz48cGF0aCBkPSJNMTgyIDI4MWg2MmwtMTQgLTEwbTE0IDEwbC0xNCAxMCIgc3Ryb2tlPSIjMjg1OTRiIiBmaWxsPSJub25lIiBzdHJva2Utd2lkdGg9IjUuMiIvPjx0ZXh0IHg9IjIyMi4zIiB5PSIyNjIiIGZvbnQtc2l6ZT0iMzQiIGZvbnQtZmFtaWx5PSJHZW9yZ2lhLHNlcmlmIiBmaWxsPSIjMjg1OTRiIiBmb250LXN0eWxlPSJpdGFsaWMiPnY8L3RleHQ+PHRleHQgeD0iMTgyIiB5PSIzMjMiIGZvbnQtc2l6ZT0iMzMiIGZvbnQtZmFtaWx5PSJHZW9yZ2lhLHNlcmlmIiBmaWxsPSIjNjA3OTcwIiBmb250LXN0eWxlPSJpdGFsaWMiPnQ8L3RleHQ+PGNpcmNsZSBjeD0iNDc3IiBjeT0iMTQ4IiByPSIxMiIgZmlsbD0iIzI4NTk0YiIvPjx0ZXh0IHg9IjQ3NyIgeT0iMjEwIiBmb250LXNpemU9IjM2IiBmb250LWZhbWlseT0iR2VvcmdpYSxzZXJpZiIgZmlsbD0iIzI4NTk0YiIgZm9udC1zdHlsZT0iaXRhbGljIj544oKBPC90ZXh0PjxwYXRoIGQ9Ik00MjcgMjgxaDEwMCIgc3Ryb2tlPSIjYWRjMGIzIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1kYXNoYXJyYXk9IjUgNiIvPjxjaXJjbGUgY3g9IjQ3NyIgY3k9IjI4MSIgcj0iMTIiIGZpbGw9IiMyODU5NGIiLz48cGF0aCBkPSJNNDc3IDI4MWgtNjJsMTQgLTEwbS0xNCAxMGwxNCAxMCIgc3Ryb2tlPSIjMjg1OTRiIiBmaWxsPSJub25lIiBzdHJva2Utd2lkdGg9IjUuMiIvPjx0ZXh0IHg9IjQzNi43IiB5PSIyNjIiIGZvbnQtc2l6ZT0iMzQiIGZvbnQtZmFtaWx5PSJHZW9yZ2lhLHNlcmlmIiBmaWxsPSIjMjg1OTRiIiBmb250LXN0eWxlPSJpdGFsaWMiPuKIknY8L3RleHQ+PHRleHQgeD0iNDc3IiB5PSIzMjMiIGZvbnQtc2l6ZT0iMzMiIGZvbnQtZmFtaWx5PSJHZW9yZ2lhLHNlcmlmIiBmaWxsPSIjNjA3OTcwIiBmb250LXN0eWxlPSJpdGFsaWMiPuKIknQ8L3RleHQ+PHBhdGggZD0iTTI2NiAyODEgSDM5MyBNMjc5IDI3MiBsLTEzIDkgMTMgOSBNMzgwIDI3MiBsMTMgOSAtMTMgOSIgc3Ryb2tlPSIjNjA3OTcwIiBzdHJva2Utd2lkdGg9IjQuMiIgZmlsbD0ibm9uZSIvPjwvZz4KPC9zdmc+" data-full="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MDAgMzM4IiByb2xlPSJpbWciPgo8dGl0bGUgaWQ9ImNydC10aXRsZSI+Q+KAk1LigJNUIHN5bW1ldHJpZXMgb2YgZmVybWlvbnM8L3RpdGxlPgogIDxkZXNjIGlkPSJjcnQtZGVzYyI+VGhyZWUgY29uY2VwdHVhbCB0cmFuc2Zvcm1hdGlvbnMuIENoYXJnZSBjb25qdWdhdGlvbiBleGNoYW5nZXMgYSBwYXJ0aWNsZSB3aXRoIGl0cyBhbnRpcGFydGljbGUuIFJlZmxlY3Rpb24gcmV2ZXJzZXMgb25lIHNwYXRpYWwgY29vcmRpbmF0ZSBhY3Jvc3MgYSBtaXJyb3IgcGxhbmUuIFRpbWUgcmV2ZXJzYWwgcmV2ZXJzZXMgdGhlIHZlbG9jaXR5IGF0IHRoZSBzYW1lIHNwYXRpYWwgcG9zaXRpb24uIFRoZSBwYXBlciBzdHVkaWVzIGRpbWVuc2lvbi1kZXBlbmRlbnQgaW50ZXJuYWwgZ3JvdXAgZXh0ZW5zaW9ucyBhbmQgdGhlaXIgZWlnaHRmb2xkIHN0cnVjdHVyZTsgdGhlIGRyYXdpbmcgZG9lcyBub3Qgc3BlY2lmeSB0aGUgc3F1YXJlcyBvciBjb21tdXRhdGlvbiByZWxhdGlvbnMgb2YgdGhlIHN5bW1ldHJ5IG9wZXJhdG9ycy48L2Rlc2M+CiAgPG1ldGFkYXRhPk9yaWdpbmFsIHZlY3RvciBzY2hlbWF0aWMuIFBoeXNpY2FsIGRlZmluaXRpb25zOiBZYW5nLVlhbmcgTGkgZXQgYWwuLCBhclhpdjoyNDEyLjExOTU4djIsIFNlY3Rpb24gSSwgRXFzLiAoMeKAkzIpLCBhbmQgU2VjdGlvbnMgSUkuMi4zIGFuZCBJSUkuMi4yLiBWaXN1YWwgcmVmZXJlbmNlczogUi4gQmVuYnJpaywgVGhlIFN0YW5kYXJkIE1vZGVsIG9mIFBhcnRpY2xlIFBoeXNpY3MsIDh0aCBBZnJpY2FuIFNjaG9vbCBvZiBQaHlzaWNzLCBzbGlkZSAxNiwgaHR0cHM6Ly9pbmRpY28uY2Vybi5jaC9ldmVudC8xNDE3MjQxL2NvbnRyaWJ1dGlvbnMvNTk1NzQ4OC9hdHRhY2htZW50cy8yODkyMjM4LzUwNzAyMTIvUHIlQzMlQTlzZW50YXRpb24lMjBBUFMyNCUyMEJFTkJSSUsucGRmIDsgTEJOTCBOdWNsZWFyIFNjaWVuY2UgV2FsbCBDaGFydCwgQ2hhcHRlciA1LCBodHRwczovL3d3dzIubGJsLmdvdi9hYmMvd2FsbGNoYXJ0L2NoYXB0ZXJzLzA1LzIuaHRtbCAuIFRoZSByZWZlcmVuY2UncyBwYXJpdHkgaW52ZXJzaW9uIGlzIHJlcGxhY2VkIGhlcmUgYnkgdGhlIHBhcGVyJ3Mgc2luZ2xlLWNvb3JkaW5hdGUgcmVmbGVjdGlvbi48L21ldGFkYXRhPgo8ZyB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0xNSAxMDdINTg1TTE1IDIyM0g1ODUiIHN0cm9rZT0iI2M3ZDVjYiIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48dGV4dCB4PSIzMyIgeT0iNjciIGZvbnQtc2l6ZT0iMzgiIGZvbnQtZmFtaWx5PSJHZW9yZ2lhLHNlcmlmIiBmaWxsPSIjMjg1OTRiIiBmb250LXN0eWxlPSJpdGFsaWMiPkM8L3RleHQ+PGcgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOSIgZmlsbD0iIzI4NTk0YiI+PHRleHQgeD0iODAiIHk9IjQ4Ij5DaGFyZ2U8L3RleHQ+PHRleHQgeD0iODAiIHk9IjcxIj5jb25qdWdhdGlvbjwvdGV4dD48L2c+PHRleHQgeD0iMzMiIHk9IjE4MiIgZm9udC1zaXplPSIzOCIgZm9udC1mYW1pbHk9Ikdlb3JnaWEsc2VyaWYiIGZpbGw9IiMyODU5NGIiIGZvbnQtc3R5bGU9Iml0YWxpYyI+UuKCgTwvdGV4dD48ZyB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE5IiBmaWxsPSIjMjg1OTRiIj48dGV4dCB4PSI4MCIgeT0iMTYzIj5TcGF0aWFsPC90ZXh0Pjx0ZXh0IHg9IjgwIiB5PSIxODYiPnJlZmxlY3Rpb248L3RleHQ+PC9nPjx0ZXh0IHg9IjMzIiB5PSIyOTciIGZvbnQtc2l6ZT0iMzgiIGZvbnQtZmFtaWx5PSJHZW9yZ2lhLHNlcmlmIiBmaWxsPSIjMjg1OTRiIiBmb250LXN0eWxlPSJpdGFsaWMiPlQ8L3RleHQ+PGcgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOSIgZmlsbD0iIzI4NTk0YiI+PHRleHQgeD0iODAiIHk9IjI3OCI+VGltZTwvdGV4dD48dGV4dCB4PSI4MCIgeT0iMzAxIj5yZXZlcnNhbDwvdGV4dD48L2c+PGNpcmNsZSBjeD0iMjk2IiBjeT0iMzkiIHI9IjI0IiBmaWxsPSIjMjg1OTRiIiBmaWxsLW9wYWNpdHk9Ii4wOCIgc3Ryb2tlPSIjMjg1OTRiIiBzdHJva2Utd2lkdGg9IjIuNSIvPjxwYXRoIGQ9Ik0yODUuNDQgMzkgaDIxLjEyIE0yOTYgMjguNDM5OTk5OTk5OTk5OTk4IHYyMS4xMiIgc3Ryb2tlPSIjMjg1OTRiIiBzdHJva2Utd2lkdGg9IjIuNyIvPjx0ZXh0IHg9IjI5NiIgeT0iOTEiIGZvbnQtc2l6ZT0iMTciIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmaWxsPSIjNjA3OTcwIj5wYXJ0aWNsZTwvdGV4dD48Y2lyY2xlIGN4PSI1MTkiIGN5PSIzOSIgcj0iMjQiIGZpbGw9IiNhNTU4M2MiIGZpbGwtb3BhY2l0eT0iLjA4IiBzdHJva2U9IiNhNTU4M2MiIHN0cm9rZS13aWR0aD0iMi41Ii8+PHBhdGggZD0iTTUwOC40NCAzOSBoMjEuMTIiIHN0cm9rZT0iI2E1NTgzYyIgc3Ryb2tlLXdpZHRoPSIyLjciLz48dGV4dCB4PSI1MTkiIHk9IjkxIiBmb250LXNpemU9IjE3IiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZmlsbD0iIzYwNzk3MCI+YW50aXBhcnRpY2xlPC90ZXh0PjxwYXRoIGQ9Ik0zNjAgMzkgSDQ1NSBNMzczIDMwIGwtMTMgOSAxMyA5IE00NDIgMzAgbDEzIDkgLTEzIDkiIHN0cm9rZT0iIzYwNzk3MCIgc3Ryb2tlLXdpZHRoPSIyLjYiIGZpbGw9Im5vbmUiLz48cGF0aCBkPSJNMjU0IDE3M0g1NjEgbC0xMSAtNyBtMTEgNyAtMTEgNyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjODI5ODhiIiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNNDA3LjUgMTQyVjIxMSBNMjk2IDE0OEg1MTkgTTI5NiAxNDhWMTczIE01MTkgMTQ4VjE3MyIgc3Ryb2tlPSIjODc5ZTkxIiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWRhc2hhcnJheT0iNiA3IiBmaWxsPSJub25lIi8+PHRleHQgeD0iNDA3LjUiIHk9IjEzMyIgZm9udC1zaXplPSIxOCIgZm9udC1mYW1pbHk9Ikdlb3JnaWEsc2VyaWYiIGZpbGw9IiM2MDc5NzAiIGZvbnQtc3R5bGU9Iml0YWxpYyI+eOKCgSA9IDA8L3RleHQ+PGNpcmNsZSBjeD0iMjk2IiBjeT0iMTQ4IiByPSI5IiBmaWxsPSIjMjg1OTRiIi8+PHRleHQgeD0iMjk2IiB5PSIyMTAiIGZvbnQtc2l6ZT0iMjQiIGZvbnQtZmFtaWx5PSJHZW9yZ2lhLHNlcmlmIiBmaWxsPSIjMjg1OTRiIiBmb250LXN0eWxlPSJpdGFsaWMiPuKIknjigoE8L3RleHQ+PHBhdGggZD0iTTI0NiAyODFoMTAwIiBzdHJva2U9IiNhZGMwYjMiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtZGFzaGFycmF5PSI1IDYiLz48Y2lyY2xlIGN4PSIyOTYiIGN5PSIyODEiIHI9IjkiIGZpbGw9IiMyODU5NGIiLz48cGF0aCBkPSJNMjk2IDI4MWg0M2wtMTQgLTEwbTE0IDEwbC0xNCAxMCIgc3Ryb2tlPSIjMjg1OTRiIiBmaWxsPSJub25lIiBzdHJva2Utd2lkdGg9IjMuMSIvPjx0ZXh0IHg9IjMyMy45NSIgeT0iMjYyIiBmb250LXNpemU9IjIzIiBmb250LWZhbWlseT0iR2VvcmdpYSxzZXJpZiIgZmlsbD0iIzI4NTk0YiIgZm9udC1zdHlsZT0iaXRhbGljIj52PC90ZXh0Pjx0ZXh0IHg9IjI5NiIgeT0iMzIzIiBmb250LXNpemU9IjIzIiBmb250LWZhbWlseT0iR2VvcmdpYSxzZXJpZiIgZmlsbD0iIzYwNzk3MCIgZm9udC1zdHlsZT0iaXRhbGljIj50PC90ZXh0PjxjaXJjbGUgY3g9IjUxOSIgY3k9IjE0OCIgcj0iOSIgZmlsbD0iIzI4NTk0YiIvPjx0ZXh0IHg9IjUxOSIgeT0iMjEwIiBmb250LXNpemU9IjI0IiBmb250LWZhbWlseT0iR2VvcmdpYSxzZXJpZiIgZmlsbD0iIzI4NTk0YiIgZm9udC1zdHlsZT0iaXRhbGljIj544oKBPC90ZXh0PjxwYXRoIGQ9Ik00NjkgMjgxaDEwMCIgc3Ryb2tlPSIjYWRjMGIzIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWRhc2hhcnJheT0iNSA2Ii8+PGNpcmNsZSBjeD0iNTE5IiBjeT0iMjgxIiByPSI5IiBmaWxsPSIjMjg1OTRiIi8+PHBhdGggZD0iTTUxOSAyODFoLTQzbDE0IC0xMG0tMTQgMTBsMTQgMTAiIHN0cm9rZT0iIzI4NTk0YiIgZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIzLjEiLz48dGV4dCB4PSI0OTEuMDUiIHk9IjI2MiIgZm9udC1zaXplPSIyMyIgZm9udC1mYW1pbHk9Ikdlb3JnaWEsc2VyaWYiIGZpbGw9IiMyODU5NGIiIGZvbnQtc3R5bGU9Iml0YWxpYyI+4oiSdjwvdGV4dD48dGV4dCB4PSI1MTkiIHk9IjMyMyIgZm9udC1zaXplPSIyMyIgZm9udC1mYW1pbHk9Ikdlb3JnaWEsc2VyaWYiIGZpbGw9IiM2MDc5NzAiIGZvbnQtc3R5bGU9Iml0YWxpYyI+4oiSdDwvdGV4dD48cGF0aCBkPSJNMzgwIDI4MSBINDM1IE0zOTMgMjcyIGwtMTMgOSAxMyA5IE00MjIgMjcyIGwxMyA5IC0xMyA5IiBzdHJva2U9IiM2MDc5NzAiIHN0cm9rZS13aWR0aD0iMi42IiBmaWxsPSJub25lIi8+PC9nPgo8L3N2Zz4=" alt="Charge conjugation, spatial reflection, and time reversal illustrated through transformations of charge, position, and velocity." data-en-alt="Charge conjugation, spatial reflection, and time reversal illustrated through transformations of charge, position, and velocity." data-zh-alt="电荷共轭、空间反射和时间反演下，电荷、位置与速度的变换。" loading="lazy"><span class="zoom-mark" aria-hidden="true"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="4.5"/><path d="m11.5 11.5 4.5 4.5M8 5.5v5M5.5 8h5"/></svg></span></span></button>
@@ -1627,9 +1642,14 @@ return {compact,header,nav,menu,drawer,resources,chapterLinks,reducedMotion,
 <section class="section" id="talks">
 <div class="section-heading"><span class="section-number">03</span><h2 data-en="Talks &amp; lectures" data-zh="学术报告与讲座">Talks &amp; lectures</h2></div>
 <article class="activity talk"><p class="date">2026.12</p><div>
+<h3 lang="en">C-R-T Fractionalization in the First Quantized Hamiltonian Theory</h3>
+<p data-en="Animated lecture in English with AI-generated narration · Based on joint work with Zheyan Wan, Juven Wang, Shing-Tung Yau, and Yi-Zhuang You." data-zh="英文动画讲座，采用 AI 配音。内容基于与万喆彦、王浚帆、丘成桐、尤亦庄的合作研究。">Animated lecture in English with AI-generated narration · Based on joint work with Zheyan Wan, Juven Wang, Shing-Tung Yau, and Yi-Zhuang You.</p>
+<div class="research-links"><a href="https://youtu.be/fd9ls4cSTdU" data-lecture-link="crt-video"><span data-en="Watch lecture (47:21)" data-zh="观看讲座（47:21）">Watch lecture (47:21)</span></a><a href="#crt"><span data-en="Related paper" data-zh="相关论文">Related paper</span></a><a href="https://youtu.be/fd9ls4cSTdU" target="_blank" rel="noopener">YouTube ↗</a></div>
+</div></article>
+<article class="activity talk"><p class="date">2026.12</p><div>
 <h3 lang="en">Quantum Many-Body Lattice C-R-T Symmetry: Projective Representation, Anomaly, and SMG</h3>
 <p data-en="Animated lecture in English with AI-generated narration · Based on joint work with Juven Wang and Yi-Zhuang You." data-zh="英文动画讲座，采用 AI 配音。内容基于与王浚帆、尤亦庄的合作研究。">Animated lecture in English with AI-generated narration · Based on joint work with Juven Wang and Yi-Zhuang You.</p>
-<div class="research-links"><a href="https://youtu.be/xkcA76EYcJE" data-lecture-link><span data-en="Watch lecture (42:25)" data-zh="观看讲座（42:25）">Watch lecture (42:25)</span></a><a href="#smg"><span data-en="Related paper" data-zh="相关论文">Related paper</span></a><a href="https://youtu.be/xkcA76EYcJE" target="_blank" rel="noopener">YouTube ↗</a></div>
+<div class="research-links"><a href="https://youtu.be/xkcA76EYcJE" data-lecture-link="smg-video"><span data-en="Watch lecture (42:25)" data-zh="观看讲座（42:25）">Watch lecture (42:25)</span></a><a href="#smg"><span data-en="Related paper" data-zh="相关论文">Related paper</span></a><a href="https://youtu.be/xkcA76EYcJE" target="_blank" rel="noopener">YouTube ↗</a></div>
 </div></article>
 </section>
 <section class="section" id="background"><div class="section-heading"><span class="section-number">04</span><h2  data-en="Academic background" data-zh="学术经历">Academic background</h2></div>
@@ -2549,7 +2569,7 @@ document.addEventListener('click', event => {
   event.preventDefault();
   const go = () => {
     if (location.hash !== link.hash) history.pushState(null, '', link.hash);
-    if (target === lecture) openLecture();
+    if (target.matches('.lecture')) openLecture(target);
     else jumpTo(target);
     scheduleNavigation();
   };
@@ -2670,15 +2690,12 @@ figureDialog.addEventListener('click', event => {
 });
 
 
-// One player for the paper, research links and talks section. No YouTube requests until opened.
-const lecture = document.getElementById('smg-video');
-const lectureToggle = document.getElementById('lecture-toggle');
-const player = lecture.querySelector('.lecture-player');
-const youtubeLink = lecture.querySelector('.watch-youtube');
-const videoId = new URL(youtubeLink.href).pathname.slice(1);
-function loadLecture(seconds = 0, play = false) {
+// Each talk and research link points to its paper's player. Load only the active video.
+function loadLecture(lecture, seconds = 0, play = false) {
+  const youtubeLink = lecture.querySelector('.watch-youtube');
+  const videoId = new URL(youtubeLink.href).pathname.slice(1);
   const frame = document.createElement('iframe');
-  frame.title = 'Quantum Many-Body Lattice C-R-T Symmetry: Projective Representation, Anomaly, and SMG';
+  frame.title = document.querySelector('.talk [data-lecture-link="'+lecture.id+'"]').closest('.talk').querySelector('h3').textContent;
   frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
   frame.allowFullscreen = true;
   frame.referrerPolicy = 'strict-origin-when-cross-origin';
@@ -2688,37 +2705,45 @@ function loadLecture(seconds = 0, play = false) {
   url.searchParams.set('start', seconds);
   if (play) url.searchParams.set('autoplay', '1');
   frame.src = url.href;
-  player.replaceChildren(frame);
+  lecture.querySelector('.lecture-player').replaceChildren(frame);
   youtubeLink.search = seconds ? '?t=' + seconds : '';
 }
-function openLecture(animate = true) {
+function openLecture(lecture, animate = true) {
   if (lecture.hidden) {
+    const active = document.querySelector('.lecture:not([hidden])');
+    if (active) closeLecture(active, false);
     lecture.hidden = false;
-    lectureToggle.setAttribute('aria-expanded', 'true');
-    loadLecture();
+    lecture.closest('.paper').querySelector('.lecture-toggle').setAttribute('aria-expanded', 'true');
+    loadLecture(lecture);
   }
   jumpTo(lecture, {center:true, animate});
 }
-function closeLecture() {
-  player.replaceChildren();
+function closeLecture(lecture, focus = true) {
+  const paper = lecture.closest('.paper');
+  const toggle = paper.querySelector('.lecture-toggle');
+  lecture.querySelector('.lecture-player').replaceChildren();
   lecture.hidden = true;
-  lectureToggle.setAttribute('aria-expanded','false');
-  if (location.hash === '#smg-video') history.replaceState(null, '', '#smg');
-  jumpTo(lectureToggle, {center:true});
+  toggle.setAttribute('aria-expanded','false');
+  if (location.hash === '#'+lecture.id) history.replaceState(null, '', '#'+paper.id);
+  if (focus) jumpTo(toggle, {center:true});
 }
-lectureToggle.hidden = false;
-lectureToggle.addEventListener('click', () => lecture.hidden ? openLecture() : closeLecture());
-lecture.querySelector('.lecture-close').addEventListener('click', closeLecture);
-lecture.addEventListener('keydown', event => { if (event.key === 'Escape') closeLecture() });
-lecture.querySelectorAll('[data-start]').forEach(link => link.addEventListener('click', event => {
-  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  event.preventDefault();
-  loadLecture(Number(link.dataset.start), true);
-  jumpTo(lecture, {center:true});
-}));
-document.querySelectorAll('[data-lecture-link]').forEach(link => link.setAttribute('href', '#smg-video'));
+document.querySelectorAll('.lecture-toggle').forEach(toggle => {
+  const lecture = document.getElementById(toggle.getAttribute('aria-controls'));
+  toggle.hidden = false;
+  toggle.addEventListener('click', () => lecture.hidden ? openLecture(lecture) : closeLecture(lecture));
+  lecture.querySelector('.lecture-close').addEventListener('click', () => closeLecture(lecture));
+  lecture.addEventListener('keydown', event => { if (event.key === 'Escape') closeLecture(lecture) });
+  lecture.querySelectorAll('[data-start]').forEach(link => link.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    loadLecture(lecture, Number(link.dataset.start), true);
+    jumpTo(lecture, {center:true});
+  }));
+});
+document.querySelectorAll('[data-lecture-link]').forEach(link => link.setAttribute('href', '#'+link.dataset.lectureLink));
 function followLectureLink() {
-  if (location.hash === '#smg-video' && lecture.hidden) openLecture(false);
+  const lecture = document.getElementById(location.hash.slice(1));
+  if (lecture?.matches('.lecture') && lecture.hidden) openLecture(lecture, false);
 }
 addEventListener('hashchange', followLectureLink);
 followLectureLink();
@@ -2783,7 +2808,8 @@ followLectureLink();
     'eightfold periodicity|eightfold|八重周期性|八重周期|八周期|8重周期',
     'domain wall|domain walls|畴壁|畴墙','domain wall reduction|畴壁降维|畴墙降维|畴壁约化',
     'clifford algebra|clifford algebras|clifford代数|克利福德代数|克里福德代数',
-    'mass manifold|mass manifolds|质量流形','jordan wigner|jw transformation|jw transform|约旦维格纳变换|若尔当维格纳变换',
+    'bott periodicity|bott周期性|博特周期性|博特周期','symplectic majorana|辛majorana|辛马约拉纳',
+    'fermion parity|费米子宇称|费米子奇偶性','weyl|外尔','mass manifold|mass manifolds|质量流形','jordan wigner|jw transformation|jw transform|约旦维格纳变换|若尔当维格纳变换',
     'stabilizer|stabilizers|稳定子','spacetime|时空','pi flux|π flux|π通量',
     // Topological phases and boundary physics
     'majorana|马约拉纳|马约拉那|马焦拉纳|马约拉纳费米子|马约拉纳模|马约拉纳模式',
@@ -2828,7 +2854,7 @@ followLectureLink();
     'prb|physical review b|phys rev b|物理评论b','arxiv|arxiv.org','preprint|preprints|预印本',
     'paper|papers|article|articles|publications|publication|论文|文章|文献',
     'journal article|journal articles|期刊论文|期刊文章','doi|数字对象标识符',
-    'talk|talks|lecture|lectures|seminar|video|youtube|讲座|视频|讲解|论文讲解|学术报告|视频讲解|动画讲座|paper discussion',
+    'talk|talks|lecture|lectures|seminar|video|videos|video lecture|youtube|讲座|视频|讲解|论文讲解|学术报告|视频讲解|动画讲座|paper discussion',
     'bibtex|bib|bibliography|citation|引用格式|引用|参考文献','scholar|google scholar|谷歌学术|谷歌学者',
     'orcid|研究者编号|orcid id','github|github主页','cv|resume|curriculum vitae|简历|履历|学术简历|个人简历',
     'contact|email|mail|邮箱|邮件|联系方式|电邮|电子邮件|电子邮箱|联系邮箱|邮件地址',
@@ -2863,7 +2889,8 @@ followLectureLink();
       '#home,#research,#aklt,.research-item,#paper-map,#publications,.paper,.talk,#background,.education-item,.award,'+
       '.experience-item,#activities,#activities .activity,#contact'
     ), target => {
-      const paper = target.classList.contains('paper'), video = target.classList.contains('talk');
+      const paper = target.classList.contains('paper'), video = target.classList.contains('talk') &&
+        document.getElementById(target.querySelector('[data-lecture-link]').dataset.lectureLink);
       const section = target.closest('section');
       const sub = target.matches('.education-item,.award,.experience-item') && target.parentElement.querySelector('.subhead');
       const category = sub || section.querySelector('h2,.eyebrow');
@@ -2907,9 +2934,21 @@ followLectureLink();
         add('BibTeX',40,'body');
       }
       if (video) {
-        add('SMG video YouTube 讲解视频',85);
-        add(document.querySelector('#smg .paper-actions a[href*="arxiv.org"]')?.textContent,46);
-        for (const link of lecture.querySelectorAll('[data-start]')) add(read(link,current),50,'body');
+        const related = video.closest('.paper');
+        add(related.id.toUpperCase()+' video YouTube 讲解视频',85);
+        add(related.querySelector('h3').textContent,72);
+        add(related.querySelector('.paper-actions a[href*="arxiv.org"]')?.textContent,46);
+        add(related.querySelector('a[href*="doi.org"]')?.href.split('doi.org/')[1],46);
+        add(new URL(video.querySelector('.watch-youtube').href).pathname.slice(1),95);
+        for (const lang of ['en','zh']) {
+          add(read(related.querySelector('.paper-summary'),lang),42);
+          add(read(related.querySelector('.lecture-toggle'),lang),70);
+        }
+        for (const link of video.querySelectorAll('[data-start]')) add(read(link,current),50,'body');
+        if (related.id==='crt') {
+          add('CRT 第一量子化哈密顿量中的分数化 第一量子化理论',93);
+          add('Clifford algebras Bott periodicity fermion parity symplectic Majorana mass manifolds domain wall reduction Weyl fermions',68);
+        }
       }
       if (target.id==='paper-map') add('scatter plot research map 论文散点图 合作网络 OpenAlex',80);
       if (target.id==='smg') add('SMG',114);
@@ -3042,7 +3081,8 @@ followLectureLink();
     return candidate?find(candidate):hits;
   }
   function queryTerms(query) {
-    const tokens=query.normalize('NFKD').replace(/\p{M}/gu,'').match(/[\p{Script=Han}]+|[a-z0-9]+(?:[-.][a-z0-9]+)*/giu)||[];
+    // Split a Chinese video request from its subject, e.g. 第一量子化视频.
+    const tokens=query.replace(/([\p{Script=Han}])(视频讲解|视频|讲座|讲解)(?=\s|$)/gu,'$1 $2').normalize('NFKD').replace(/\p{M}/gu,'').match(/[\p{Script=Han}]+|[a-z0-9]+(?:[-.][a-z0-9]+)*/giu)||[];
     // Keep terms such as "domain wall reduction" together even in a longer query.
     const parts=[];
     for (let i=0;i<tokens.length;) {
@@ -3156,8 +3196,8 @@ followLectureLink();
     resizing?.cancel();
     const previous=initial ? [] : results.map(hit=>hit.entry);
     lastQuery=q;
-    results=q ? ranked(entries,q) : ['aklt','smg-video','majorana','fuzzy-sphere','contact'].map(id=>({
-      entry:entries.find(e=>e.video?id==='smg-video':e.target.id===id),matches:[]
+    results=q ? ranked(entries,q) : ['aklt','crt-video','smg-video','majorana','fuzzy-sphere','contact'].map(id=>({
+      entry:entries.find(e=>(e.video||e.target).id===id),matches:[]
     })).filter(r=>r.entry);
     const n=results.length;
     steps.hidden=!q || n<2;
@@ -3266,9 +3306,9 @@ followLectureLink();
   }
   function goToHit(hit,query) {
       const {target,paper,video}=hit.entry;
-      const dest=video ? lecture : target;
+      const dest=video || target;
       if (dest.id && location.hash!=='#'+dest.id) history.pushState(null,'','#'+dest.id);
-      if (video) openLecture();
+      if (video) openLecture(video);
       else {
         const panel=paper && queryTerms(query).some(t=>synonyms.get('bibtex').includes(t)) ? '-bib' : '-summary';
         const button=target.matches('.research-item') ? target.querySelector('h3 button') :

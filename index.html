@@ -2805,101 +2805,133 @@ followLectureLink();
   }
 
   // Search both translations, including collapsed text. Build the small index on demand.
-  const compactText = text => text.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+  // Fold traditional characters used on this page without changing display text or highlight offsets.
+  const forms = new Map('萬万與与專专業业兩两嚴严個个臨临為为麼么習习於于產产從从倉仓們们價价優优會会體体關关興兴茲兹內内寫写況况減减幾几劍剑辦办動动勵励勻匀區区歷历參参雙双發发變变疊叠號号後后員员響响圍围國国圖图場场牆墙復复頭头獎奖學学對对導导將将爾尔師师帶带乾干並并莊庄庫库應应開开異异張张強强歸归當当錄录彥彦徵征態态懸悬撲扑揚扬報报換换據据數数斷断無无時时暘旸術术機机條条來来楊杨傑杰極极構构標标橋桥檢检橫横歐欧畢毕匯汇澤泽潔洁瀏浏淵渊點点獻献環环現现電电畫画疇畴蓋盖碼码確确離离種种稱称穩稳窩窝簡简類类約约級级納纳紐纽線线組组紹绍經经結结繞绕絡络絕绝統统續续維维編编緣缘縛缚纏缠網网聯联節节範范榮荣獲获薩萨裝装觀观視视覽览譽誉計计訂订討讨議议訊讯記记講讲論论評评識识詞词詢询讀读課课調调譜谱貝贝負负責责敗败賬账質质費费賴赖躍跃轉转軛轭載载較较輯辑邊边遷迁過过運运這这進进連连遞递郵邮鄰邻採采銀银鏈链鎖锁錯错鍵键鏡镜長长閉闭問问間间陽阳陣阵階阶陳陈隨随難难頁页頂顶項项頓顿預预領领頻频題题飾饰馬马驅驱驗验臺台裏里'.match(/../gu).map(pair=>[...pair]));
+  const compactText = text => text.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')
+    .replace(/\p{Script=Han}/gu,c=>forms.get(c)||c);
   // Expand specific concepts rather than whole subject areas. No recursive expansion.
   const physicsTerms = [
     // Quantum many-body systems and methods
-    'condensed matter|凝聚态|凝聚体物理','many body|多体|多体体系',
-    'quantum many body|量子多体|量子多体物理','hamiltonian|哈密顿量|哈密顿算符|哈密顿体系',
-    'aklt|affleck kennedy lieb tasaki|价键固体|价键固态|valence bond solid|vbs',
-    'spectral gap|spectral gaps|energy gap|energy gaps|谱隙|能隙|能谱间隙|能量间隙|谱间隙',
-    'gap|gaps|能量隙','spin|spins|自旋','lattice|lattices|晶格|格点体系',
+    'condensed matter|凝聚态|凝聚体物理|condensed matter physics|condensed matter theory|cmt|凝聚态物理|凝聚态物理学|凝聚态理论','many body|多体|多体体系|many body systems|多体系统|多体物理|多体理论',
+    'quantum many body|量子多体|量子多体物理|quantum many body systems|量子多体系统|量子多体体系','hamiltonian|哈密顿量|哈密顿算符|哈密顿体系',
+    'aklt|affleck kennedy lieb tasaki|价键固体|价键固态|valence bond solid|vbs|aklt model|aklt models|aklt模型|价键固体态',
+    'spectral gap|spectral gaps|energy gap|energy gaps|谱隙|能隙|能谱间隙|能量间隙|谱间隙|谱间隔|能谱隙|谱能隙|能量隙',
+    'gap|gaps|间隙','spin|spins|自旋','lattice|lattices|晶格|格点体系',
     'uniform spectral gap|uniform spectral gaps|一致谱隙|统一谱隙|均匀谱隙',
     'honeycomb lattice|honeycomb|蜂窝晶格|蜂巢晶格|蜂窝格子|蜂巢格子',
-    'decorations|decorated|decoration|装饰|随机装饰','bell bond|bell bonds|贝尔键|bell键',
+    'decorations|decorated|decoration|装饰|随机装饰|修饰|格点装饰','bell bond|bell bonds|贝尔键|bell键',
     'random bond|random bonds|随机键|无序键','spin 1|自旋一|自旋1',
     'ground state|ground states|基态','ground space|ground spaces|基态空间|ground state space',
     'overlap|overlaps|重叠|交叠','loop invariants|loop invariant|环路不变量|回路不变量',
     'projective metric|射影度量|投影度量','cross lattice|十字晶格|十字形晶格|cross晶格',
-    'tensor network|tensor networks|张量网络|张量网路|tn',
-    'exact diagonalization|exact diagonalisation|ed|精确对角化|严格对角化|精确对角',
+    'tensor network|tensor networks|张量网络|张量网路|tn|tns|张量网|张量网络方法',
+    'exact diagonalization|exact diagonalisation|ed|精确对角化|严格对角化|精确对角|完全对角化|精确对角化方法',
     'dmrg|density matrix renormalization group|density matrix renormalisation group|密度矩阵重整化群',
     'hopf algebra|hopf algebras|霍普夫代数|霍普代数|hopf代数',
+    'quantum many body lattice|量子多体晶格|量子多体格点','lattice models|lattice model|晶格模型|格点模型',
     // Fermions and symmetries
     'fermion|fermions|fermionic|费米子|费米体系','dirac|狄拉克|迪拉克',
     'crt|charge conjugation reflection time reversal|charge conjugation spatial reflection time reversal|荷共轭反射时间反演|电荷共轭空间反射时间反演',
     'charge conjugation|电荷共轭|荷共轭','spatial reflection|空间反射|镜面反射',
-    'time reversal|time reversal symmetry|时间反演|时间反演对称性|时间反转|trs',
+    'time reversal|time reversal symmetry|时间反演|时间反演对称性|时间反转|trs|时间反演对称|时间反转对称性',
     'internal symmetry|internal symmetries|内部对称性',
     'symmetry|symmetries|对称性','symmetry group|symmetry groups|对称群',
-    'smg|symmetric mass generation|对称质量生成|对称质量产生|对称性质量生成|对称性质量产生|保持对称性的质量生成',
+    'smg|symmetric mass generation|对称质量生成|对称质量产生|对称性质量生成|对称性质量产生|保持对称性的质量生成|对称生质量|对称质量生成机制|对称质量生成模型|symmetric mass generation smg|对称的质量生成',
     'mass generation|质量生成|质量产生','bilinear mass|bilinear masses|双线性质量|费米子双线性质量项',
-    'four fermion|四费米|四费米子相互作用','anomaly|anomalies|反常|量子反常',
-    'projective representation|projective representations|射影表示|投影表示',
-    'fractionalization|fractionalisation|分数化|对称性分数化','first quantized|first quantization|first quantised|first quantisation|一次量子化',
+    'four fermion|四费米|四费米子相互作用','anomaly|anomalies|反常|量子反常|反常性|量子异常',
+    'projective representation|projective representations|射影表示|投影表示|投射表示',
+    'fractionalization|fractionalisation|分数化|对称性分数化|对称分数化|对称性分数化现象|对称性的分数化','first quantized|first quantization|first quantised|first quantisation|一次量子化',
     'second quantized|second quantization|second quantised|second quantisation|二次量子化',
     'eightfold periodicity|eightfold|八重周期性|八重周期|八周期|8重周期',
-    'domain wall|domain walls|畴壁|畴墙','domain wall reduction|畴壁降维|畴墙降维|畴壁约化',
-    'clifford algebra|clifford algebras|clifford代数|克利福德代数|克里福德代数',
+    'domain wall|domain walls|畴壁|畴墙','domain wall reduction|畴壁降维|畴墙降维|畴壁约化|畴壁降维法|畴壁维数约化',
+    'clifford algebra|clifford algebras|clifford代数|克利福德代数|克里福德代数|克利福特代数|克里福特代数',
     'bott periodicity|bott周期性|博特周期性|博特周期','symplectic majorana|辛majorana|辛马约拉纳',
     'fermion parity|费米子宇称|费米子奇偶性','weyl|外尔','mass manifold|mass manifolds|质量流形','jordan wigner|jw transformation|jw transform|约旦维格纳变换|若尔当维格纳变换',
     'stabilizer|stabilizers|稳定子','spacetime|时空','pi flux|π flux|π通量',
     // Topological phases and boundary physics
-    'majorana|马约拉纳|马约拉那|马焦拉纳|马约拉纳费米子|马约拉纳模|马约拉纳模式',
-    'mzm|mzms|majorana zero mode|majorana zero modes|majorana end modes|majorana端态|majorana零模|马约拉纳零模|马约拉纳端态',
-    'altermagnet|altermagnets|altermagnetic|altermagnetism|交错磁性|交替磁性|交错磁体|交替磁体|交错磁序',
-    'altermagnetic strip|altermagnet strip|交错磁性条带|交错磁条带',
+    'majorana|马约拉纳|马约拉那|马焦拉纳|马约拉纳费米子|马约拉纳模|马约拉纳模式|马约拉那费米子|马尤拉纳',
+    'mzm|mzms|majorana zero mode|majorana zero modes|majorana end modes|majorana端态|majorana零模|马约拉纳零模|马约拉纳端态|马约拉那零模|马约拉纳零能模|马约拉纳零模式|马约拉纳零能态|马约拉纳端模|马约拉那端态|majorana端模|majorana零能模',
+    'altermagnet|altermagnets|altermagnetic|altermagnetism|交错磁性|交替磁性|交错磁体|交替磁体|交错磁序|交错磁|交替磁|交错磁材料',
+    'altermagnetic strip|altermagnet strip|交错磁性条带|交错磁条带','strip|条带|条形区域',
     'edge state|edge states|boundary states|edge modes|边界态|边缘态|边缘模式|边缘模',
-    'end modes|端态|端模|端点模式','floating edge band|floating edge bands|漂浮边缘能带|悬浮边缘态|悬浮边缘带|漂浮边缘态|漂浮边缘带|漂浮边带|浮动边带|浮动边缘能带|悬浮边缘能带',
+    'end modes|端态|端模|端点模式','floating edge band|floating edge bands|漂浮边缘能带|悬浮边缘态|悬浮边缘带|漂浮边缘态|漂浮边缘带|漂浮边带|浮动边带|浮动边缘能带|悬浮边缘能带|浮动边缘带|浮动边缘态|漂浮边界态|悬浮边界态|浮边带|悬浮边带|漂浮的边缘能带',
     'topology|topological|拓扑','topological insulator|topological insulators|拓扑绝缘体|ti',
     'superconducting|superconductivity|superconductor|超导|超导体|超导近邻效应','andreev|安德烈夫|安德列夫',
-    'bhz|bernevig hughes zhang|bhz模型|bhz model','zeeman|塞曼|塞曼效应|zeeman field',
+    'bhz|bernevig hughes zhang|bhz模型|bhz model|bernevig hughes zhang model','zeeman|塞曼|塞曼效应|zeeman field|塞曼场|泽曼场|泽曼效应|塞曼劈裂',
     'brillouin zone|bz|布里渊区|布里渊区域','chern number|chern numbers|陈数|陈氏数',
-    'winding number|winding numbers|绕数|卷绕数|缠绕数','wave function|wave functions|波函数',
+    'winding number|winding numbers|绕数|卷绕数|缠绕数|绕行数|绕转数|绕圈数','wave function|wave functions|波函数',
     'green function|greens functions|greens function|格林函数',
-    'density of states|densities of states|态密度|dos','spin polarized|spin polarization|spin polarizations|自旋极化|自旋偏振',
+    'density of states|densities of states|态密度|dos','spin polarized|spin polarization|spin polarizations|自旋极化|自旋偏振|spin polarised|spin polarisation|自旋极化的',
     'spin splitting|自旋劈裂|自旋分裂','localization|localisation|局域化|定域化',
+    'quantum spin hall|quantum spin hall insulator|qsh|qshi|量子自旋霍尔|量子自旋霍尔绝缘体|量子自旋霍尔效应',
+    'andreev confinement|andreev束缚|andreev限制|安德烈夫束缚|安德列夫束缚|安德烈夫限域',
+    'andreev reflection|andreev反射|安德烈夫反射|安德列夫反射',
+    'confinement|confined|束缚|限域','edge band|edge bands|边缘能带|边缘带|边界能带|边带',
+    'spin momentum locking|自旋动量锁定|自旋动量锁定效应','localization length|localisation length|局域化长度|定域长度',
+    'decay length|衰减长度|衰减尺度','edge dispersion|边缘态色散|边界态色散',
+    'model|models|模型','lower bound|lower bounds|下界|下限','numerical|numerics|数值|数值计算',
+    'fermionic symmetry|fermionic symmetries|费米子对称性|费米子对称','gapped|有隙|有能隙|开隙',
+    'critical point|criticality|临界点|临界性|critical behavior|critical behaviour|critical phenomena|临界行为|临界现象',
     // Critical phenomena
-    'fuzzy sphere|模糊球|模糊球面|非对易球面|非交换球面|模糊球模型',
-    'potts|波茨|波兹|potts模型|波茨模型|波兹模型|three state potts|3 state potts|q3 potts|三态波茨|三态potts',
-    'cft|conformal field theory|conformal field theories|共形场论|共形场理论|保角场论',
-    'critical phenomena|critical behavior|critical behaviour|临界行为|临界现象|临界性',
+    'fuzzy sphere|模糊球|模糊球面|非对易球面|非交换球面|模糊球模型|fuzzy spheres|模糊球几何|模糊球面模型|模糊球方法',
+    'potts|波茨|波兹|potts模型|波茨模型|波兹模型|three state potts|3 state potts|q3 potts|三态波茨|三态potts|potts model|three state potts model|3 state potts model|三态波茨模型|三态波兹模型|三态potts模型|三态波兹|三态玻茨模型|玻茨模型|三态模型',
+    'cft|conformal field theory|conformal field theories|共形场论|共形场理论|保角场论|共形场|共形理论|保形场论',
     'finite size|finite sizes|有限尺寸|有限尺度','operator structure|算符结构|算子结构',
     'spectra|spectrum|能谱','energy levels|能级','two dimensional|2d|二维','three dimensional|3d|三维',
   ];
+  // Name variants are search keys only. Results always display the original spelling.
+  const people = [
+    'yang yang li|李洋阳|li yangyang|yangyang|yy li|li yy|yyl|lyy|李阳阳|李洋洋|李阳洋|李杨杨|李扬扬|李杨阳|李洋杨|李扬阳|李阳杨|李杨洋|李扬洋|李洋扬|李阳扬|李扬杨|李杨扬|李旸旸','yi zhuang you|尤亦庄|you yizhuang|yz you|you yz|yizhuang|尤一庄|尤奕庄|yzy',
+    'juven wang|王浚帆|wang juven|j wang|wang j|junfan wang|wang junfan|juven|王俊帆|王浚凡','tzu chieh wei|魏子杰|wei tzuchieh|tc wei|wei tc|zijie wei|wei zijie|tzuchieh|魏子捷|魏子洁|tcw',
+    'song bo zhang|张松波|zhang songbo|sb zhang|zhang sb|songbo|张松博|张松泊|张淞波|张嵩波','wenhan guo|郭文涵|guo wenhan|wh guo|guo wh|wenhan|郭文翰|郭文含',
+    'shing tung yau|丘成桐|yau shing tung|st yau|yau st|qiu chengtong|chengtong qiu|邱成桐|丘成彤','zheyan wan|万喆彦|wan zheyan|zy wan|wan zy|万哲彦',
+    'zhenyu zhang|张振宇|zhang zhenyu|zy zhang|zhang zy|张震宇',
+    'nicholas pomata|nikko pomata|nikko|nick pomata|pomata nicholas|pomata nikko|nicholas|nick|niko pomata|n pomata|pomata n|pomata|尼古拉斯波马塔|尼古拉斯|niko',
+  ];
   const families = [
-    ...physicsTerms,
-    // People, institutes and meetings
-    'yang yang li|李洋阳|li yangyang','yi zhuang you|尤亦庄|you yizhuang',
-    'juven wang|王浚帆|wang juven','tzu chieh wei|魏子杰|wei tzuchieh',
-    'song bo zhang|张松波|zhang songbo','wenhan guo|郭文涵|guo wenhan',
-    'shing tung yau|丘成桐|yau shing tung','zheyan wan|万喆彦|wan zheyan',
-    'zhenyu zhang|张振宇|zhang zhenyu',
-    'nicholas pomata|nikko pomata|nikko|nick pomata|pomata nicholas|pomata nikko',
-    'ustc|中国科大|中科大|中国科学技术大学|university of science and technology of china',
-    'sbu|stony brook|suny stony brook|stony brook university|石溪|石溪大学|纽约州立大学石溪分校|纽约石溪大学',
-    'ias|institute for advanced study|普林斯顿高等研究院|普林斯顿高研院',
-    'princeton|普林斯顿','cambridge|剑桥','isaac newton institute|牛顿研究所|ini',
-    'quantum fields|qft|量子场论|量子场','aps|美国物理学会|american physical society|aps global physics summit',
-    'summer school|暑期学校|暑校|夏校','workshop|研讨会|工作坊',
-    'oral presentation|口头报告|口头汇报','department of physics and astronomy|物理与天文学系|物理与天文系',
+    ...physicsTerms, ...people,
+    // Institutes, meetings and awards
+    'ustc|中国科大|中科大|中国科学技术大学|university of science and technology of china|中国科技大学|中国科技大|中国科学技术大学物理学院|合肥科大|中科大物理|zhongkeda',
+    'sbu|stony brook|suny stony brook|stony brook university|石溪|石溪大学|纽约州立大学石溪分校|纽约石溪大学|suny at stony brook|state university of new york at stony brook|suny sb|suny stony brook university|石溪分校|纽约州立石溪大学|石溪分校物理系|纽约州立大学石溪',
+    'ias|institute for advanced study|普林斯顿高等研究院|普林斯顿高研院|普林斯顿高研所|高等研究院|ias princeton|princeton ias',
+    'princeton|普林斯顿','cambridge|剑桥','isaac newton institute|牛顿研究所|ini|牛顿数学研究所|牛顿所|艾萨克牛顿研究所',
+    'quantum fields|qft|量子场论|量子场|quantum field theory','aps|美国物理学会|american physical society|aps global physics summit|aps march meeting|march meeting|aps march|aps年会|美国物理学会年会|全球物理峰会|三月会议',
+    'summer school|暑期学校|暑校|夏校|暑期班|暑期课程|夏季学校','workshop|研讨会|工作坊|学术研讨会|专题研讨会',
+    'oral presentation|口头报告|口头汇报|oral talk|口头演讲|口头报告摘要|aps报告|aps口头报告','department of physics and astronomy|物理与天文学系|物理与天文系|physics and astronomy|物理天文系|物理系',
+    'school of physical sciences|物理学院','department of modern physics|近代物理系',
+    'theoretical physics|理论物理|理论物理学','new york|纽约|纽约州|ny','new jersey|新泽西|新泽西州|nj',
+    'european tensor networks school|欧洲张量网络讲习班|张量网络讲习班|张量网络学校|欧洲张量网络学校|欧洲张量网络课程|etns',
+    'princeton summer school on condensed matter physics|普林斯顿凝聚态物理暑期学校|普林斯顿暑校|普林斯顿夏校|psscmp',
+    'workshop on quantum fields matter and their symmetries|量子场物质及其对称性研讨会|qfm|ias workshop',
+    'silver award|银奖|优秀学生奖学金|优秀奖学金|excellent student scholarship',
+    '862 alumni|862校友|862奖学金|优秀新生奖学金|新生奖学金|freshman scholarship',
     // Navigation and publication metadata
-    'prb|physical review b|phys rev b|物理评论b','arxiv|arxiv.org','preprint|preprints|预印本',
-    'paper|papers|article|articles|publications|publication|论文|文章|文献',
+    'prb|physical review b|phys rev b|物理评论b|物理评论乙|物理评论b辑','arxiv|arxiv.org|arxiv编号|arxiv号|arxiv id','preprint|preprints|预印本',
+    'paper|papers|article|articles|publications|publication|论文|文章|文献|学术论文|研究论文|发表论文|论文列表|论文集|发表文章|科研论文|论文成果|研究成果|出版物|论文与预印本|论文链接|论文合集|article links|published papers|文章列表|发表记录|论文题目|论文标题|论文查询|paper list|publication list|list of publications|publications & preprints|publications and preprints|pubs|lunwen|wenzhang',
     'journal article|journal articles|期刊论文|期刊文章','doi|数字对象标识符',
-    'talk|talks|lecture|lectures|seminar|video|videos|video lecture|youtube|讲座|视频|讲解|论文讲解|学术报告|视频讲解|动画讲座|paper discussion',
-    'bibtex|bib|bibliography|citation|引用格式|引用|参考文献','scholar|google scholar|谷歌学术|谷歌学者',
-    'orcid|研究者编号|orcid id','github|github主页','cv|resume|curriculum vitae|简历|履历|学术简历|个人简历',
-    'contact|email|mail|邮箱|邮件|联系方式|电邮|电子邮件|电子邮箱|联系邮箱|邮件地址',
-    'home|about|bio|主页|简介|个人简介|关于我','research|研究方向|研究兴趣|科研方向',
-    'awards|honors|奖项|荣誉|获奖经历','scholarship|scholarships|奖学金',
-    'education|学历|教育|教育经历|教育背景','research experience|科研经历|研究经历|科研经验',
-    'academic activities|学术活动|学术会议','advisor|advisors|supervisor|导师|指导老师',
-    'phd|doctorate|博士|博士生|博士研究生','bachelor|本科|学士|本科生',
-    'silsbee|silsbee prize','guo moruo|郭沫若|郭奖','national scholarship|国家奖学金|国奖'
+    'talk|talks|lecture|lectures|seminar|video|videos|video lecture|youtube|讲座|视频|讲解|论文讲解|学术报告|视频讲解|动画讲座|paper discussion|seminars|presentation video|youtube video|视频讲座|学术讲座|学术视频|论文视频|论文解读|论文介绍视频|讲座视频|报告视频|讲解视频|动画视频|视频报告|演讲|讲演|report|学术报告与讲座|油管|油管视频|shipin|jiangzuo|视频列表|讲座列表|论文讲座|视频解读',
+    'bibtex|bib|bibliography|citation|引用格式|引用|参考文献|cite|citations|biblatex|文献引用|引用信息|文献格式|引用文献|参考文献格式','scholar|google scholar|谷歌学术|谷歌学者|谷歌学术搜索|google学术|google学者|学术主页',
+    'orcid|研究者编号|orcid id|orcid号|研究者标识符','github|github主页|github profile|github账号主页|github地址|代码仓库|代码主页|代码托管|github账号','cv|resume|curriculum vitae|简历|履历|学术简历|个人简历|cv下载|下载cv|简历pdf|个人履历|学术履历|简历下载|下载简历|vitae|cv pdf|academic cv|curriculum vita|jianli|xueshujianli|个人简历下载',
+    'contact|email|mail|邮箱|邮件|联系方式|电邮|电子邮件|电子邮箱|联系邮箱|邮件地址|联系我|邮箱地址|联系地址|电子邮件地址|联系信息|联系方法|通讯方式|email address|contact me|email me|youxiang|lianxifangshi|lianxi|信箱|邮件联系|联络方式|contact information|contact info|contact details|联络我|如何联系|怎么联系|如何联系我|联系方式查询|邮箱联系',
+    'home|about|bio|个人简介|关于我|首页|个人主页|个人介绍|自我介绍|个人信息|about me|biography|homepage|profile|introduction|about myself|个人概况','research|研究方向|研究兴趣|科研方向|research interests|研究领域|科研兴趣|研究内容|研究课题|研究项目|研究主题|学术兴趣|科研兴趣方向|research topics|research areas|research projects|yanjiu|yanjiufangxiang',
+    'awards|honors|奖项|荣誉|获奖经历|honours|honour|honor|award|prizes|honors and awards|荣誉奖项|荣誉与奖项|奖项荣誉|获奖|获奖情况|奖励|所获荣誉|获奖记录|奖项与荣誉','scholarship|scholarships|奖学金|奖学金经历|jiangxuejin',
+    'education|学历|教育|教育经历|教育背景|educational background|求学经历|学历背景|学习经历|毕业院校','research experience|科研经历|研究经历|科研经验|研究经验|科研项目经历|科研履历|科研工作经历',
+    'university|大学|院校|就读学校','school|学校|讲习班','graduate school|研究生院',
+    'academic activities|学术活动|学术会议|科研活动|研究活动|academic events|学术交流|会议|会议经历|参会经历|conferences|conference|events','advisor|advisors|supervisor|导师|指导老师|adviser|advisers|supervisors|指导教师|指导教授|导师姓名|科研导师',
+    'phd|doctorate|博士|博士生|博士研究生|研究生|phd student|doctor of philosophy|graduate student|doctoral student|doctoral|doctor|博士在读|在读博士|博士阶段|物理学博士|物理博士|博士学位|boshi','bachelor|本科|学士|本科生|bachelors|bs|bsc|undergrad|undergraduate|undergraduate studies|本科学历|本科阶段|理学学士|物理学学士|benke',
+    'admission|enrollment|start of study|入学|入学时间','graduation|graduated|毕业|毕业时间',
+    'background|academic background|学术背景|学术经历|academic experience|academic history',
+    'paper connections|paper map|research map|论文关联图|论文关系图|研究关联图|论文地图|论文关系|关联图|散点图|关系图|scatter plot|合作网络|论文网络|论文关联|文章关联图|论文图|论文相关性|文章关系图|论文关系网|文献关联图|论文散点图|学术地图|研究地图|关系网络',
+    'address|地址|通讯地址|办公地址|邮寄地址|mailing address|office address|通信地址|办公地点|邮编|邮政编码|邮递区号|zip code|postal address',
+    'abstract|abstracts|摘要|论文简介|论文摘要|summary|论文概述','pdf|全文下载|论文下载|下载论文|论文全文',
+    'research work|研究|科研','author|authors|作者|作者列表|论文作者','collaborators|collaborator|coauthor|coauthors|合作者|共同作者|合作作者|合作论文|合作研究',
+    'student|学生|studies','physics|物理|物理学','department|院系|院系主页|系主页',
+    'current research|当前研究|正在研究|在研项目|在研课题','in preparation|撰写中|在写',
+    'silsbee|silsbee prize|silsbee奖|西尔斯比奖|silsbee award','guo moruo|郭沫若|郭奖|郭沫若奖学金|郭沫若奖|guo moruo scholarship','national scholarship|国家奖学金|国奖|国家奖|本科生国家奖学金'
   ].map(group=>[...new Set(group.split('|').map(compactText))]);
   const synonyms = new Map(families.flatMap(group=>group.map(word=>[word,group])));
-  const technicalWords = new Set(families.slice(0,physicsTerms.length).flat());
+  const names = new Set(people.flatMap(group=>group.split('|').map(compactText)));
+  const chineseTerms = [...synonyms.keys()].filter(w=>/^\p{Script=Han}{3,}$/u.test(w) && !names.has(w));
   function field(text) {
     const offsets = [];
     let key = '';
@@ -2911,6 +2943,13 @@ followLectureLink();
     const words = text.toLowerCase().match(/[a-z]{4,}/g)||[];
     return {text,key,offsets,words};
   }
+  const months = 'January February March April May June July August September October November December'.split(' ');
+  const topics = {
+    crt:'一次量子化理论 C-R-T 分数化 symmetry fractionalization Clifford algebra mass manifolds domain wall reduction',
+    smg:'多体晶格 C-R-T 分数化 对称质量生成 量子反常 symmetric mass generation',
+    majorana:'自旋极化马约拉纳零模 Majorana end modes Andreev confinement 交错磁性条带',
+    floating:'交错磁性 BHZ 模型中的漂浮边缘能带 winding numbers edge dispersion',
+  };
   function pageIndex() {
     const zh = page.lang === 'zh-CN';
     const read = (node,lang) => {
@@ -2928,14 +2967,14 @@ followLectureLink();
       const sub = target.matches('.education-item,.award,.experience-item') && target.parentElement.querySelector('.subhead');
       const category = sub || section.querySelector('h2,.eyebrow');
       const heading = target.querySelector('h1,h2,h3,h4');
-      const selector = target.id==='home' ? '.hero-role,.bio,.hero-links .wide-label,.profile-contact' :
+      const selector = target.id==='home' ? '.hero-role,.bio,.hero-links .wide-label,.profile-contact,.profile-card p' :
         target.id==='contact' ? 'a,p' : target.id==='research' ? '.section-lead' :
         target.matches('section') ? '.section-heading h2' :
         paper ? '.paper-type,.authors,.venue,.paper-summary,.figure-label,.paper-actions a,figcaption>span' :
         video ? 'p:not(.date),.research-links a[data-lecture-link]' : 'p:not(.date),.methods,.project-label,figcaption>span';
       const lines = Array.from(target.querySelectorAll(selector));
-      const date = target.matches('section') ? '' :
-        target.querySelector('.date')?.textContent || target.querySelector('.paper-year')?.firstChild.textContent;
+      const when = target.matches('section') ? null : target.querySelector('.date');
+      const date = target.matches('section') ? '' : when?.textContent || target.querySelector('.paper-year')?.firstChild.textContent;
       const current = zh?'zh':'en', alternate = zh?'en':'zh';
       const title = read(heading,current);
       const group = read(category,current);
@@ -2961,7 +3000,16 @@ followLectureLink();
         const subheads = [...target.querySelectorAll('h3')].slice(0,3);
         summary = subheads.map(el=>read(el,current)).join(' · ');
       }
+      if (paper || video) {
+        const work = video ? video.closest('.paper') : target;
+        add(topics[work.id],58);
+        if (video) {
+          add(work.querySelector('.authors')?.textContent,46);
+          add('Authors collaborators',40);
+        }
+      }
       if (paper) {
+        add('Summary 摘要 authors collaborators',40);
         const doi=target.querySelector('a[href*="doi.org"]')?.href.split('doi.org/')[1];
         if (doi) add('DOI '+doi,75,'body');
         add('BibTeX',40,'body');
@@ -2995,11 +3043,38 @@ followLectureLink();
       }
       if (target.id==='paper-map') add('scatter plot research map 论文散点图 合作网络 OpenAlex',80);
       if (target.id==='smg') add('SMG',114);
-      if (target.id==='contact') add('email CV 简历',80);
-      if (target.id==='home') add('Home About Bio 主页 简介',80);
+      if (target.id==='contact') add('email CV 简历 address 通讯地址',80);
+      if (target.id==='home') {
+        add('Home About Bio 主页 简介',80);
+        for (const link of target.querySelectorAll('.hero-links a')) {
+          const url=new URL(link.href);
+          add(url.searchParams.get('user') || url.pathname.split('/').pop(),65);
+        }
+      }
+      if (target.id==='research') add('Research interests 研究方向 研究兴趣',75);
+      if (target.matches('.research-item,.experience-item,.featured')) add('研究 Research',35);
+      if (target.id==='aklt') add('AKLT 谱隙 随机装饰 Bell bonds 蜂窝晶格',68);
+      if (target.matches('.education-item')) {
+        add('Enrollment 入学',40);
+        if (when && !/present/i.test(read(when,'en'))) add('Graduation 毕业',40);
+      }
       add(group,32,'meta');
       add(read(category,alternate),30);
       add(date,38,'meta');
+      if (when) {
+        for (const lang of ['en','zh']) {
+          const label=read(when,lang);
+          add(label,38);
+          for (const [,year,start,end] of label.matchAll(/(20\d{2})\s*年\s*(\d{1,2})(?:[–—-](\d{1,2}))?\s*月/g))
+            for (const month of [start,end].filter(Boolean)) add(year+'.'+month.padStart(2,'0'),38);
+        }
+        const m=date?.match(/^(20\d{2})\.(\d{2})(?:–(\d{2}))?$/);
+        if (m) for (const month of m.slice(2).filter(Boolean)) {
+          const name=months[+month-1];
+          add(m[1]+'.'+month,38);
+          add(name+' '+m[1]+' '+name.slice(0,3),38);
+        }
+      }
       const caption=target.matches('section') && title===group ?
         (zh?'主页章节':'Section') : group;
       return {target,video,paper,title,art,fields,caption:caption+(date?' · '+date:''),
@@ -3042,11 +3117,11 @@ followLectureLink();
     }
     return j>=word.length-3;
   }
-  const commonWords=new Set(('about after also among between both each first from have into more other over these their there them they this that those through under using what when where which while with work without would show such study based than only then will').split(' '));
+  const commonWords=new Set(('about after also among between both each first from have into master masters more other over these their there them they this that those through under using what when where which while with work without would show such study based than only then will').split(' '));
   const vocabularies=new WeakMap();
   function vocabularyFor(index) {
     if (!vocabularies.has(index)) {
-      const words=new Set(technicalWords);
+      const words=new Set(synonyms.keys());
       for (const entry of index) for (const f of entry.fields)
         for (const word of f.words) if (word.length>=6 || f.weight>=75) words.add(word);
       vocabularies.set(index,[...words].filter(w=>/^[a-z]{4,}$/.test(w) && !commonWords.has(w)));
@@ -3054,27 +3129,29 @@ followLectureLink();
     return vocabularies.get(index);
   }
   function correction(term,index) {
-    // Distinct physics terms can differ by one character, as in first and second quantization.
-    if (technicalWords.has(term)) return;
+    // Do not turn a real term into another one just because the first has no results.
+    if (synonyms.has(term)) return;
     const han=/^\p{Script=Han}{3,12}$/u.test(term);
     if (!han && (!/^[a-z]{4,28}$/.test(term) || commonWords.has(term))) return;
-    // Do not guess Chinese names of people, universities or awards.
-    const vocabulary=han?technicalWords:vocabularyFor(index);
+    // Use explicit variants for Chinese names. Never alter an identifier or a number.
+    const vocabulary=han?chineseTerms:vocabularyFor(index);
     let winner, best=Infinity, tied=false;
     for (const word of vocabulary) {
       if (word===term || word.length< (han?3:4)) continue;
       const size=Math.max(term.length,word.length);
       let cost;
       if (han) {
-        if (word.length!==term.length || !/^\p{Script=Han}+$/u.test(word) ||
+        if (Math.abs(word.length-term.length)>1 || (size<4 && word.length!==term.length) ||
             editDistance(term,word,1)>1) continue;
+        if ((word+term).match(/[一二三四五六七八九十]/) &&
+            word.replace(/[^一二三四五六七八九十]/g,'')!==term.replace(/[^一二三四五六七八九十]/g,'')) continue;
         cost=1;
       } else {
         if (word.length>term.length*2 || word.length<term.length-4) continue;
         const limit=size<7 ? 1 : size<11 ? 2 : size<16 ? 3 : 4;
         const sameStart=term[0]===word[0];
         const swapped=term[0]===word[1] && term[1]===word[0];
-        if (!sameStart && !swapped && (size<7 || term[1]!==word[1])) continue;
+        if (!sameStart && !swapped && (size<5 || (term[1]!==word[1] && term[0]!==word[1]))) continue;
         if (size===4 && !swapped && term[1]!==word[1] && term[1]!==word[2]) continue;
         const edits=editDistance(term,word,limit);
         if (edits<=limit && edits*4<=size+1 && (sameStart || swapped || edits===1)) {
@@ -3118,22 +3195,55 @@ followLectureLink();
       const choices=synonyms.get(key)||[key];
       return index.map(entry=>entry.fields.map(f=>lookup(f,term,choices)).filter(Boolean).sort((a,b)=>b.score-a.score));
     };
-    // Only guess a spelling if the word and its known forms produced no hits.
-    if (corrected) return find(corrected);
-    const hits=find(term);
-    if (hits.some(rows=>rows.length)) return hits;
-    const candidate=correction(term,index);
-    return candidate?find(candidate):hits;
+    // Keep the resolved term for type filters, but highlight the original text.
+    if (corrected) return {key:corrected,rows:find(corrected)};
+    const rows=find(term);
+    if (!rows.some(matches=>matches.length)) {
+      const candidate=correction(term,index);
+      if (candidate) return {key:candidate,rows:find(candidate)};
+    }
+    return {key:term,rows};
+  }
+  // Split joined keywords only if the whole string consists of known terms.
+  // A name or a longer phrase wins over a shorter prefix.
+  function compound(key) {
+    if (key.length<4 || key.length>48 || synonyms.has(key)) return [key];
+    const parts=[];
+    for (let i=0;i<key.length;) {
+      if (parts.length && key[i]==='的' && i+1<key.length) i++;
+      let j=key.length;
+      while (j>=i+2 && !synonyms.has(key.slice(i,j))) j--;
+      if (j<i+2) return [key];
+      parts.push(key.slice(i,j));
+      i=j;
+    }
+    return parts.length>1 ? parts : [key];
   }
   function queryTerms(query) {
-    // Split a Chinese video request from its subject, e.g. 一次量子化视频.
-    const tokens=query.replace(/([\p{Script=Han}])(视频讲解|视频|讲座|讲解)(?=\s|$)/gu,'$1 $2').normalize('NFKD').replace(/\p{M}/gu,'').match(/[\p{Script=Han}]+|[a-z0-9]+(?:[-.][a-z0-9]+)*/giu)||[];
-    // Keep terms such as "domain wall reduction" together even in a longer query.
+    // Recognize references pasted directly from a paper, citation or video.
+    const text=query.normalize('NFKC').trim()
+      .replace(/(?:https?:\/\/)?(?:www\.)?arxiv\.org\/(?:pdf|abs|html)\/(\d{4}\.\d{4,5})(?:v\d+)?(?:\.pdf)?(?:[?#]\S*)?/gi,'$1')
+      .replace(/\b(\d{4}\.\d{4,5})v\d+\b/gi,'$1')
+      .replace(/(?:https?:\/\/)?(?:dx\.)?doi\.org\/(10\.\d+\/[^\s?#]+)(?:[?#]\S*)?/gi,'$1')
+      .replace(/(?:https?:\/\/)?(?:www\.|m\.)?(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^\s]*?&)?v=|embed\/|shorts\/))([\w-]{11})(?:[?&#]\S*)?/gi,'$1')
+      .replace(/(?:https?:\/\/)?(?:www\.)?(?:orcid\.org|github\.com)\/([\w-]+)/gi,'$1')
+      .replace(/(?:https?:\/\/)?scholar\.google\.com\/citations\?\S*?user=([\w-]+)\S*/gi,'$1')
+      .replace(/(?:https?:\/\/)?zosterops-lyy\.github\.io\/assets\/Yang-Yang_Li_CV\.pdf/gi,'CV')
+      .replace(/(20\d{2})\s*(?:年|[./-])\s*(1[0-2]|0?[1-9])(?!\d)\s*月?/g,(_,y,m)=>y+'.'+m.padStart(2,'0')+' ')
+      .replace(/(20\d{2})年/g,'$1 ')
+      .replace(/(?:https?:\/\/)?zosterops-lyy\.github\.io\/#([a-z0-9-]+)/gi,'$1')
+      .replace(/的(?=\s*[a-z0-9])/gi,' ')
+      .replace(/([\p{Script=Han}])的?(论文讲解|视频讲解|视频|讲座|讲解|论文|文章|报告)(?=\s|$)/gu,'$1 $2');
+    const key=compactText(text);
+    if (synonyms.has(key)) return [key];
+    const tokens=text.normalize('NFKD').replace(/\p{M}/gu,'').match(/[\p{Script=Han}]+|[a-z0-9]+(?:[-.][a-z0-9]+)*/giu)||[];
+    // Keep known phrases together, then split inputs such as 石溪博士 or BHZvideo.
     const parts=[];
     for (let i=0;i<tokens.length;) {
-      let j=Math.min(i+7,tokens.length);
+      let j=Math.min(i+9,tokens.length);
       while (j>i+1 && !synonyms.has(compactText(tokens.slice(i,j).join('')))) j--;
-      parts.push(compactText(tokens.slice(i,j).join('')));
+      const part=compactText(tokens.slice(i,j).join(''));
+      if (part!=='的') parts.push(...compound(part));
       i=j;
     }
     return [...new Set(parts)];
@@ -3141,22 +3251,28 @@ followLectureLink();
   function ranked(index,query) {
     const key=compactText(query);
     if (!key) return [];
-    const parts=synonyms.has(key)?[key]:queryTerms(query);
-    if (!parts.length || parts.length>10) return [];
-    const papersOnly=parts.some(t=>synonyms.get('paper').includes(t));
-    const preprints=parts.some(t=>synonyms.get('preprint').includes(t));
-    let terms=parts.map(term=>termMatches(index,term));
-    // Also allow a shortened multi-word term such as "fzy sphre" when no
-    // independent word matches. Only a known physics term may bridge the space.
-    if (parts.length>1 && /^[a-z]{6,28}$/.test(key) && terms.some(rows=>!rows.some(r=>r.length))) {
-      const candidate=correction(key,index);
-      if (technicalWords.has(candidate)) terms=[termMatches(index,key,candidate)];
+    const anchor=query.trim().match(/^(?:(?:https?:\/\/)?zosterops-lyy\.github\.io\/)?#([\w-]+)$/i);
+    if (anchor) {
+      const entry=index.find(e=>(e.video||e.target).id===anchor[1].toLowerCase());
+      if (entry) return [{entry,matches:[],exact:true}];
     }
+    const parts=queryTerms(query);
+    if (!parts.length || parts.length>10) return [];
+    let terms=parts.map(term=>termMatches(index,term));
+    // Join a misspelled phrase only if no result contains all its individual words.
+    if (parts.length>1 && /^[a-z]{6,28}$/.test(key) && !index.some((_,i)=>terms.every(t=>t.rows[i].length))) {
+      const candidate=correction(key,index);
+      if (synonyms.has(candidate)) terms=[termMatches(index,key,candidate)];
+    }
+    const hasType=key=>terms.some(t=>synonyms.get(key).includes(t.key));
+    const videosOnly=hasType('video'), papersOnly=hasType('paper') && !videosOnly, preprints=hasType('preprint');
+    if (videosOnly) terms=terms.filter(t=>!synonyms.get('paper').includes(t.key));
     const hits=[];
     index.forEach((entry,i)=>{
-      if (papersOnly && !entry.paper && entry.target.id!==(parts.length===1 ? 'publications' : 'paper-map')) return;
+      if (papersOnly && !entry.paper && !(parts.length===1 && entry.target.id==='publications')) return;
+      if (videosOnly && !entry.video) return;
       if (preprints && !entry.fields.some(f=>f.key.startsWith('preprint'))) return;
-      const matches=terms.map(rows=>rows[i]);
+      const matches=terms.map(t=>t.rows[i]);
       if (matches.some(rows=>!rows.length)) return;
       let score=matches.reduce((total,rows)=>total+rows[0].score,0);
       const all=matches.flat();
@@ -3355,7 +3471,7 @@ followLectureLink();
       if (dest.id && location.hash!=='#'+dest.id) history.pushState(null,'','#'+dest.id);
       if (video) openLecture(video);
       else {
-        const panel=paper && queryTerms(query).some(t=>synonyms.get('bibtex').includes(t)) ? '-bib' : '-summary';
+        const panel=paper && hit.matches.some(m=>m.text.key==='bibtex') ? '-bib' : '-summary';
         const button=target.matches('.research-item') ? target.querySelector('h3 button') :
           paper ? target.querySelector('.paper-toggle[aria-controls$="'+panel+'"]') : null;
         if (button?.getAttribute('aria-expanded')==='false') button.click();

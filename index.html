@@ -2766,12 +2766,14 @@ function loadLecture(lecture, seconds = 0, play = false, platform = preferredPla
   const external = new URL(talk.querySelector('.watch-'+platform).href);
   const id = external.pathname.split('/').filter(Boolean).pop();
   const bili = platform === 'bilibili';
+  // Bilibili treats t=0 as a request to resume. Seek within the first frame.
+  const start = bili ? 0.01 : 0;
   const url = new URL(bili ? 'https://player.bilibili.com/player.html' : 'https://www.youtube-nocookie.com/embed/'+id);
   if (bili) {
     url.searchParams.set('bvid', id);
     url.searchParams.set('autoplay', play ? '1' : '0');
     url.searchParams.set('danmaku', '0');
-    url.searchParams.set('t', seconds);
+    url.searchParams.set('t', seconds || start);
   } else {
     url.searchParams.set('playsinline', '1');
     url.searchParams.set('rel', '0');
@@ -2790,9 +2792,9 @@ function loadLecture(lecture, seconds = 0, play = false, platform = preferredPla
   for (const button of lecture.querySelectorAll('[data-platform]'))
     button.setAttribute('aria-pressed', String(button.dataset.platform === platform));
   for (const link of lecture.querySelectorAll('[data-start]'))
-    link.href = external.href+'?t='+link.dataset.start;
+    link.href = external.href+'?t='+(Number(link.dataset.start) || start);
   const link = lecture.querySelector('.lecture-external');
-  if (seconds) external.searchParams.set('t', seconds);
+  if (seconds || (bili && play)) external.searchParams.set('t', seconds || start);
   link.href = external.href;
   const name = bili ? 'Bilibili' : 'YouTube';
   link.dataset.enLabel = 'Open on '+name;

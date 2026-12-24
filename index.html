@@ -1653,9 +1653,9 @@ return {compact,header,nav,menu,drawer,resources,chapterLinks,reducedMotion,
 <section class="section" id="talks">
 <div class="section-heading"><span class="section-number">03</span><h2 data-en="Talks &amp; lectures" data-zh="学术报告与讲座">Talks &amp; lectures</h2></div>
 <article class="activity talk"><p class="date">2026.12</p><div>
-<h3 lang="en">Spin-Polarized Majorana Modes from Andreev Confinement in an Altermagnetic Strip</h3>
-<p data-en="Animated lecture in English with AI-generated narration · Based on joint work with Song-Bo Zhang." data-zh="英文动画讲座，采用 AI 配音。内容基于与张松波的合作研究。">Animated lecture in English with AI-generated narration · Based on joint work with Song-Bo Zhang.</p>
-<div class="research-links"><a href="https://youtu.be/Bfx8WQcbtGo" data-lecture-link="majorana-video"><span data-en="Watch lecture (22:13)" data-zh="观看讲座（22:13）">Watch lecture (22:13)</span></a><a href="#majorana"><span data-en="Related paper" data-zh="相关论文">Related paper</span></a><a href="https://youtu.be/Bfx8WQcbtGo" target="_blank" rel="noopener">YouTube ↗</a></div>
+<h3 lang="en">Quantum Many-Body Lattice C-R-T Symmetry: Projective Representation, Anomaly, and SMG</h3>
+<p data-en="Animated lecture in English with AI-generated narration · Based on joint work with Juven Wang and Yi-Zhuang You." data-zh="英文动画讲座，采用 AI 配音。内容基于与王浚帆、尤亦庄的合作研究。">Animated lecture in English with AI-generated narration · Based on joint work with Juven Wang and Yi-Zhuang You.</p>
+<div class="research-links"><a href="https://youtu.be/xkcA76EYcJE" data-lecture-link="smg-video"><span data-en="Watch lecture (42:25)" data-zh="观看讲座（42:25）">Watch lecture (42:25)</span></a><a href="#smg"><span data-en="Related paper" data-zh="相关论文">Related paper</span></a><a href="https://youtu.be/xkcA76EYcJE" target="_blank" rel="noopener">YouTube ↗</a></div>
 </div></article>
 <article class="activity talk"><p class="date">2026.12</p><div>
 <h3 lang="en">C-R-T Fractionalization in the First Quantized Hamiltonian Theory</h3>
@@ -1663,9 +1663,9 @@ return {compact,header,nav,menu,drawer,resources,chapterLinks,reducedMotion,
 <div class="research-links"><a href="https://youtu.be/fd9ls4cSTdU" data-lecture-link="crt-video"><span data-en="Watch lecture (47:21)" data-zh="观看讲座（47:21）">Watch lecture (47:21)</span></a><a href="#crt"><span data-en="Related paper" data-zh="相关论文">Related paper</span></a><a href="https://youtu.be/fd9ls4cSTdU" target="_blank" rel="noopener">YouTube ↗</a></div>
 </div></article>
 <article class="activity talk"><p class="date">2026.12</p><div>
-<h3 lang="en">Quantum Many-Body Lattice C-R-T Symmetry: Projective Representation, Anomaly, and SMG</h3>
-<p data-en="Animated lecture in English with AI-generated narration · Based on joint work with Juven Wang and Yi-Zhuang You." data-zh="英文动画讲座，采用 AI 配音。内容基于与王浚帆、尤亦庄的合作研究。">Animated lecture in English with AI-generated narration · Based on joint work with Juven Wang and Yi-Zhuang You.</p>
-<div class="research-links"><a href="https://youtu.be/xkcA76EYcJE" data-lecture-link="smg-video"><span data-en="Watch lecture (42:25)" data-zh="观看讲座（42:25）">Watch lecture (42:25)</span></a><a href="#smg"><span data-en="Related paper" data-zh="相关论文">Related paper</span></a><a href="https://youtu.be/xkcA76EYcJE" target="_blank" rel="noopener">YouTube ↗</a></div>
+<h3 lang="en">Spin-Polarized Majorana Modes from Andreev Confinement in an Altermagnetic Strip</h3>
+<p data-en="Animated lecture in English with AI-generated narration · Based on joint work with Song-Bo Zhang." data-zh="英文动画讲座，采用 AI 配音。内容基于与张松波的合作研究。">Animated lecture in English with AI-generated narration · Based on joint work with Song-Bo Zhang.</p>
+<div class="research-links"><a href="https://youtu.be/Bfx8WQcbtGo" data-lecture-link="majorana-video"><span data-en="Watch lecture (22:13)" data-zh="观看讲座（22:13）">Watch lecture (22:13)</span></a><a href="#majorana"><span data-en="Related paper" data-zh="相关论文">Related paper</span></a><a href="https://youtu.be/Bfx8WQcbtGo" target="_blank" rel="noopener">YouTube ↗</a></div>
 </div></article>
 </section>
 <section class="section" id="background"><div class="section-heading"><span class="section-number">04</span><h2  data-en="Academic background" data-zh="学术经历">Academic background</h2></div>
@@ -3217,7 +3217,7 @@ followLectureLink();
     resizing?.cancel();
     const previous=initial ? [] : results.map(hit=>hit.entry);
     lastQuery=q;
-    results=q ? ranked(entries,q) : ['aklt','majorana-video','crt-video','smg-video','majorana','fuzzy-sphere','contact'].map(id=>({
+    results=q ? ranked(entries,q) : ['aklt','smg-video','crt-video','majorana-video','majorana','fuzzy-sphere','contact'].map(id=>({
       entry:entries.find(e=>(e.video||e.target).id===id),matches:[]
     })).filter(r=>r.entry);
     const n=results.length;

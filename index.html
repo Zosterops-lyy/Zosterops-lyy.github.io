@@ -266,6 +266,8 @@ a{transition:color .17s ease,text-decoration-color .17s ease,border-color .17s e
 .talk h3{font:700 20px/1.45 var(--serif);margin-bottom:8px}
 .talk p:not(.date){font-size:13px}
 .talk .research-links{padding-top:12px}
+.lecture-sites{display:inline-flex;align-items:center;gap:17px}
+@media(max-width:520px){.talk .lecture-sites{flex-basis:100%}}
 .talk:not(:last-of-type){padding-bottom:22px;margin-bottom:22px}
 .paper-media{display:inline-flex;align-items:center}
 .paper-media a[data-lecture-link]{display:inline-flex;align-items:center;justify-content:center;width:32px;min-height:32px;border:0}
@@ -278,8 +280,32 @@ a{transition:color .17s ease,text-decoration-color .17s ease,border-color .17s e
 .lecture-toggle:hover,.lecture-close:hover,.paper-toggle:hover{text-decoration:underline;text-underline-offset:4px}
 .lecture{grid-column:2/-1;grid-row:2;width:min(100%,820px);border-top:1px solid var(--line);padding-top:14px;scroll-margin-top:6px}
 .lecture:focus-visible{outline:1px solid var(--line);outline-offset:7px}
-.lecture-tools{margin-bottom:14px;gap:10px 22px}
-.watch-youtube{margin-left:auto}
+.lecture-tools{margin-bottom:12px;gap:4px 20px}
+.lecture-times,.lecture-actions,.lecture-platforms{display:flex;align-items:center}
+.lecture-times{flex-wrap:wrap;gap:0 20px}
+.lecture-actions{margin-left:auto;gap:6px}
+.lecture-platforms{border:1px solid var(--line);background:var(--pale);border-radius:8px;padding:2px}
+.lecture-platforms button{cursor:pointer;background:transparent;color:var(--accent);font-weight:600;border:0;
+  font-size:13px;line-height:1.3;padding:0 13px;min-height:30px;border-radius:6px;transition:color .18s,background-color .18s}
+.lecture-platforms button[aria-pressed="true"]{background:var(--accent);color:white}
+.lecture-platforms button:focus-visible{outline-offset:1px}
+.lecture-tools .lecture-external,.lecture-tools .lecture-close{display:inline-flex;align-items:center;justify-content:center;
+  width:34px;min-height:34px;border:0;border-radius:6px;text-decoration:none;color:var(--accent)}
+@media(hover:hover){
+  .lecture-tools :is(.lecture-external,.lecture-close):hover{background-color:var(--pale)}
+  .lecture-platforms button[aria-pressed="false"]:hover{background:var(--white)}
+}
+@media(max-width:860px){
+  .lecture-actions{width:100%}
+  .lecture-tools .lecture-close{margin-left:auto}
+  .lecture-times{column-gap:14px}
+}
+@media(max-width:760px),(pointer:coarse){
+  .lecture-platforms button,.lecture-tools .lecture-external,.lecture-tools .lecture-close{min-height:44px}
+  .lecture-tools .lecture-external,.lecture-tools .lecture-close{width:44px}
+  .lecture-tools{margin-bottom:10px}
+}
+@media(prefers-reduced-motion:reduce){.lecture-platforms button{transition:none}}
 .lecture-player{aspect-ratio:16/9;background:var(--ink)}
 .lecture-player iframe{width:100%;height:100%;display:block;border:0}
 @media(prefers-reduced-motion:no-preference){
@@ -296,9 +322,6 @@ a{transition:color .17s ease,text-decoration-color .17s ease,border-color .17s e
   .paper-index{margin:0}
   .paper{row-gap:10px}
   .lecture{grid-column:1;grid-row:auto}
-  .lecture-tools{gap:10px 16px}
-  .watch-youtube{margin-left:0}
-  .lecture-close{margin-left:auto}
 }
 @media(max-width:520px){
   .header-inner{position:relative}
@@ -307,13 +330,8 @@ a{transition:color .17s ease,text-decoration-color .17s ease,border-color .17s e
   .navigation a{padding:2px 0;width:fit-content}
   .hero-links{display:grid;grid-template-columns:max-content max-content;gap:10px 28px;justify-items:start}
   .paper-actions{column-gap:14px}
-  .lecture-tools{display:grid;grid-template-columns:max-content 1fr;justify-items:start;column-gap:14px}
-  .lecture-close{justify-self:end}
-  .lecture-tools a{font-size:12px}
 }
 @media(max-width:355px){
-  .lecture-tools{column-gap:8px}
-  .lecture-tools a{font-size:11.5px}
   h1{font-size:34px}
   .name-secondary{font-size:16px}
 }
@@ -502,8 +520,12 @@ html.elastic {overscroll-behavior-y:none}
   .paper-actions a {gap:3px}
   .paper .lecture-toggle {order:1}
   .lecture {margin-top:10px}
-  .lecture-tools {gap:0 14px}
-  .lecture-tools a,.lecture-close {font-size:13px;min-height:44px}
+  .lecture-times a {font-size:13px;min-height:44px}
+  @media(max-width:355px){
+    .lecture-times a{font-size:12px}
+    .lecture-times{column-gap:10px}
+    .lecture-platforms button{padding:0 10px}
+  }
   .dialog-close {height:44px;width:44px;right:5px;top:5px}
   .dialog-description a {margin:0;min-height:44px;display:inline-flex;align-items:center}
   .talk h3 {font-size:20px;line-height:1.4}
@@ -1551,9 +1573,23 @@ return {compact,header,nav,menu,drawer,resources,chapterLinks,reducedMotion,
 }</script>
 
 </section>
+<template id="lecture-controls">
+  <div class="lecture-actions">
+    <div class="lecture-platforms" role="group" aria-label="Video platform" data-en-label="Video platform" data-zh-label="播放平台">
+      <button type="button" data-platform="youtube" aria-pressed="true">YouTube</button>
+      <button type="button" data-platform="bilibili" aria-pressed="false">Bilibili</button>
+    </div>
+    <a class="lecture-external" target="_blank" rel="noopener" aria-label="Open in new tab" data-en-label="Open in new tab" data-zh-label="在新标签页打开">
+      <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3h6v6M17 3l-9 9M7 4H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-3"/></svg>
+    </a>
+    <button type="button" class="lecture-close" aria-label="Close video" data-en-label="Close video" data-zh-label="收起视频">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="m5 5 10 10M15 5 5 15"/></svg>
+    </button>
+  </div>
+</template>
 <section class="section" id="publications"><div class="section-heading"><span class="section-number">02</span><h2  data-en="Publications &amp; preprints" data-zh="论文与预印本">Publications &amp; preprints</h2><a class="heading-link" href="https://scholar.google.com/citations?hl=en&amp;user=APMFh_gAAAAJ">Google Scholar&nbsp;↗</a></div>
 <article class="paper" id="majorana"><div class="paper-year">2026<span class="paper-index">01</span></div><div><p class="paper-type" data-en="Preprint" data-zh="预印本">Preprint</p><h3 lang="en"><a href="https://arxiv.org/abs/2611.40484">Spin-Polarized Majorana Modes from Andreev Confinement in an Altermagnetic Strip</a></h3><p class="authors"><strong>Yang-Yang Li</strong> and Song-Bo Zhang</p><p class="venue">arXiv:2611.40484 (2026)</p><div class="paper-actions"><a href="https://arxiv.org/abs/2611.40484">arXiv:2611.40484</a><a href="https://arxiv.org/pdf/2611.40484">PDF</a>
-<button type="button" class="lecture-toggle" id="majorana-lecture-toggle" aria-expanded="false" aria-controls="majorana-video" hidden><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M2.5 1.4 10 6l-7.5 4.6Z"/></svg><span data-en="Video lecture (22:13)" data-zh="视频讲解（22:13）">Video lecture (22:13)</span></button><noscript><a href="https://youtu.be/Bfx8WQcbtGo"><span data-en="Video lecture (22:13)" data-zh="视频讲解（22:13）">Video lecture (22:13)</span></a></noscript>
+<button type="button" class="lecture-toggle" id="majorana-lecture-toggle" aria-expanded="false" aria-controls="majorana-video" hidden><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M2.5 1.4 10 6l-7.5 4.6Z"/></svg><span data-en="Video lecture (22:13)" data-zh="视频讲解（22:13）">Video lecture (22:13)</span></button><noscript><a href="https://youtu.be/Bfx8WQcbtGo"><span data-en="Video lecture (22:13)" data-zh="视频讲解（22:13）">Video lecture (22:13)</span></a> <a href="https://www.bilibili.com/video/BV1whSxzQE3Z/" target="_blank" rel="noopener">Bilibili</a></noscript>
 <button type="button" class="paper-toggle" aria-expanded="false" aria-controls="majorana-summary" hidden><span data-en="Summary" data-zh="论文简介">Summary</span></button><button type="button" class="paper-toggle" aria-expanded="false" aria-controls="majorana-bib" hidden>BibTeX</button></div>
 <div class="paper-panel" id="majorana-summary"><div><p class="paper-summary" data-en="We show how d-wave altermagnetic spin splitting confines quasiparticles beneath a strip on a superconducting topological-insulator surface. Changing the strength or orientation of the altermagnet drives successive topological transitions. In the topological phase, the two Majorana end modes have opposite electronic spin polarizations." data-zh="在具有超导近邻效应的拓扑绝缘体表面，d 波交错磁性引起的自旋劈裂可在条带下形成 Andreev 束缚通道。调节交错磁性的强度或取向可驱动一系列拓扑相变。在拓扑相中，两端的 Majorana 零模具有相反的电子自旋极化。">We show how d-wave altermagnetic spin splitting confines quasiparticles beneath a strip on a superconducting topological-insulator surface. Changing the strength or orientation of the altermagnet drives successive topological transitions. In the topological phase, the two Majorana end modes have opposite electronic spin polarizations.</p></div></div>
 <div class="paper-panel bib" id="majorana-bib"><div><pre>@misc{Li2026Majorana,
@@ -1566,10 +1602,10 @@ return {compact,header,nav,menu,drawer,resources,chapterLinks,reducedMotion,
 }</pre></div></div></div>
 <div class="lecture" id="majorana-video" role="region" tabindex="-1" aria-label="Video lecture on spin-polarized Majorana modes" data-en-label="Video lecture on spin-polarized Majorana modes" data-zh-label="自旋极化 Majorana 端态视频讲解" hidden>
   <div class="lecture-tools">
-    <a href="https://youtu.be/Bfx8WQcbtGo?t=0" data-start="0"><span data-en="From the beginning" data-zh="从头播放">From the beginning</span></a>
-    <a href="https://youtu.be/Bfx8WQcbtGo?t=351" data-start="351"><span data-en="Paper discussion · 05:51" data-zh="论文讲解 · 05:51">Paper discussion · 05:51</span></a>
-    <a class="watch-youtube" href="https://youtu.be/Bfx8WQcbtGo" target="_blank" rel="noopener"><span data-en="Open on YouTube ↗" data-zh="在 YouTube 中打开 ↗">Open on YouTube ↗</span></a>
-    <button type="button" class="lecture-close" data-en="Close ×" data-zh="收起 ×">Close ×</button>
+    <div class="lecture-times">
+      <a href="https://youtu.be/Bfx8WQcbtGo?t=0" data-start="0"><span data-en="From the beginning" data-zh="从头播放">From the beginning</span></a>
+      <a href="https://youtu.be/Bfx8WQcbtGo?t=351" data-start="351"><span data-en="Paper discussion · 05:51" data-zh="论文讲解 · 05:51">Paper discussion · 05:51</span></a>
+    </div>
   </div>
   <div class="lecture-player"></div>
 </div>
@@ -1580,7 +1616,7 @@ return {compact,header,nav,menu,drawer,resources,chapterLinks,reducedMotion,
 </figure>
 </article>
 <article class="paper" id="crt"><div class="paper-year">2026<span class="paper-index">02</span></div><div><p class="paper-type" data-en="Journal article" data-zh="期刊论文">Journal article</p><h3 lang="en"><a href="https://doi.org/10.1103/fmy2-8s5l">CRT Fractionalization in First-Quantized Hamiltonian Theory</a></h3><p class="authors"><strong>Yang-Yang Li</strong>, Zheyan Wan, Juven Wang, Shing-Tung Yau, and Yi-Zhuang You</p><p class="venue"><i>Physical Review B</i> <b>113</b>, 195102 (2026)</p><div class="paper-actions"><a href="https://doi.org/10.1103/fmy2-8s5l"><span  data-en="Journal article" data-zh="期刊全文">Journal article</span></a><a href="https://arxiv.org/abs/2412.11958">arXiv:2412.11958</a><a href="https://arxiv.org/pdf/2412.11958">PDF</a>
-<button type="button" class="lecture-toggle" id="crt-lecture-toggle" aria-expanded="false" aria-controls="crt-video" hidden><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M2.5 1.4 10 6l-7.5 4.6Z"/></svg><span data-en="Video lecture (47:21)" data-zh="视频讲解（47:21）">Video lecture (47:21)</span></button><noscript><a href="https://youtu.be/fd9ls4cSTdU"><span data-en="Video lecture (47:21)" data-zh="视频讲解（47:21）">Video lecture (47:21)</span></a></noscript>
+<button type="button" class="lecture-toggle" id="crt-lecture-toggle" aria-expanded="false" aria-controls="crt-video" hidden><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M2.5 1.4 10 6l-7.5 4.6Z"/></svg><span data-en="Video lecture (47:21)" data-zh="视频讲解（47:21）">Video lecture (47:21)</span></button><noscript><a href="https://youtu.be/fd9ls4cSTdU"><span data-en="Video lecture (47:21)" data-zh="视频讲解（47:21）">Video lecture (47:21)</span></a> <a href="https://www.bilibili.com/video/BV12nSxztEt8/" target="_blank" rel="noopener">Bilibili</a></noscript>
 <button type="button" class="paper-toggle" aria-expanded="false" aria-controls="crt-summary" hidden><span data-en="Summary" data-zh="论文简介">Summary</span></button><button type="button" class="paper-toggle" aria-expanded="false" aria-controls="crt-bib" hidden>BibTeX</button></div>
 <div class="paper-panel" id="crt-summary"><div><p class="paper-summary" data-en="For both Majorana and Dirac fermions, the groups generated by C-R-T and internal symmetries exhibit eightfold periodicity in spacetime dimension. We determine how these symmetries act on fermion bilinear masses and use domain-wall reduction to relate the symmetry groups in different dimensions." data-zh="我们发现，Majorana 和 Dirac 费米子的 C-R-T 与内部对称性共同生成的群均随时空维数呈现八重周期性。我们求出了这些对称性对费米子双线性质量项的作用，并通过畴壁降维建立不同维数下对称群之间的联系。">For both Majorana and Dirac fermions, the groups generated by C-R-T and internal symmetries exhibit eightfold periodicity in spacetime dimension. We determine how these symmetries act on fermion bilinear masses and use domain-wall reduction to relate the symmetry groups in different dimensions.</p></div></div>
 <div class="paper-panel bib" id="crt-bib"><div><pre>@article{Li2026CRT,
@@ -1594,10 +1630,10 @@ return {compact,header,nav,menu,drawer,resources,chapterLinks,reducedMotion,
 }</pre></div></div></div>
 <div class="lecture" id="crt-video" role="region" tabindex="-1" aria-label="Video lecture on first-quantized C-R-T fractionalization" data-en-label="Video lecture on first-quantized C-R-T fractionalization" data-zh-label="一次量子化理论中的 C-R-T 分数化视频讲解" hidden>
   <div class="lecture-tools">
-    <a href="https://youtu.be/fd9ls4cSTdU?t=0" data-start="0"><span data-en="From the beginning" data-zh="从头播放">From the beginning</span></a>
-    <a href="https://youtu.be/fd9ls4cSTdU?t=136" data-start="136"><span data-en="Paper discussion · 02:16" data-zh="论文讲解 · 02:16">Paper discussion · 02:16</span></a>
-    <a class="watch-youtube" href="https://youtu.be/fd9ls4cSTdU" target="_blank" rel="noopener"><span data-en="Open on YouTube ↗" data-zh="在 YouTube 中打开 ↗">Open on YouTube ↗</span></a>
-    <button type="button" class="lecture-close" data-en="Close ×" data-zh="收起 ×">Close ×</button>
+    <div class="lecture-times">
+      <a href="https://youtu.be/fd9ls4cSTdU?t=0" data-start="0"><span data-en="From the beginning" data-zh="从头播放">From the beginning</span></a>
+      <a href="https://youtu.be/fd9ls4cSTdU?t=136" data-start="136"><span data-en="Paper discussion · 02:16" data-zh="论文讲解 · 02:16">Paper discussion · 02:16</span></a>
+    </div>
   </div>
   <div class="lecture-player"></div>
 </div>
@@ -1607,7 +1643,7 @@ return {compact,header,nav,menu,drawer,resources,chapterLinks,reducedMotion,
 <figcaption id="figure-caption-0" hidden><span  data-en="Charge conjugation, spatial reflection, and time reversal illustrated through transformations of charge, position, and velocity." data-zh="电荷共轭、空间反射和时间反演下，电荷、位置与速度的变换。">Charge conjugation, spatial reflection, and time reversal illustrated through transformations of charge, position, and velocity.</span> <a href="https://arxiv.org/pdf/2412.11958v2#page=3" target="_blank" rel="noopener"><span data-en="View in paper ↗" data-zh="查看论文对应页 ↗">View in paper ↗</span></a></figcaption>
 </figure>
 </article><article class="paper" id="floating"><div class="paper-year">2025<span class="paper-index">03</span></div><div><p class="paper-type" data-en="Journal article" data-zh="期刊论文">Journal article</p><h3 lang="en"><a href="https://doi.org/10.1103/PhysRevB.111.045106">Floating Edge Bands in the Bernevig-Hughes-Zhang Model with Altermagnetism</a></h3><p class="authors"><strong>Yang-Yang Li</strong> and Song-Bo Zhang</p><p class="venue"><i>Physical Review B</i> <b>111</b>, 045106 (2025)</p><div class="paper-actions"><a href="https://doi.org/10.1103/PhysRevB.111.045106"><span  data-en="Journal article" data-zh="期刊全文">Journal article</span></a><a href="https://arxiv.org/abs/2408.14793">arXiv:2408.14793</a><a href="https://arxiv.org/pdf/2408.14793">PDF</a>
-<button type="button" class="lecture-toggle" id="floating-lecture-toggle" aria-expanded="false" aria-controls="floating-video" hidden><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M2.5 1.4 10 6l-7.5 4.6Z"/></svg><span data-en="Video lecture (16:46)" data-zh="视频讲解（16:46）">Video lecture (16:46)</span></button><noscript><a href="https://youtu.be/Dt-fzySrL-Y"><span data-en="Video lecture (16:46)" data-zh="视频讲解（16:46）">Video lecture (16:46)</span></a></noscript>
+<button type="button" class="lecture-toggle" id="floating-lecture-toggle" aria-expanded="false" aria-controls="floating-video" hidden><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M2.5 1.4 10 6l-7.5 4.6Z"/></svg><span data-en="Video lecture (16:46)" data-zh="视频讲解（16:46）">Video lecture (16:46)</span></button><noscript><a href="https://youtu.be/Dt-fzySrL-Y"><span data-en="Video lecture (16:46)" data-zh="视频讲解（16:46）">Video lecture (16:46)</span></a> <a href="https://www.bilibili.com/video/BV1ytSxzXEvi/" target="_blank" rel="noopener">Bilibili</a></noscript>
 <button type="button" class="paper-toggle" aria-expanded="false" aria-controls="floating-summary" hidden><span data-en="Summary" data-zh="论文简介">Summary</span></button><button type="button" class="paper-toggle" aria-expanded="false" aria-controls="floating-bib" hidden>BibTeX</button></div>
 <div class="paper-panel" id="floating-summary"><div><p class="paper-summary" data-en="In the altermagnetic BHZ model, a Zeeman field can separate a floating edge band from the bulk bands of both spin sectors across the entire Brillouin zone. We derive the edge-state wave functions and find that the localization length is nearly independent of momentum in this regime." data-zh="在交错磁性 BHZ 模型中，塞曼场可使漂浮边缘能带在整个布里渊区内与两种自旋的体能带完全分离。我们解析求出了边缘态波函数，发现此时的局域化长度几乎不随沿边缘的动量变化。">In the altermagnetic BHZ model, a Zeeman field can separate a floating edge band from the bulk bands of both spin sectors across the entire Brillouin zone. We derive the edge-state wave functions and find that the localization length is nearly independent of momentum in this regime.</p></div></div>
 <div class="paper-panel bib" id="floating-bib"><div><pre>@article{Li2025Floating,
@@ -1621,10 +1657,10 @@ return {compact,header,nav,menu,drawer,resources,chapterLinks,reducedMotion,
 }</pre></div></div></div>
 <div class="lecture" id="floating-video" role="region" tabindex="-1" aria-label="Video lecture on floating edge bands in the BHZ model" data-en-label="Video lecture on floating edge bands in the BHZ model" data-zh-label="BHZ 模型中的漂浮边缘能带视频讲解" hidden>
   <div class="lecture-tools">
-    <a href="https://youtu.be/Dt-fzySrL-Y?t=0" data-start="0"><span data-en="From the beginning" data-zh="从头播放">From the beginning</span></a>
-    <a href="https://youtu.be/Dt-fzySrL-Y?t=104" data-start="104"><span data-en="Paper discussion · 01:44" data-zh="论文讲解 · 01:44">Paper discussion · 01:44</span></a>
-    <a class="watch-youtube" href="https://youtu.be/Dt-fzySrL-Y" target="_blank" rel="noopener"><span data-en="Open on YouTube ↗" data-zh="在 YouTube 中打开 ↗">Open on YouTube ↗</span></a>
-    <button type="button" class="lecture-close" data-en="Close ×" data-zh="收起 ×">Close ×</button>
+    <div class="lecture-times">
+      <a href="https://youtu.be/Dt-fzySrL-Y?t=0" data-start="0"><span data-en="From the beginning" data-zh="从头播放">From the beginning</span></a>
+      <a href="https://youtu.be/Dt-fzySrL-Y?t=104" data-start="104"><span data-en="Paper discussion · 01:44" data-zh="论文讲解 · 01:44">Paper discussion · 01:44</span></a>
+    </div>
   </div>
   <div class="lecture-player"></div>
 </div>
@@ -1634,7 +1670,7 @@ return {compact,header,nav,menu,drawer,resources,chapterLinks,reducedMotion,
 <figcaption id="figure-caption-1" hidden><span  data-en="A floating edge band remains separate from the bulk continua across the entire Brillouin zone." data-zh="漂浮边缘能带示意：边缘能带在整个布里渊区内与体能带分离。">A floating edge band remains separate from the bulk continua across the entire Brillouin zone.</span> <a href="https://arxiv.org/pdf/2408.14793v3#page=4" target="_blank" rel="noopener"><span data-en="View in paper ↗" data-zh="查看论文对应页 ↗">View in paper ↗</span></a></figcaption>
 </figure>
 </article><article class="paper" id="smg"><div class="paper-year">2024<span class="paper-index">04</span></div><div><p class="paper-type" data-en="Preprint · revised 2025" data-zh="预印本 · 2025 年修订">Preprint · revised 2025</p><h3 lang="en"><a href="https://arxiv.org/abs/2412.19691">Quantum Many-Body Lattice C-R-T Symmetry: Fractionalization, Anomaly, and Symmetric Mass Generation</a></h3><p class="authors"><strong>Yang-Yang Li</strong>, Juven Wang, and Yi-Zhuang You</p><p class="venue">arXiv:2412.19691 (2024)</p><div class="paper-actions"><a href="https://arxiv.org/abs/2412.19691">arXiv:2412.19691</a><a href="https://arxiv.org/pdf/2412.19691">PDF</a>
-<button type="button" class="lecture-toggle" id="lecture-toggle" aria-expanded="false" aria-controls="smg-video" hidden><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M2.5 1.4 10 6l-7.5 4.6Z"/></svg><span data-en="Video lecture (42:25)" data-zh="视频讲解（42:25）">Video lecture (42:25)</span></button><noscript><a href="https://youtu.be/xkcA76EYcJE"><span data-en="Video lecture (42:25)" data-zh="视频讲解（42:25）">Video lecture (42:25)</span></a></noscript>
+<button type="button" class="lecture-toggle" id="lecture-toggle" aria-expanded="false" aria-controls="smg-video" hidden><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M2.5 1.4 10 6l-7.5 4.6Z"/></svg><span data-en="Video lecture (42:25)" data-zh="视频讲解（42:25）">Video lecture (42:25)</span></button><noscript><a href="https://youtu.be/xkcA76EYcJE"><span data-en="Video lecture (42:25)" data-zh="视频讲解（42:25）">Video lecture (42:25)</span></a> <a href="https://www.bilibili.com/video/BV1NsSxzdEJi/" target="_blank" rel="noopener">Bilibili</a></noscript>
 <button type="button" class="paper-toggle" aria-expanded="false" aria-controls="smg-summary" hidden><span data-en="Summary" data-zh="论文简介">Summary</span></button><button type="button" class="paper-toggle" aria-expanded="false" aria-controls="smg-bib" hidden>BibTeX</button></div>
 <div class="paper-panel" id="smg-summary"><div><p class="paper-summary" data-en="What is the minimum number of fermion flavors needed for symmetric mass generation? We derive constraints from the anomalies of lattice C-R-T and internal symmetries. For eight copies of staggered Majorana fermions or four copies of staggered Dirac fermions, we construct symmetry-preserving four-fermion interactions that yield a unique gapped ground state." data-zh="对称质量生成需要的最小费米子味数是多少？我们利用晶格 C-R-T 与内部对称性的反常推导出对味数的约束。对于八份交错 Majorana 费米子或四份交错 Dirac 费米子，我们构造了保持对称性的四费米相互作用，使体系具有唯一的基态和有限的能隙。">What is the minimum number of fermion flavors needed for symmetric mass generation? We derive constraints from the anomalies of lattice C-R-T and internal symmetries. For eight copies of staggered Majorana fermions or four copies of staggered Dirac fermions, we construct symmetry-preserving four-fermion interactions that yield a unique gapped ground state.</p></div></div>
 <div class="paper-panel bib" id="smg-bib"><div><pre>@misc{Li2024LatticeCRT,
@@ -1647,10 +1683,10 @@ return {compact,header,nav,menu,drawer,resources,chapterLinks,reducedMotion,
 }</pre></div></div></div>
 <div class="lecture" id="smg-video" role="region" tabindex="-1" aria-label="Video lecture on symmetric mass generation" data-en-label="Video lecture on symmetric mass generation" data-zh-label="对称质量生成视频讲解" hidden>
   <div class="lecture-tools">
-    <a href="https://youtu.be/xkcA76EYcJE?t=0" data-start="0"><span data-en="From the beginning" data-zh="从头播放">From the beginning</span></a>
-    <a href="https://youtu.be/xkcA76EYcJE?t=740" data-start="740"><span data-en="Paper discussion · 12:20" data-zh="论文讲解 · 12:20">Paper discussion · 12:20</span></a>
-    <a class="watch-youtube" href="https://youtu.be/xkcA76EYcJE" target="_blank" rel="noopener"><span data-en="Open on YouTube ↗" data-zh="在 YouTube 中打开 ↗">Open on YouTube ↗</span></a>
-    <button type="button" class="lecture-close" data-en="Close ×" data-zh="收起 ×">Close ×</button>
+    <div class="lecture-times">
+      <a href="https://youtu.be/xkcA76EYcJE?t=0" data-start="0"><span data-en="From the beginning" data-zh="从头播放">From the beginning</span></a>
+      <a href="https://youtu.be/xkcA76EYcJE?t=740" data-start="740"><span data-en="Paper discussion · 12:20" data-zh="论文讲解 · 12:20">Paper discussion · 12:20</span></a>
+    </div>
   </div>
   <div class="lecture-player"></div>
 </div>
@@ -1666,22 +1702,22 @@ return {compact,header,nav,menu,drawer,resources,chapterLinks,reducedMotion,
 <article class="activity talk"><p class="date">2026.12</p><div>
 <h3 lang="en">Quantum Many-Body Lattice C-R-T Symmetry: Projective Representation, Anomaly, and SMG</h3>
 <p data-en="Animated lecture in English with AI-generated narration · Based on joint work with Juven Wang and Yi-Zhuang You." data-zh="英文动画讲座，采用 AI 配音。内容基于与王浚帆、尤亦庄的合作研究。">Animated lecture in English with AI-generated narration · Based on joint work with Juven Wang and Yi-Zhuang You.</p>
-<div class="research-links"><a href="https://youtu.be/xkcA76EYcJE" data-lecture-link="smg-video"><span data-en="Watch lecture (42:25)" data-zh="观看讲座（42:25）">Watch lecture (42:25)</span></a><a href="#smg"><span data-en="Related paper" data-zh="相关论文">Related paper</span></a><a href="https://youtu.be/xkcA76EYcJE" target="_blank" rel="noopener">YouTube ↗</a></div>
+<div class="research-links"><a href="https://youtu.be/xkcA76EYcJE" data-lecture-link="smg-video"><span data-en="Watch lecture (42:25)" data-zh="观看讲座（42:25）">Watch lecture (42:25)</span></a><a href="#smg"><span data-en="Related paper" data-zh="相关论文">Related paper</span></a><span class="lecture-sites"><a class="watch-youtube" href="https://youtu.be/xkcA76EYcJE" target="_blank" rel="noopener">YouTube ↗</a><a class="watch-bilibili" href="https://www.bilibili.com/video/BV1NsSxzdEJi/" data-video-title="不破坏对称性，费米子如何获得质量？格点反常与对称质量生成（SMG）" target="_blank" rel="noopener">Bilibili ↗</a></span></div>
 </div></article>
 <article class="activity talk"><p class="date">2026.12</p><div>
 <h3 lang="en">C-R-T Fractionalization in the First-Quantized Hamiltonian Theory</h3>
 <p data-en="Animated lecture in English with AI-generated narration · Based on joint work with Zheyan Wan, Juven Wang, Shing-Tung Yau, and Yi-Zhuang You." data-zh="英文动画讲座，采用 AI 配音。内容基于与万喆彦、王浚帆、丘成桐、尤亦庄的合作研究。">Animated lecture in English with AI-generated narration · Based on joint work with Zheyan Wan, Juven Wang, Shing-Tung Yau, and Yi-Zhuang You.</p>
-<div class="research-links"><a href="https://youtu.be/fd9ls4cSTdU" data-lecture-link="crt-video"><span data-en="Watch lecture (47:21)" data-zh="观看讲座（47:21）">Watch lecture (47:21)</span></a><a href="#crt"><span data-en="Related paper" data-zh="相关论文">Related paper</span></a><a href="https://youtu.be/fd9ls4cSTdU" target="_blank" rel="noopener">YouTube ↗</a></div>
+<div class="research-links"><a href="https://youtu.be/fd9ls4cSTdU" data-lecture-link="crt-video"><span data-en="Watch lecture (47:21)" data-zh="观看讲座（47:21）">Watch lecture (47:21)</span></a><a href="#crt"><span data-en="Related paper" data-zh="相关论文">Related paper</span></a><span class="lecture-sites"><a class="watch-youtube" href="https://youtu.be/fd9ls4cSTdU" target="_blank" rel="noopener">YouTube ↗</a><a class="watch-bilibili" href="https://www.bilibili.com/video/BV12nSxztEt8/" data-video-title="费米子的 C-R-T 对称性分数化与八重周期｜一次量子化的哈密顿量方法" target="_blank" rel="noopener">Bilibili ↗</a></span></div>
 </div></article>
 <article class="activity talk"><p class="date">2026.12</p><div>
 <h3 lang="en">Spin-Polarized Majorana Modes from Andreev Confinement in an Altermagnetic Strip</h3>
 <p data-en="Animated lecture in English with AI-generated narration · Based on joint work with Song-Bo Zhang." data-zh="英文动画讲座，采用 AI 配音。内容基于与张松波的合作研究。">Animated lecture in English with AI-generated narration · Based on joint work with Song-Bo Zhang.</p>
-<div class="research-links"><a href="https://youtu.be/Bfx8WQcbtGo" data-lecture-link="majorana-video"><span data-en="Watch lecture (22:13)" data-zh="观看讲座（22:13）">Watch lecture (22:13)</span></a><a href="#majorana"><span data-en="Related paper" data-zh="相关论文">Related paper</span></a><a href="https://youtu.be/Bfx8WQcbtGo" target="_blank" rel="noopener">YouTube ↗</a></div>
+<div class="research-links"><a href="https://youtu.be/Bfx8WQcbtGo" data-lecture-link="majorana-video"><span data-en="Watch lecture (22:13)" data-zh="观看讲座（22:13）">Watch lecture (22:13)</span></a><a href="#majorana"><span data-en="Related paper" data-zh="相关论文">Related paper</span></a><span class="lecture-sites"><a class="watch-youtube" href="https://youtu.be/Bfx8WQcbtGo" target="_blank" rel="noopener">YouTube ↗</a><a class="watch-bilibili" href="https://www.bilibili.com/video/BV1whSxzQE3Z/" data-video-title="净磁矩为零，如何利用安德烈夫束缚态产生马约拉纳零模？交错磁性条带中的拓扑超导" target="_blank" rel="noopener">Bilibili ↗</a></span></div>
 </div></article>
 <article class="activity talk"><p class="date">2026.12</p><div>
 <h3 lang="en">Floating Edge Bands in the Bernevig-Hughes-Zhang Model with Altermagnetism</h3>
 <p data-en="Animated lecture in English with AI-generated narration · Based on joint work with Song-Bo Zhang." data-zh="英文动画讲座，采用 AI 配音。内容基于与张松波的合作研究。">Animated lecture in English with AI-generated narration · Based on joint work with Song-Bo Zhang.</p>
-<div class="research-links"><a href="https://youtu.be/Dt-fzySrL-Y" data-lecture-link="floating-video"><span data-en="Watch lecture (16:46)" data-zh="观看讲座（16:46）">Watch lecture (16:46)</span></a><a href="#floating"><span data-en="Related paper" data-zh="相关论文">Related paper</span></a><a href="https://youtu.be/Dt-fzySrL-Y" target="_blank" rel="noopener">YouTube ↗</a></div>
+<div class="research-links"><a href="https://youtu.be/Dt-fzySrL-Y" data-lecture-link="floating-video"><span data-en="Watch lecture (16:46)" data-zh="观看讲座（16:46）">Watch lecture (16:46)</span></a><a href="#floating"><span data-en="Related paper" data-zh="相关论文">Related paper</span></a><span class="lecture-sites"><a class="watch-youtube" href="https://youtu.be/Dt-fzySrL-Y" target="_blank" rel="noopener">YouTube ↗</a><a class="watch-bilibili" href="https://www.bilibili.com/video/BV1ytSxzXEvi/" data-video-title="边缘态能绕布里渊区一整圈吗？BHZ 模型中的浮动边缘能带与交错磁性" target="_blank" rel="noopener">Bilibili ↗</a></span></div>
 </div></article>
 </section>
 <section class="section" id="background"><div class="section-heading"><span class="section-number">04</span><h2  data-en="Academic background" data-zh="学术经历">Academic background</h2></div>
@@ -2722,31 +2758,57 @@ figureDialog.addEventListener('click', event => {
 });
 
 
-// Each talk and research link points to its paper's player. Load only the active video.
-function loadLecture(lecture, seconds = 0, play = false) {
-  const youtubeLink = lecture.querySelector('.watch-youtube');
-  const videoId = new URL(youtubeLink.href).pathname.slice(1);
+// The direct links in Talks also supply the shared player and search index.
+// Keep one iframe, and fetch a platform only when the visitor opens it.
+let preferredPlatform = 'youtube';
+function loadLecture(lecture, seconds = 0, play = false, platform = preferredPlatform) {
+  const talk = document.querySelector('.talk [data-lecture-link="'+lecture.id+'"]').closest('.talk');
+  const external = new URL(talk.querySelector('.watch-'+platform).href);
+  const id = external.pathname.split('/').filter(Boolean).pop();
+  const bili = platform === 'bilibili';
+  const url = new URL(bili ? 'https://player.bilibili.com/player.html' : 'https://www.youtube-nocookie.com/embed/'+id);
+  if (bili) {
+    url.searchParams.set('bvid', id);
+    url.searchParams.set('autoplay', play ? '1' : '0');
+    url.searchParams.set('danmaku', '0');
+    url.searchParams.set('t', seconds);
+  } else {
+    url.searchParams.set('playsinline', '1');
+    url.searchParams.set('rel', '0');
+    url.searchParams.set('start', seconds);
+    if (play) url.searchParams.set('autoplay', '1');
+  }
   const frame = document.createElement('iframe');
-  frame.title = document.querySelector('.talk [data-lecture-link="'+lecture.id+'"]').closest('.talk').querySelector('h3').textContent;
+  frame.title = talk.querySelector('h3').textContent;
   frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
   frame.allowFullscreen = true;
   frame.referrerPolicy = 'strict-origin-when-cross-origin';
-  const url = new URL('https://www.youtube-nocookie.com/embed/' + videoId);
-  url.searchParams.set('playsinline', '1');
-  url.searchParams.set('rel', '0');
-  url.searchParams.set('start', seconds);
-  if (play) url.searchParams.set('autoplay', '1');
   frame.src = url.href;
   lecture.querySelector('.lecture-player').replaceChildren(frame);
-  youtubeLink.search = seconds ? '?t=' + seconds : '';
+  lecture.dataset.platform = platform;
+  lecture.dataset.offset = seconds;
+  for (const button of lecture.querySelectorAll('[data-platform]'))
+    button.setAttribute('aria-pressed', String(button.dataset.platform === platform));
+  for (const link of lecture.querySelectorAll('[data-start]'))
+    link.href = external.href+'?t='+link.dataset.start;
+  const link = lecture.querySelector('.lecture-external');
+  if (seconds) external.searchParams.set('t', seconds);
+  link.href = external.href;
+  const name = bili ? 'Bilibili' : 'YouTube';
+  link.dataset.enLabel = 'Open on '+name;
+  link.dataset.zhLabel = '在 '+name+' 中打开';
+  link.setAttribute('aria-label', page.lang === 'zh-CN' ? link.dataset.zhLabel : link.dataset.enLabel);
+  link.title = name+' ↗';
 }
-function openLecture(lecture, animate = true) {
+function openLecture(lecture, animate = true, platform) {
   if (lecture.hidden) {
     const active = document.querySelector('.lecture:not([hidden])');
     if (active) closeLecture(active, false);
     lecture.hidden = false;
     lecture.closest('.paper').querySelector('.lecture-toggle').setAttribute('aria-expanded', 'true');
-    loadLecture(lecture);
+    loadLecture(lecture, 0, false, platform);
+  } else if (platform && platform !== lecture.dataset.platform) {
+    loadLecture(lecture, Number(lecture.dataset.offset), false, platform);
   }
   jumpTo(lecture, {center:true, animate});
 }
@@ -2761,6 +2823,17 @@ function closeLecture(lecture, focus = true) {
 }
 document.querySelectorAll('.lecture-toggle').forEach(toggle => {
   const lecture = document.getElementById(toggle.getAttribute('aria-controls'));
+  const tools = lecture.querySelector('.lecture-tools');
+  tools.append(document.getElementById('lecture-controls').content.cloneNode(true));
+  siteHeader.translateContent(tools);
+  tools.querySelectorAll('[data-platform]').forEach(button => {
+    button.addEventListener('click', () => {
+      const platform = button.dataset.platform;
+      if (platform === lecture.dataset.platform) return;
+      preferredPlatform = platform;
+      loadLecture(lecture, Number(lecture.dataset.offset), false, platform);
+    });
+  });
   toggle.hidden = false;
   toggle.addEventListener('click', () => lecture.hidden ? openLecture(lecture) : closeLecture(lecture));
   lecture.querySelector('.lecture-close').addEventListener('click', () => closeLecture(lecture));
@@ -2768,7 +2841,7 @@ document.querySelectorAll('.lecture-toggle').forEach(toggle => {
   lecture.querySelectorAll('[data-start]').forEach(link => link.addEventListener('click', event => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    loadLecture(lecture, Number(link.dataset.start), true);
+    loadLecture(lecture, Number(link.dataset.start), true, lecture.dataset.platform);
     jumpTo(lecture, {center:true});
   }));
 });
@@ -2806,7 +2879,7 @@ followLectureLink();
 
   // Search both translations, including collapsed text. Build the small index on demand.
   // Fold traditional characters used on this page without changing display text or highlight offsets.
-  const forms = new Map('萬万與与專专業业兩两嚴严個个臨临為为麼么習习於于產产從从倉仓們们價价優优會会體体關关興兴茲兹內内寫写況况減减幾几劍剑辦办動动勵励勻匀區区歷历參参雙双發发變变疊叠號号後后員员響响圍围國国圖图場场牆墙復复頭头獎奖學学對对導导將将爾尔師师帶带乾干並并莊庄庫库應应開开異异張张強强歸归當当錄录彥彦徵征態态懸悬撲扑揚扬報报換换據据數数斷断無无時时暘旸術术機机條条來来楊杨傑杰極极構构標标橋桥檢检橫横歐欧畢毕匯汇澤泽潔洁瀏浏淵渊點点獻献環环現现電电畫画疇畴蓋盖碼码確确離离種种稱称穩稳窩窝簡简類类約约級级納纳紐纽線线組组紹绍經经結结繞绕絡络絕绝統统續续維维編编緣缘縛缚纏缠網网聯联節节範范榮荣獲获薩萨裝装觀观視视覽览譽誉計计訂订討讨議议訊讯記记講讲論论評评識识詞词詢询讀读課课調调譜谱貝贝負负責责敗败賬账質质費费賴赖躍跃轉转軛轭載载較较輯辑邊边遷迁過过運运這这進进連连遞递郵邮鄰邻採采銀银鏈链鎖锁錯错鍵键鏡镜長长閉闭問问間间陽阳陣阵階阶陳陈隨随難难頁页頂顶項项頓顿預预領领頻频題题飾饰馬马驅驱驗验臺台裏里'.match(/../gu).map(pair=>[...pair]));
+  const forms = new Map('萬万與与專专業业兩两嚴严個个臨临為为麼么習习於于產产從从倉仓們们價价優优會会體体關关興兴茲兹內内寫写況况減减幾几劍剑辦办動动勵励勻匀區区歷历參参雙双發发變变疊叠號号後后員员響响圍围國国圖图場场牆墙復复頭头獎奖學学對对導导將将爾尔師师帶带乾干並并莊庄庫库應应開开異异張张強强歸归當当錄录彥彦徵征態态懸悬撲扑揚扬報报換换據据數数斷断無无時时暘旸術术機机條条來来楊杨傑杰極极構构標标橋桥檢检橫横歐欧畢毕匯汇澤泽潔洁瀏浏淵渊點点獻献環环現现電电畫画疇畴蓋盖碼码確确離离種种稱称穩稳窩窝簡简類类約约級级納纳紐纽線线組组紹绍經经結结繞绕絡络絕绝統统續续維维編编緣缘縛缚纏缠網网聯联節节範范榮荣獲获薩萨裝装觀观視视覽览譽誉計计訂订討讨議议訊讯記记講讲論论評评識识詞词詢询讀读課课調调譜谱貝贝負负責责敗败賬账質质費费賴赖躍跃轉转軛轭載载較较輯辑邊边遷迁過过運运這这進进連连遞递郵邮鄰邻採采銀银鏈链鎖锁錯错鍵键鏡镜長长閉闭問问間间陽阳陣阵階阶陳陈隨随難难頁页頂顶項项頓顿預预領领頻频題题飾饰馬马驅驱驗验臺台裏里淨净單单嗎吗嗶哔壞坏處处實实層层軌轨'.match(/../gu).map(pair=>[...pair]));
   const compactText = text => text.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')
     .replace(/\p{Script=Han}/gu,c=>forms.get(c)||c);
   // Expand specific concepts rather than whole subject areas. No recursive expansion.
@@ -2909,7 +2982,13 @@ followLectureLink();
     'prb|physical review b|phys rev b|物理评论b|物理评论乙|物理评论b辑','arxiv|arxiv.org|arxiv编号|arxiv号|arxiv id','preprint|preprints|预印本',
     'paper|papers|article|articles|publications|publication|论文|文章|文献|学术论文|研究论文|发表论文|论文列表|论文集|发表文章|科研论文|论文成果|研究成果|出版物|论文与预印本|论文链接|论文合集|article links|published papers|文章列表|发表记录|论文题目|论文标题|论文查询|paper list|publication list|list of publications|publications & preprints|publications and preprints|pubs|lunwen|wenzhang',
     'journal article|journal articles|期刊论文|期刊文章','doi|数字对象标识符',
-    'talk|talks|lecture|lectures|seminar|video|videos|video lecture|youtube|讲座|视频|讲解|论文讲解|学术报告|视频讲解|动画讲座|paper discussion|seminars|presentation video|youtube video|视频讲座|学术讲座|学术视频|论文视频|论文解读|论文介绍视频|讲座视频|报告视频|讲解视频|动画视频|视频报告|演讲|讲演|report|学术报告与讲座|油管|油管视频|shipin|jiangzuo|视频列表|讲座列表|论文讲座|视频解读',
+    'talk|talks|lecture|lectures|seminar|video|videos|video lecture|讲座|视频|讲解|论文讲解|学术报告|视频讲解|动画讲座|paper discussion|seminars|presentation video|视频讲座|学术讲座|学术视频|论文视频|论文解读|论文介绍视频|讲座视频|报告视频|讲解视频|动画视频|视频报告|演讲|讲演|report|学术报告与讲座|shipin|jiangzuo|视频列表|讲座列表|论文讲座|视频解读',
+    'youtube|youtube视频|youtube版|油管|油管视频|油管版|yt|youtube video',
+    'bilibili|bili|b站|哔哩哔哩|哔哩|bilibili版|b站版|b站视频|哔站|b站链接|b站讲座|bv号|bvid|bilibili video',
+    '双语字幕|中英字幕|中英双语字幕|中文字幕|bilingual subtitles|chinese subtitles|chinese captions',
+    'kitaev chain|kitaev链|基塔耶夫链','混合反常|mixed anomaly','格点反常|lattice anomaly',
+    '净磁矩为零|零净磁矩|净磁化为零|零磁矩|zero net magnetization|zero net magnetic moment',
+    '拓扑超导|拓扑超导体|topological superconductivity|topological superconductor',
     'bibtex|bib|bibliography|citation|引用格式|引用|参考文献|cite|citations|biblatex|文献引用|引用信息|文献格式|引用文献|参考文献格式','scholar|google scholar|谷歌学术|谷歌学者|谷歌学术搜索|google学术|google学者|学术主页',
     'orcid|研究者编号|orcid id|orcid号|研究者标识符','github|github主页|github profile|github账号主页|github地址|代码仓库|代码主页|代码托管|github账号','cv|resume|curriculum vitae|简历|履历|学术简历|个人简历|cv下载|下载cv|简历pdf|个人履历|学术履历|简历下载|下载简历|vitae|cv pdf|academic cv|curriculum vita|jianli|xueshujianli|个人简历下载',
     'contact|email|mail|邮箱|邮件|联系方式|电邮|电子邮件|电子邮箱|联系邮箱|邮件地址|联系我|邮箱地址|联系地址|电子邮件地址|联系信息|联系方法|通讯方式|email address|contact me|email me|youxiang|lianxifangshi|lianxi|信箱|邮件联系|联络方式|contact information|contact info|contact details|联络我|如何联系|怎么联系|如何联系我|联系方式查询|邮箱联系',
@@ -2950,6 +3029,12 @@ followLectureLink();
     majorana:'自旋极化马约拉纳零模 Majorana end modes Andreev confinement 交错磁性条带',
     floating:'交错磁性 BHZ 模型中的漂浮边缘能带 winding numbers edge dispersion',
   };
+  const lectureChapters = {
+    smg:'双层蜂窝模型 堆叠与反常抵消 Kitaev 链 格点 C-R-T 对称性 投影表示与混合反常 构造对称相互作用 降维与交错费米子 狄拉克费米子与电荷 各维度的费米子数目',
+    crt:'无质量哈密顿量 实克利福德代数 八重周期与质量计数 辛马约拉纳费米子 内部与时空对称性 质量流形与约束 畴壁降维 狄拉克费米子 对称群的八重周期',
+    majorana:'安德烈夫反射 闭合轨道与相位量子化 磁性通道 交错磁性条带 表面哈密顿量 动量偏移与能隙闭合 马约拉纳端态 自旋极化与方向翻转 单个零模的多峰分布',
+    floating:'同一条边上的两次交叉 条带上的 BHZ 模型 横向哈密顿量与绕数 两个动量处的判据 边缘态的色散 两种自旋与体带分离 旋转边界与自旋混合 波函数与衰减长度',
+  };
   function pageIndex() {
     const zh = page.lang === 'zh-CN';
     const read = (node,lang) => {
@@ -2985,6 +3070,7 @@ followLectureLink();
         (video?'video':target.matches('.education-item')?'school':target.matches('.award')?'award':
           target.matches('.activity')?'event':'atom');
       const fields = [];
+      let biliTitle, bvid, youtubeId;
       function add(text,weight,display) {
         if (text && !fields.some(f=>f.text===text)) fields.push({...field(text),weight,display});
       }
@@ -3020,7 +3106,15 @@ followLectureLink();
         add(related.querySelector('h3').textContent,72);
         add(related.querySelector('.paper-actions a[href*="arxiv.org"]')?.textContent,46);
         add(related.querySelector('a[href*="doi.org"]')?.href.split('doi.org/')[1],46);
-        add(new URL(video.querySelector('.watch-youtube').href).pathname.slice(1),95);
+        const bili=target.querySelector('.watch-bilibili');
+        bvid=new URL(bili.href).pathname.split('/')[2];
+        biliTitle=compactText(bili.dataset.videoTitle);
+        youtubeId=new URL(target.querySelector('.watch-youtube').href).pathname.slice(1);
+        add(youtubeId,95);
+        add('Bilibili · '+bili.dataset.videoTitle,80,'body');
+        add(bvid,95);
+        add('中英双语字幕 Bilingual subtitles',56,'body');
+        add(lectureChapters[related.id],62,'body');
         for (const lang of ['en','zh']) {
           add(read(related.querySelector('.paper-summary'),lang),42);
           add(read(related.querySelector('.lecture-toggle'),lang),70);
@@ -3077,7 +3171,7 @@ followLectureLink();
       }
       const caption=target.matches('section') && title===group ?
         (zh?'主页章节':'Section') : group;
-      return {target,video,paper,title,art,fields,caption:caption+(date?' · '+date:''),
+      return {target,video,paper,title,art,fields,biliTitle,bvid,youtubeId,caption:caption+(date?' · '+date:''),
         summary:summary || fields.find(f=>f.display==='body')?.text || group};
     });
   }
@@ -3222,6 +3316,9 @@ followLectureLink();
   function queryTerms(query) {
     // Recognize references pasted directly from a paper, citation or video.
     const text=query.normalize('NFKC').trim()
+      .replace(/(?:https?:\/\/)?(?:(?:www|m)\.)?bilibili\.com\/video\/(BV1[a-z\d]{9})\/?(?:[?#]\S*)?/gi,' $1 ')
+      .replace(/(?:https?:\/\/)?player\.bilibili\.com\/player\.html\?\S*?bvid=(BV1[a-z\d]{9})(?:[&#]\S*)?/gi,' $1 ')
+      .replace(/(?:b\s*站|哔哩哔哩|嗶哩嗶哩|嗶站|哔站|bilibili)(?:版本?|链接)?的?/gi,' bilibili ')
       .replace(/(?:https?:\/\/)?(?:www\.)?arxiv\.org\/(?:pdf|abs|html)\/(\d{4}\.\d{4,5})(?:v\d+)?(?:\.pdf)?(?:[?#]\S*)?/gi,'$1')
       .replace(/\b(\d{4}\.\d{4,5})v\d+\b/gi,'$1')
       .replace(/(?:https?:\/\/)?(?:dx\.)?doi\.org\/(10\.\d+\/[^\s?#]+)(?:[?#]\S*)?/gi,'$1')
@@ -3256,7 +3353,10 @@ followLectureLink();
       const entry=index.find(e=>(e.video||e.target).id===anchor[1].toLowerCase());
       if (entry) return [{entry,matches:[],exact:true}];
     }
-    const parts=queryTerms(query);
+    // Match a copied video title even when it mixes Chinese and English.
+    const titleKey=key.replace(/^(?:b站|bilibili|哔哩哔哩)?(?:论文讲解)?/,'');
+    const biliTitle=index.some(e=>e.biliTitle===titleKey);
+    const parts=biliTitle ? [titleKey] : queryTerms(query);
     if (!parts.length || parts.length>10) return [];
     let terms=parts.map(term=>termMatches(index,term));
     // Join a misspelled phrase only if no result contains all its individual words.
@@ -3265,7 +3365,10 @@ followLectureLink();
       if (synonyms.has(candidate)) terms=[termMatches(index,key,candidate)];
     }
     const hasType=key=>terms.some(t=>synonyms.get(key).includes(t.key));
-    const videosOnly=hasType('video'), papersOnly=hasType('paper') && !videosOnly, preprints=hasType('preprint');
+    const wantsYoutube=hasType('youtube');
+    const wantsBili=biliTitle || hasType('bilibili') || (!wantsYoutube && hasType('双语字幕'));
+    const videosOnly=wantsBili || wantsYoutube || hasType('video');
+    const papersOnly=hasType('paper') && !videosOnly, preprints=hasType('preprint');
     if (videosOnly) terms=terms.filter(t=>!synonyms.get('paper').includes(t.key));
     const hits=[];
     index.forEach((entry,i)=>{
@@ -3281,7 +3384,9 @@ followLectureLink();
       if (entry.paper || entry.video) score+=7;
       if (entry.target.matches('.research-item,.featured')) score+=5;
       const exact=all.some(m=>m.literal && m.text.display && m.text.key.includes(key));
-      hits.push({entry,score,matches:all,snippet,exact});
+      const platform=entry.video && (wantsBili || parts.includes(compactText(entry.bvid)) ? 'bilibili' :
+        wantsYoutube || parts.includes(compactText(entry.youtubeId)) ? 'youtube' : undefined);
+      hits.push({entry,score,matches:all,snippet,exact,platform});
     });
     return hits.sort((a,b)=>Number(b.exact)-Number(a.exact) || b.score-a.score);
   }
@@ -3469,7 +3574,7 @@ followLectureLink();
       const {target,paper,video}=hit.entry;
       const dest=video || target;
       if (dest.id && location.hash!=='#'+dest.id) history.pushState(null,'','#'+dest.id);
-      if (video) openLecture(video);
+      if (video) openLecture(video,true,hit.platform);
       else {
         const panel=paper && hit.matches.some(m=>m.text.key==='bibtex') ? '-bib' : '-summary';
         const button=target.matches('.research-item') ? target.querySelector('h3 button') :
